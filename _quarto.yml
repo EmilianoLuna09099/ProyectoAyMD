@@ -28,6 +28,17 @@ website:
           - entregas/E1_arquitectura_dw/trazabilidad.qmd
           - entregas/E1_arquitectura_dw/uso_ia.qmd
           - entregas/E1_arquitectura_dw/pivote.qmd
+    - section: "E2"
+      href: entregas/E2_eda_preparacion/preparacion.qmd
+      contents:
+          - entregas/E2_eda_preparacion/eda.qmd
+          - entregas/E2_eda_preparacion/preparacion.qmd
+          - entregas/E2_eda_preparacion/pipeline.qmd
+          - entregas/E2_eda_preparacion/decisiones.qmd
+          - entregas/E2_eda_preparacion/trazabilidad.qmd
+          - entregas/E2_eda_preparacion/ajustes.qmd
+          - entregas/E2_eda_preparacion/uso_ia.qmd
+          - entregas/E2_eda_preparacion/img/
 
 format:
   html:

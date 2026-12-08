@@ -1,21 +1,4 @@
-"""
-Graficas del EDA. Cada figura lleva en la propia imagen los indicadores que pide
-la entrega: Gini y participacion del 10 % superior (Lorenz), entropia normalizada
-(figuras de categorias), y media vs. mediana y desviacion estandar vs. IQR
-(figuras de variables numericas y por grupo).
 
-Sirve para datos crudos y limpios (antes vs. despues):
-
-  python graficas_eda.py                                     # crudo
-  python graficas_eda.py --acervo data/acervo_limpio.csv --prestamos data/prestamos_limpio.csv \
-         --sufijo limpio
-  python graficas_eda.py --catalogo data/catalogo_lc.csv     # agrega temas LC
-
-Catalogo LC (opcional): un CSV con una fila por rango, cuyas columnas se declaran en
-CATALOGO_COLS (ajusta los nombres si tu archivo usa otros):
-  PREFIJO,INICIO,FIN,TEMA        p. ej.  QA,184,205,"Álgebra lineal"
-Si no se pasa catalogo, las figuras de tema usan la subclase LC (las letras).
-"""
 import argparse
 import re
 import unicodedata

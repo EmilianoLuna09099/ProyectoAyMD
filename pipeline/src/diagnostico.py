@@ -121,7 +121,7 @@ def diag_acervo(df):
     top = no.sort_values(ascending=False).head(15).reset_index(name="copias")
     guardar(top, "acervo_libros_mas_copias", mostrar=5)
 
-    for c in ("TÍTULO", "AUTOR"):
+    for c in ("TÍTULO"):
         variantes(df, c, ds)
         reg(ds, "puntuación de catálogo al final del texto (. , / : ;)", c,
             df[c].str.contains(r"[.,;:/]$", na=False).sum(), df[c].notna().sum())

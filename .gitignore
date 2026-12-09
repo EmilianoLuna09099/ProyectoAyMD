@@ -8,4 +8,6 @@ _site/
 *.json
 data/
 .env
-.py
+__pycache__/
+*.pyc
+*.pyo

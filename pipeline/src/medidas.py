@@ -7,15 +7,16 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from graficas import (LLAVE_LIBRO, asignar_tema, conteo, gini, leer,  # noqa: E402
-                          leer_catalogo, mapa_norm, top_share)
+from graficas import (LLAVE_LIBRO, PIPELINE_DIR, asignar_tema, conteo, gini,  # noqa: E402
+                      leer, leer_catalogo, mapa_norm, top_share)
 
 COLS_ACERVO = LLAVE_LIBRO + ["NÚMERO ADQUISICIÓN", "CANTIDAD"]
-COLS_PRESTAMOS = ["CREDENCIAL", "CATEGORÍA", "FECHA PRÉSTAMO", "FECHA VENCIMIENTO",
+# Columnas exactas de eq01_staging.Prestamo_Desde_2020 (sin PII: sin CREDENCIAL, NOMBRE ni NUMERO CUENTA).
+COLS_PRESTAMOS = ["CATEGORÍA", "FECHA PRÉSTAMO", "FECHA VENCIMIENTO",
                   "FECHA DEVOLUCIÓN", "NÚMERO ADQUISICIÓN"]
-DIAS_PENDIENTE = 365     
-MIN_PRESTAMOS_TENDENCIA = 100   
-SALIDA = Path("salida_eda/medidas")
+DIAS_PENDIENTE = 365
+MIN_PRESTAMOS_TENDENCIA = 100
+SALIDA = PIPELINE_DIR / "salida_eda" / "medidas"
 SUFIJO = "crudo"
 HOY = pd.Timestamp.today().normalize()
 
@@ -141,12 +142,14 @@ def dim_heterogeneidad(ej, pr):
     mostrar("2. Entropía normalizada: acervo vs. préstamos (mismas categorías)", h, n=10)
 
 
-def dim_concentracion(ej, por_libro, por_usuario):
+def dim_concentracion(ej, por_libro):
     unidades = {"Préstamos por ejemplar (con ceros)": ej["n_prestamos"].values,
                 "Copias por libro": por_libro.values,
-                "Préstamos por usuario": por_usuario.values,
                 "Ejemplares por subclase LC": ej.groupby("SUBCLASE_LC").size().values,
                 "Préstamos por subclase LC": ej.groupby("SUBCLASE_LC")["n_prestamos"].sum().values}
+    if "TEMA" in ej:
+        unidades["Ejemplares por tema LC"] = ej.groupby("TEMA").size().values
+        unidades["Préstamos por tema LC"] = ej.groupby("TEMA")["n_prestamos"].sum().values
     filas = [{"variable": n, "unidades": len(x), "gini": gini(x) if x.sum() else np.nan,
               "top10pct_acumula_pct": 100 * top_share(x) if x.sum() else np.nan,
               "top1pct_acumula_pct": 100 * top_share(x, .01) if x.sum() else np.nan,
@@ -241,13 +244,15 @@ def uso_por_decil(ej):
 
 
 def main():
-    global SUFIJO
+    global SALIDA, SUFIJO
     ap = argparse.ArgumentParser()
-    ap.add_argument("--acervo", default="../data/Todos los libros del acervo de la Biblioteca - ColeccionesBibliotecaL7F.csv")
-    ap.add_argument("--prestamos", default="../data/Préstamos desde 2020 - 2026.csv")
-    ap.add_argument("--catalogo", default=None)
+    ap.add_argument("--acervo", default=str(PIPELINE_DIR / "data" / "Libros_Completos.csv"))
+    ap.add_argument("--prestamos", default=str(PIPELINE_DIR / "data" / "Prestamo_Desde_2020.csv"))
+    ap.add_argument("--catalogo", default=str(PIPELINE_DIR / "data" / "Catalogo_LC.csv"))
+    ap.add_argument("--salida", default=str(PIPELINE_DIR / "salida_eda" / "medidas"))
     ap.add_argument("--sufijo", default="crudo")
     a = ap.parse_args()
+    SALIDA = Path(a.salida)
     SUFIJO = a.sufijo
 
     if not (Path(a.acervo).exists() and Path(a.prestamos).exists()):
@@ -255,11 +260,13 @@ def main():
         return
     ac, pr = leer(a.acervo, COLS_ACERVO), leer(a.prestamos, COLS_PRESTAMOS)
     cat = None
-    if a.catalogo:
+    if a.catalogo and Path(a.catalogo).exists():
         try:
             cat = leer_catalogo(a.catalogo)
         except (FileNotFoundError, KeyError) as e:
             print("[catálogo omitido]", e)
+    elif a.catalogo:
+        print("[catálogo omitido] no existe", a.catalogo)
 
     f_pre = pd.to_datetime(pr["FECHA PRÉSTAMO"], errors="coerce")
     f_ven = pd.to_datetime(pr["FECHA VENCIMIENTO"], errors="coerce")
@@ -268,7 +275,7 @@ def main():
     print(f"Acervo: {len(ac)} filas | Préstamos: {len(pr)} filas | "
           f"días negativos (error): {int((dias < 0).sum())}")
 
-    # Copias por libro (misma llave que graficas_eda.py / diagnostico_calidad.py)
+    # Copias por libro (misma llave sin AUTOR que graficas.py y calidad.py)
     llave = [c for c in LLAVE_LIBRO if c in ac]
     dn = ac.copy()
     for c in llave:
@@ -276,7 +283,6 @@ def main():
     if "CANTIDAD" in dn:
         dn["CANTIDAD"] = pd.to_numeric(dn["CANTIDAD"], errors="coerce").fillna(1)
     por_libro = conteo(dn, llave)
-    por_usuario = pr.groupby("CREDENCIAL").size()
     mensual = f_pre.dropna().dt.floor("D").value_counts().sort_index().asfreq("D", fill_value=0) \
         .resample("MS").sum().iloc[1:-1]     # sin primer/ultimo mes (pueden estar incompletos)
 
@@ -285,7 +291,6 @@ def main():
 
     variables = {"Días reales de préstamo (solo con devolución, ≥ 0)": (dias[dias >= 0], "P1, P4"),
                  "Copias por libro": (por_libro, "P3"),
-                 "Préstamos por usuario": (por_usuario, "contexto"),
                  "Préstamos por mes (sin primer/último mes)": (mensual, "P4")}
     if ej is not None:
         variables = {"Préstamos por ejemplar (con ceros)": (ej["n_prestamos"], "P2, P3"),
@@ -294,7 +299,7 @@ def main():
     dim_por_grupo(pr, f_pre, dias)
     if ej is not None:
         dim_heterogeneidad(ej, pr)
-        dim_concentracion(ej, por_libro, por_usuario)
+        dim_concentracion(ej, por_libro)
         dim_por_anio(ej, pr, f_pre)
         p1_sin_devolucion(pr, f_pre, f_ven, f_dev)
         for col in [c for c in ("SUBCLASE_LC", "TEMA") if c in ej]:

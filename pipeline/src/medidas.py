@@ -1,4 +1,3 @@
-
 import argparse
 import sys
 from pathlib import Path
@@ -7,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from graficas import (LLAVE_LIBRO, PIPELINE_DIR, asignar_tema, conteo, gini,  # noqa: E402
+from graficas import (LLAVE_LIBRO, PIPELINE_DIR, asignar_tema, conteo, gini,
                       leer, leer_catalogo, mapa_norm, top_share)
 
 COLS_ACERVO = LLAVE_LIBRO + ["NÚMERO ADQUISICIÓN", "CANTIDAD"]
@@ -40,7 +39,7 @@ def entropia_norm(frecuencias, K=None):
     if f.sum() == 0 or K < 2:
         return np.nan
     p = f[f > 0] / f.sum()
-    return float(-(p * np.log2(p)).sum() / np.log2(K))
+    return float(-(p * np.log2(p)).sum() / np.log2(K)) + 0.0
 
 
 def descr(x):
@@ -107,8 +106,7 @@ def dim_por_grupo(pr, f_pre, dias):
 
 
 def dim_heterogeneidad(ej, pr):
-    niveles = [c for c in ["CLASE_LC", "SUBCLASE_LC", "TEMA", "TIPO ÍTEM", "CÓDIGO COLECCIÓN"]
-               if c in ej]
+    niveles = [c for c in ["TEMA", "TIPO ÍTEM"] if c in ej]
     filas = []
     for col in niveles:
         g = (ej.dropna(subset=[col]).groupby(col)
@@ -143,16 +141,15 @@ def dim_heterogeneidad(ej, pr):
 
 
 def dim_concentracion(ej, por_libro):
-    unidades = {"Préstamos por ejemplar (con ceros)": ej["n_prestamos"].values,
-                "Copias por libro": por_libro.values,
-                "Ejemplares por subclase LC": ej.groupby("SUBCLASE_LC").size().values,
-                "Préstamos por subclase LC": ej.groupby("SUBCLASE_LC")["n_prestamos"].sum().values}
-    if "TEMA" in ej:
-        unidades["Ejemplares por tema LC"] = ej.groupby("TEMA").size().values
-        unidades["Préstamos por tema LC"] = ej.groupby("TEMA")["n_prestamos"].sum().values
+    col_lc = "TEMA" if "TEMA" in ej else "SUBCLASE_LC"
+    etiqueta_lc = "Préstamos por tema LC" if col_lc == "TEMA" else "Préstamos por subclase LC"
+    unidades = {
+        "Préstamos por ejemplar (con ceros)": ej["n_prestamos"].values,
+        etiqueta_lc: ej.groupby(col_lc)["n_prestamos"].sum().values,
+        "Copias por libro": por_libro.values,
+    }
     filas = [{"variable": n, "unidades": len(x), "gini": gini(x) if x.sum() else np.nan,
               "top10pct_acumula_pct": 100 * top_share(x) if x.sum() else np.nan,
-              "top1pct_acumula_pct": 100 * top_share(x, .01) if x.sum() else np.nan,
               "pct_unidades_en_cero": 100 * (x == 0).mean()} for n, x in unidades.items()]
     t = pd.DataFrame(filas)
     guardar(t, "3_concentracion_gini")
@@ -161,8 +158,10 @@ def dim_concentracion(ej, por_libro):
 
 def dim_por_anio(ej, pr, f_pre):
     pr = pr.assign(_anio=f_pre.dt.year)
-    subclase = ej.set_index("_k")["SUBCLASE_LC"]
-    K = ej["SUBCLASE_LC"].nunique()
+    col_lc = "TEMA" if "TEMA" in ej else "SUBCLASE_LC"
+    mapa_lc = ej.set_index("_k")[col_lc]
+    cats_lc = ej[col_lc].dropna().unique()
+    K = len(cats_lc)
     meses = pr.assign(m=f_pre.dt.month).groupby("_anio")["m"].nunique()
     filas = []
     for y in sorted(pr["_anio"].dropna().unique()):
@@ -172,15 +171,15 @@ def dim_por_anio(ej, pr, f_pre):
         exp = ej[ej["num_adq"] <= tope]
         uso_exp = cnt.reindex(exp["_k"], fill_value=0).values
         uso_todos = cnt.reindex(ej["_k"], fill_value=0).values
-        por_sub = sub["_k"].map(subclase).value_counts()
+        por_lc = sub["_k"].map(mapa_lc).value_counts()
         filas.append({"anio": int(y), "meses_con_datos": int(meses.get(y, 0)), "prestamos": len(sub),
                       "ejemplares_expuestos_aprox": len(exp),
                       "pct_sin_prestamo_expuestos": 100 * (uso_exp == 0).mean(),
                       "gini_prest_por_ejemplar_todos": gini(uso_todos) if uso_todos.sum() else np.nan,
                       "gini_prest_por_ejemplar_expuestos": gini(uso_exp) if uso_exp.sum() else np.nan,
-                      "gini_prest_por_subclase": gini(por_sub.values) if len(por_sub) else np.nan,
-                      "Hnorm_subclase_prestamos": entropia_norm(por_sub.reindex(
-                          ej["SUBCLASE_LC"].dropna().unique(), fill_value=0).values, K)})
+                      f"gini_prest_por_{col_lc.lower()}": gini(por_lc.values) if len(por_lc) else np.nan,
+                      f"Hnorm_{col_lc.lower()}_prestamos": entropia_norm(
+                          por_lc.reindex(cats_lc, fill_value=0).values, K)})
     t = pd.DataFrame(filas)
     guardar(t, "3b_gini_entropia_por_anio")
     mostrar("3b. Gini y entropía por año (años con < 12 meses están incompletos)", t, n=12)
@@ -302,8 +301,8 @@ def main():
         dim_concentracion(ej, por_libro)
         dim_por_anio(ej, pr, f_pre)
         p1_sin_devolucion(pr, f_pre, f_ven, f_dev)
-        for col in [c for c in ("SUBCLASE_LC", "TEMA") if c in ej]:
-            p4_tendencia(ej, pr, f_pre, col)
+        p4_col = "TEMA" if "TEMA" in ej else "SUBCLASE_LC"
+        p4_tendencia(ej, pr, f_pre, p4_col)
         uso_por_decil(ej)
     else:
         print("\n[omitido] medidas a nivel ejemplar: falta NÚMERO ADQUISICIÓN en alguna fuente")

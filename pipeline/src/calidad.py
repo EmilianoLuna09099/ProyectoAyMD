@@ -7,7 +7,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from graficas import (
-    LLAVE_LIBRO, PIPELINE_DIR, asignar_tema, gini, leer,
+    LLAVE_LIBRO, PIPELINE_DIR, asignar_tema, leer,
     leer_catalogo, mapa_norm, normalizar_columnas,
 )
 
@@ -60,34 +60,17 @@ def auditar_acervo(df, catalogo=None, salida=None):
     registro, ds, n = [], "acervo", len(df)
     print(f"\n{'=' * 70}\nACERVO: {n:,} ejemplares\n{'=' * 70}")
 
-    # Faltantes y patrones
+    # Faltantes por columna y por tipo de ítem
     for c in df.columns:
         nota = "descartada en E1" if c == "AUTOR" else ""
         _reg(registro, ds, "faltantes", "valor vacío", c, df[c].isna().sum(), n, nota)
 
-    p = pd.Series("", index=df.index)
-    for c in df.columns:
-        p = p.where(~df[c].isna(), p + c + "; ")
-    patron = (p.replace("", "(completo)").value_counts()
-              .rename_axis("columnas_vacias").reset_index(name="filas"))
-    patron["pct"] = (100 * patron["filas"] / n).round(3)
-    _guardar(patron, salida, "acervo_patrones_faltantes", mostrar=10)
-
-    for grp, corto in (("CÓDIGO COLECCIÓN", "coleccion"), ("TIPO ÍTEM", "tipo_item")):
-        if grp in df:
-            por_g = (df.drop(columns=grp).isna().astype(float).mul(100)
-                     .groupby(df[grp], dropna=False).mean().round(2))
-            por_g["n"] = df.groupby(grp, dropna=False).size()
-            _guardar(por_g.sort_values("n", ascending=False).reset_index().head(30),
-                     salida, f"acervo_faltantes_por_{corto}", mostrar=8)
-
-    if "NÚMERO ADQUISICIÓN" in df:
-        num = pd.to_numeric(df["NÚMERO ADQUISICIÓN"], errors="coerce")
-        if num.notna().sum() > 20:
-            bloque = pd.qcut(num.rank(method="first"), 10, labels=False) + 1
-            pb = df.isna().astype(float).mul(100).groupby(bloque).mean().round(2)
-            pb.index.name = "decil_adquisicion"
-            _guardar(pb.reset_index(), salida, "acervo_faltantes_por_decil_adquisicion", mostrar=10)
+    if "TIPO ÍTEM" in df:
+        por_g = (df.drop(columns="TIPO ÍTEM").isna().astype(float).mul(100)
+                 .groupby(df["TIPO ÍTEM"], dropna=False).mean().round(2))
+        por_g["n"] = df.groupby("TIPO ÍTEM", dropna=False).size()
+        _guardar(por_g.sort_values("n", ascending=False).reset_index().head(30),
+                 salida, "acervo_faltantes_por_tipo_item", mostrar=8)
 
     # Identificadores y duplicados
     for c in ("MATRIZ", "NÚMERO ADQUISICIÓN"):
@@ -116,30 +99,12 @@ def auditar_acervo(df, catalogo=None, salida=None):
     _reg(registro, ds, "duplicados", "ejemplares por obra (llave cruda sin AUTOR)",
          "LLAVE_LIBRO", n - len(cr), n, nota=f"{len(cr):,} obras")
     _reg(registro, ds, "duplicados", "ejemplares por obra (llave normalizada sin AUTOR)",
-         "LLAVE_LIBRO", n - len(no), n, nota=f"{len(no):,} obras")
-    _guardar(pd.DataFrame({
-        "concepto": ["ejemplares", "libros (llave cruda)", "libros (llave normalizada)",
-                     "libros extra unidos por normalizar"],
-        "valor": [n, len(cr), len(no), len(cr) - len(no)],
-    }), salida, "acervo_colapso", mostrar=6)
+         "LLAVE_LIBRO", n - len(no), n, nota=f"{len(no):,} obras ({len(cr) - len(no)} unidas al normalizar)")
 
     q1, q3 = no.quantile([0.25, 0.75])
     lim_copias = q3 + 1.5 * (q3 - q1)
     _reg(registro, ds, "atipicos", "obras con copias atípicas altas (IQR)", "copias_por_libro",
          (no > lim_copias).sum(), len(no), nota=f"límite={lim_copias:.1f}, máx={int(no.max())}")
-
-    copias = no.value_counts().sort_index().rename_axis("copias").reset_index(name="n_libros")
-    copias["pct_libros"] = (100 * copias["n_libros"] / len(no)).round(3)
-    copias["ejemplares"] = copias["copias"] * copias["n_libros"]
-    copias["pct_ejemplares"] = (100 * copias["ejemplares"] / n).round(3)
-    _guardar(copias, salida, "acervo_distribucion_copias", mostrar=10)
-    _guardar(pd.Series({
-        "libros": len(no), "copias_media": no.mean(), "copias_mediana": no.median(),
-        "copias_max": no.max(), "pct_libros_con_1_copia": 100 * (no == 1).mean(),
-        "gini_copias_por_libro": gini(no.values),
-    }, name="valor").round(4).rename_axis("medida").reset_index(), salida, "acervo_resumen_copias", mostrar=10)
-    _guardar(no.sort_values(ascending=False).head(15).reset_index(name="copias"),
-             salida, "acervo_libros_mas_copias", mostrar=5)
 
     # Texto, categorías y caracteres de control
     if "TÍTULO" in df:
@@ -147,10 +112,8 @@ def auditar_acervo(df, catalogo=None, salida=None):
         _reg(registro, ds, "inconsistencias", "puntuación final de catálogo (. , / : ;)",
              "TÍTULO", df["TÍTULO"].str.contains(r"[.,;:/]$", na=False).sum(), df["TÍTULO"].notna().sum())
 
-    for c, corto in (("CÓDIGO COLECCIÓN", "coleccion"), ("TIPO ÍTEM", "tipo")):
+    for c in ("CÓDIGO COLECCIÓN", "TIPO ÍTEM"):
         if c in df:
-            t = df[c].value_counts(dropna=False).rename_axis(c).reset_index(name="n")
-            _guardar(t, salida, f"acervo_catalogo_{corto}", mostrar=10)
             _reg(registro, ds, "inconsistencias", "categorías con variantes de escritura",
                  c, df[c].nunique() - mapa_norm(df[c]).nunique(), df[c].nunique())
 
@@ -160,9 +123,9 @@ def auditar_acervo(df, catalogo=None, salida=None):
     if "CLASIFICACIÓN" in df:
         clas = df["CLASIFICACIÓN"].dropna()
         mala = clas[~clas.str.upper().str.match(REGEX_LC)]
-        _reg(registro, ds, "tipos_rangos", "clasificación sin formato LC", "CLASIFICACIÓN", len(mala), len(clas))
-        _guardar(mala.value_counts().head(50).rename_axis("clasificacion_invalida").reset_index(name="n"),
-                 salida, "acervo_clasificacion_invalida", mostrar=8)
+        ej_mal = " | ".join(mala.value_counts().head(3).index)
+        _reg(registro, ds, "tipos_rangos", "clasificación sin formato LC", "CLASIFICACIÓN",
+             len(mala), len(clas), nota=ej_mal)
 
         if catalogo is not None:
             tema = asignar_tema(df["CLASIFICACIÓN"], catalogo)
@@ -250,19 +213,10 @@ def auditar_prestamos(df, acervo=None, salida=None):
                      "días de préstamo", (z.abs() > 3.5).sum(), len(dias))
 
     if "CATEGORÍA" in df:
-        t = df["CATEGORÍA"].value_counts(dropna=False).rename_axis("CATEGORÍA").reset_index(name="n")
-        _guardar(t, salida, "prestamos_catalogo_categoria", mostrar=15)
         _reg(registro, ds, "inconsistencias", "categorías con variantes de escritura",
              "CATEGORÍA", df["CATEGORÍA"].nunique() - mapa_norm(df["CATEGORÍA"]).nunique(), df["CATEGORÍA"].nunique())
 
     _reg(registro, ds, "tipos_rangos", "celdas con caracteres de control", "(todas)", _contar_ctrl(df), n)
-
-    if p is not None:
-        anio = p.dt.year
-        por_anio = df.isna().astype(float).mul(100).groupby(anio).mean().round(2)
-        por_anio["n"] = df.groupby(anio).size()
-        por_anio.index.name = "año_préstamo"
-        _guardar(por_anio.reset_index(), salida, "prestamos_faltantes_por_anio", mostrar=15)
 
     # Cruce con acervo
     if acervo is not None and "NÚMERO ADQUISICIÓN" in df and "NÚMERO ADQUISICIÓN" in acervo:

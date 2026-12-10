@@ -1,4 +1,3 @@
-
 import argparse
 import re
 import unicodedata
@@ -24,8 +23,7 @@ DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
 LLAVE_LIBRO = ["CLASIFICACIÓN", "TÍTULO", "CÓDIGO COLECCIÓN", "TIPO ÍTEM"]
 COLS_ACERVO = LLAVE_LIBRO + ["NÚMERO ADQUISICIÓN", "CANTIDAD"]
 # Columnas exactas de eq01_staging.Prestamo_Desde_2020 (sin PII: sin NOMBRE, CREDENCIAL ni NUMERO CUENTA).
-COLS_PRESTAMOS = ["CATEGORÍA", "FECHA PRÉSTAMO", "FECHA DEVOLUCIÓN", "TÍTULO",
-                  "NÚMERO ADQUISICIÓN"]
+COLS_PRESTAMOS = ["CATEGORÍA", "FECHA PRÉSTAMO", "FECHA DEVOLUCIÓN", "NÚMERO ADQUISICIÓN"]
 
 # Nombres de columnas de eq01_staging.Catalogo_LC (jerarquia LC de 3 niveles).
 CATALOGO_COLS = {
@@ -196,17 +194,6 @@ def boxplot_horizontal(ax, datos, etiquetas, log=False):
         ax.set_xscale("log")
 
 
-def boxplot_series(series, xlabel, titulo, log=False):
-    """Boxplot de varias series; la etiqueta de cada una trae media/mediana/DE/IQR."""
-    datos = [np.asarray(s, dtype=float) for s in series.values()]
-    etiquetas = [etiqueta_stats(n, d) for n, d in zip(series, datos)]
-    fig, ax = plt.subplots(figsize=(9, 1.5 * len(datos) + 1.8))
-    boxplot_horizontal(ax, datos, etiquetas, log)
-    ax.set_xlabel(xlabel)
-    ax.set_title(titulo)
-    return fig
-
-
 def boxplot_por_grupo(valores, grupos, xlabel, ylabel, titulo, top=8, log=False):
     """Boxplot de una variable numerica por grupo, ordenado por mediana."""
     t = pd.DataFrame({"g": grupos, "v": valores}).dropna()
@@ -283,13 +270,12 @@ def graficas_acervo(df, guardar):
         df["CANTIDAD"] = pd.to_numeric(df["CANTIDAD"], errors="coerce").fillna(1)
     derivar_lc(df)
 
-    # Libro = llave normalizada (mismo criterio que diagnostico_calidad.py)
+    # Libro = llave normalizada (mismo criterio que calidad.py)
     llave = [c for c in LLAVE_LIBRO if c in df]
     dn = df.copy()
     for c in llave:
         dn[c] = mapa_norm(dn[c])
     por_libro = conteo(dn, llave)
-    por_subclase = conteo(df.dropna(subset=["SUBCLASE_LC"]), ["SUBCLASE_LC"])
     print(f"  {len(df)} ejemplares -> {len(por_libro)} libros distintos")
 
     # 1) Copias por libro: % de libros vs % de ejemplares
@@ -317,22 +303,14 @@ def graficas_acervo(df, guardar):
                     f"Gini = {gini(por_libro.values):.2f}"))
     guardar(fig, "fig_acervo_copias_por_libro")
 
-    # 2) Boxplot: copias por libro y ejemplares por subclase LC
-    fig = boxplot_series({"Copias por libro": por_libro.values,
-                          "Ejemplares por subclase LC": por_subclase.values},
-                         "Ejemplares por unidad (escala logarítmica)",
-                         "Pocos libros y subclases concentran muchos ejemplares", log=True)
-    guardar(fig, "fig_acervo_boxplot_ejemplares")
-
-    # 3) Pareto por clase LC y barras por coleccion / tipo
+    # 2) Pareto por clase LC y barras por tipo de item
     fig = pareto(conteo(df, ["CLASE_LC"]), "Ejemplares por clase LC (diagrama de Pareto)",
                  "Clase LC (primera letra de la clasificación)", "Ejemplares")
     guardar(fig, "fig_acervo_pareto_clase")
-    for col, nombre in [("CÓDIGO COLECCIÓN", "coleccion"), ("TIPO ÍTEM", "tipo")]:
-        if col in df:
-            fig = barras_h(conteo(df, [col]), f"Ejemplares por {col.lower()} (ordenado por frecuencia)",
-                           "Ejemplares", col.title())
-            guardar(fig, f"fig_acervo_barras_{nombre}")
+    if "TIPO ÍTEM" in df:
+        fig = barras_h(conteo(df, ["TIPO ÍTEM"]), "Ejemplares por tipo ítem (ordenado por frecuencia)",
+                       "Ejemplares", "Tipo Ítem")
+        guardar(fig, "fig_acervo_barras_tipo")
 
     return {"Copias por libro": por_libro.values}
 
@@ -454,18 +432,6 @@ def graficas_prestamos(df, guardar):
     f_dev = pd.to_datetime(df["FECHA DEVOLUCIÓN"], errors="coerce")
     print(f"  fechas de préstamo no válidas o vacías: {int(f_pre.isna().sum())}")
 
-    por_ejemplar_activo = df.dropna(subset=["NÚMERO ADQUISICIÓN"]).groupby(
-        df["NÚMERO ADQUISICIÓN"].str.lstrip("0")
-    ).size()
-    por_titulo = df.groupby("TÍTULO").size()
-
-    # Boxplot: prestamos por ejemplar prestado y por titulo (sin datos personales)
-    fig = boxplot_series({"Préstamos por ejemplar (solo prestados)": por_ejemplar_activo.values,
-                          "Préstamos por título": por_titulo.values},
-                         "Préstamos por unidad (escala logarítmica)",
-                         "Pocos ejemplares y títulos concentran muchos préstamos", log=True)
-    guardar(fig, "fig_prestamos_boxplot_conteos")
-
     # Pareto de prestamos por categoria de usuario
     fig = pareto(df["CATEGORÍA"].fillna("(vacío)").value_counts(),
                  "Préstamos por categoría de usuario (diagrama de Pareto)",
@@ -487,7 +453,7 @@ def graficas_prestamos(df, guardar):
     a1.plot(diario.index, diario.values, color="#9dc3e6", linewidth=.7, label="Diario")
     a1.plot(diario.index, diario.rolling(7).mean(), color=C1, linewidth=1.6,
             label="Media móvil 7 días")
-    desplazamientos = [(0, 14), (-70, 30), (70, 30)]
+    desplazamientos = [(0, 14), (62, 24), (-58, 28)]
     for (fecha, v), desp in zip(diario.nlargest(3).items(), desplazamientos):
         a1.annotate(f"{fecha:%d-%m-%Y}: {v}", (fecha, v), xytext=desp,
                     textcoords="offset points", ha="center", fontsize=8,
@@ -535,7 +501,7 @@ def graficas_prestamos(df, guardar):
     a2.set_title("Préstamos promedio por día de la semana")
     guardar(fig, "fig_prestamos_estacionalidad")
 
-    return {"Préstamos por título": por_titulo.values}
+    return {}
 
 
 # ----------------------------------------------------------------------------

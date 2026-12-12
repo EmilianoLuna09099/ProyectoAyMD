@@ -1,0 +1,29 @@
+semilla: 42
+
+rutas:
+  datos: data
+  muestra: data/sample
+  salida_calidad: salida_eda/calidad
+  salida_limpio: salida_eda/limpio
+  salida_reduccion: salida_eda/reduccion
+  salida_medidas: salida_eda/medidas
+  salida_img: ../entregas/E2_eda_preparacion/img
+
+archivos:
+  acervo: Libros_Completos.csv
+  prestamos: Prestamo_Desde_2020.csv
+  catalogo: Catalogo_LC.csv
+
+parametros:
+  min_categoria: 100
+  dias_pendiente: 365
+  umbral_correlacion: 0.85
+
+bigquery:
+  proyecto: e1-aymd
+  dataset_staging: eq01_staging
+  dataset_dw: eq01_dw
+  tablas_staging:
+    acervo: Libros_Completos
+    prestamos: Prestamo_Desde_2020
+    catalogo: Catalogo_LC

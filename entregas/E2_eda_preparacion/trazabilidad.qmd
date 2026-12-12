@@ -1,0 +1,44 @@
+---
+title: "Matriz de Trazabilidad Actualizada"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+Esta matriz amplía la trazabilidad de E1 con lo encontrado en el EDA y las decisiones aplicadas en la preparación de datos.
+
+## 1. Preguntas de E0 ↔ Variables, Hallazgos y Preparación
+
+| Pregunta (E0 v2) | Variables y métricas | Hallazgo del EDA | Decisión de preparación | Estado actualizado |
+| :--- | :--- | :--- | :--- | :--- |
+| **P1:** *¿Qué libros están en el catálogo y no son localizables en el acervo?* | `numero_adquisicion`, `titulo`, `clasificacion`, `fecha_prestamo`, `fecha_vencimiento`, `fecha_devolucion`, `candidato_p1` | **H3:** Hay `1,900` préstamos sin devolución (`1,227` vigentes de 2026 y **`575` vencidos hace más de 365 días**, `193` de 2020). | Conservar `FECHA DEVOLUCIÓN` vacía sin imputar, mantener `2020–2021` y marcar `candidato_p1` (> 365 días vencido sin préstamo posterior). | **Parcial (refinada):** ubica préstamos vencidos desde 2020; no detecta extravíos directos en estantería ni anteriores a 2020. |
+| **P2:** *¿Qué características comunes en la signatura LC tienen los ejemplares con menos préstamos?* | `clase_lc`, `subclase_lc`, `tema_lc`, `codigo_coleccion`, `num_adq`, `prestamos_domicilio`, `prestamos_sala`, `total_prestamos` | **H1 y H2:** `100 %` de los préstamos son `Libros`; el uso se concentra en pocos temas LC (`Gini = 0.97`). | Filtrar a `Libros`, corregir `QA.7676O63 D465`, etiquetar fuera de rango como `Sin tema LC` y conservar `Préstamo en Sala` con bandera para no ocultar `2,560` ejemplares usados en sala. | **Cubierta (con atributos disponibles):** caracteriza baja circulación por tema LC, colección y antigüedad; sin año de edición ni estado físico. |
+| **P3:** *¿Qué criterios determinan qué libros deberían descartarse?* | `id_obra`, `num_copias`, `clase_lc`, `subclase_lc`, `tema_lc`, `codigo_coleccion`, `num_adq_min`, `prestamos_domicilio`, `prestamos_sala`, `fue_prestado` | **H1, H2 y H4:** En `Libros`, `30,242` obras nunca se prestaron y `19,838` copias sin uso son copias extra de títulos que sí circularon; `1,494` títulos se consultaron solo en sala; `num_copias` es la variable más ligada al uso (`V = 0.29`). | Crear `id_obra`, `total_copias_titulo` y la tabla por obra `obras_limpio` (`48,767` títulos); conservar `codigo_coleccion` para proteger `SC`, `FR` y `SA`; excluir el lote del `15–17 mar 2024`. | **Parcial (accionable):** separa obras sin demanda de copias excedentes; la baja definitiva requiere revisión física y documental. |
+| **P4:** *¿Qué factores influyen para que un libro deje de ser relevante en el tiempo?* | `anio_prestamo` (`2022–2025`), `tema_lc`, `subclase_lc`, `num_adq_min`, `prest_2022`–`prest_2025`, `es_prestamo_sala` | **H3 y H4:** Cierre pandemia `2020–2021`, `Préstamo en Sala` solo en 2023 y lote mar-2024 sesgan la serie; los libros más recientes se prestan > 4× más (`3.39` vs. `0.77`). | Medir tendencias en `2022–2025` filtrando `es_prestamo_sala = FALSE` y sin el lote mar-2024; conservar `num_adq_min` como indicador de antigüedad. | **Parcial (validada):** analiza pérdida de uso por tema y antigüedad en años comparables; no incluye consultas digitales ni año de publicación. |
+
+---
+
+## 2. Verificación inversa (ninguna variable conservada queda sin uso)
+
+| Variable o tabla conservada | Dónde vive (`E1 v2`) | Preguntas que responde |
+| :--- | :--- | :--- |
+| `sk_libro`, `numero_adquisicion`, `titulo`, `clasificacion` | `Dim_Libro` | P1, P2, P3, P4 |
+| `clase_lc`, `subclase_lc`, `tema_lc` | `Dim_Libro`, `Obras_Analitica` | P2, P3, P4 |
+| `codigo_coleccion` | `Dim_Libro`, `Obras_Analitica` | P2, P3 (protege fondos especiales) |
+| `id_obra`, `total_copias_titulo` / `num_copias` | `Dim_Libro`, `Obras_Analitica` | P2, P3 |
+| `num_adq` / `num_adq_min` | `Dim_Libro`, `Obras_Analitica` | P2, P3, P4 |
+| `sk_prestamo`, `sk_fecha_prestamo`, `sk_fecha_devolucion` | `Hecho_Prestamo` | P1, P2, P3, P4 |
+| `es_prestamo_sala` | `Hecho_Prestamo` | P2, P3 (incluir) y P4 (filtrar) |
+| `candidato_p1`, `vencimiento_inconsistente` | `Hecho_Prestamo` | P1 y control de calidad |
+| `cantidad_prestamos`, `dias_prestamo` | `Hecho_Prestamo` | P1, P2, P3, P4 |
+| `prestamos_domicilio`, `prestamos_sala`, `prest_2022`–`prest_2025`, `fue_prestado` | `Obras_Analitica` | P2, P3, P4 y E3 |
+
+---
+
+## 3. Actualización de limitaciones respecto a E1
+
+1. **Lectura en sala:** en E1 se supuso que no existía ningún registro; en E2 se comprobó que sí hubo captura en **2023 (`32,754` registros)**, rescatando `1,494` títulos mediante `es_prestamo_sala`, aunque el resto de los años sigue sin ese dato.
+2. **Recursos digitales:** no existen datos de descargas o consultas digitales, por lo que no se atribuye a libros digitales la variación en préstamos físicos.
+3. **Antigüedad:** usar `NÚMERO ADQUISICIÓN` como sustituto de antigüedad quedó respaldado por el uso más de cuatro veces mayor en adquisiciones recientes.
+4. **Alcance de P1 y descarte:** persisten los límites de no detectar robos directos en estantería y requerir revisión física antes de descartar.

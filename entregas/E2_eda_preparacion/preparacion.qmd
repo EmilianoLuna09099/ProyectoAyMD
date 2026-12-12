@@ -1,0 +1,158 @@
+---
+title: "Preparación de Datos: Limpieza, Reducción y Verificación"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+## 1. Diagnóstico de calidad y registro de limpieza
+
+El diagnóstico inicial (`pipeline/src/calidad.py`) revisó seis aspectos sobre los datos crudos: valores faltantes, duplicados, valores atípicos, inconsistencias de texto, rangos válidos y cruce de llaves. Con base en eso, `pipeline/src/limpiado.py` aplica cada regla **sin modificar los datos originales (`eq01_staging`)** y genera tres tablas limpias:
+
+- **`libros_limpio.csv` (`103,176` ejemplares):** solo `Libros`, manteniendo un registro por ejemplar físico para `Dim_Libro`, P1 y P4, más el identificador de obra (`id_obra`), copias por título y jerarquía LC de 3 niveles.
+- **`prestamos_limpio.csv` (`167,074` préstamos: `134,318` a domicilio y `32,756` en sala):** alimenta `Hecho_Prestamo` con llave única `sk_prestamo`, bandera `es_prestamo_sala` e indicador `candidato_p1`.
+- **`obras_limpio.csv` (`48,767` títulos únicos):** agrupa las copias de cada libro sumando sus préstamos por separado (`prestamos_domicilio` y `prestamos_sala`) para P2, P3, reducción de dimensionalidad y E3.
+
+### Registro automático de limpieza (`registro_limpieza.csv`)
+
+| Dataset | Regla aplicada | Variable(s) | Filas afectadas | % | Decisión | Justificación |
+| :--- | :--- | :--- | ---: | ---: | :--- | :--- |
+| Acervo | Filtrar `TIPO ÍTEM = Libros` | `TIPO ÍTEM` | 50,100 | 32.69 % | Eliminar | `Revistas`, `Tesis`, `Tablets` y `Modem` tienen `0` préstamos y concentran todos los vacíos en `CLASIFICACIÓN` y `MATRIZ`. |
+| Acervo | Recuperar título capturado en `AUTOR` | `TÍTULO` | 1 | 0.001 % | Imputar desde `AUTOR` | El único libro con título vacío (`33624`) tenía el título desplazado a la columna `AUTOR`. |
+| Acervo | Descartar columna `AUTOR` | `AUTOR` | 25,438 vacíos | 24.66 % | Eliminar columna | 47.4 % de vacíos en catálogo crudo; descartada desde E1 porque la signatura LC ya incluye código de autor. |
+| Acervo | Quitar puntuación sobrante al final (`. , ; : /`) | `TÍTULO` | 64,848 | 62.85 % | Transformar | Unifica variantes de escritura (`Quimica` vs. `Quimica /`) al agrupar obras. |
+| Acervo | Corregir clasificación LC mal escrita | `CLASIFICACIÓN` | 1 | 0.001 % | Corregir | Error tipográfico `QA.7676O63 D465` corregido a `QA76.76 O63 D465`. |
+| Acervo | Etiquetar libros fuera de `Catalogo_LC` | `TEMA` | 2,868 | 2.78 % | Etiquetar (`Sin tema LC`) | Conserva libros con clasificación LC válida cuyo rango no está en el catálogo. |
+| Préstamos | Quitar filas idénticas duplicadas | Todas | 65 | 0.038 % | Eliminar | Duplicados exactos en todas las columnas. |
+| Préstamos | Excluir carga masiva `15–17 mar 2024` | `CATEGORÍA` + fechas | 3,760 *(+42 en dup.)* | 2.20 % | Eliminar | Lote atípico de `Investigador` en fin de semana (`3,308` el domingo 17), vencimiento `2025-03-17` y `0` días; no afecta P1. |
+| Préstamos | Conservar `Préstamo en Sala` con marca | `es_prestamo_sala` | 32,756 | 19.61 % | Conservar con bandera | **No se borran**: cubren `1,494` títulos usados solo en sala (se cuentan en P2/P3 y se filtran en P4 y duración). |
+| Préstamos | Agrupar categorías con `< 100` registros | `CATEGORÍA` | 72 | 0.043 % | Agrupar en `"Otros"` | Junta `Staff`, `Estudiante ENCIT`, `Externo` e `InterBibliotecario` sin borrar 72 préstamos reales ni afectar pruebas $\chi^2$. |
+| Préstamos | Anular vencimientos anteriores al préstamo | `FECHA VENCIMIENTO` | 132 | 0.079 % | Anular + marca | 116 eran de `Préstamo en Sala` devueltos el mismo día; se anula el vencimiento inválido conservando la marca `vencimiento_inconsistente`. |
+| Préstamos | Mantener devoluciones vacías (P1) | `FECHA DEVOLUCIÓN` | 1,900 | 1.14 % | Conservar | Contiene los **`575` candidatos P1** vencidos `> 365` días; los `1,227` de 2026 son préstamos vigentes. |
+
+Los `475` casos legítimos de un mismo ejemplar prestado dos veces el mismo día se conservan intactos añadiendo una llave única por préstamo (`sk_prestamo`, documentada en `ajustes.qmd`).
+
+---
+
+## 2. Reducción de dimensionalidad
+
+Con `pipeline/src/reduccion.py` se evaluaron las variables de `obras_limpio.csv` (`48,767` obras) para identificar cuáles se relacionan con el uso de un libro (`fue_prestado`) y cuáles repiten la misma información.
+
+### 2.1 Prueba $\chi^2$ y V de Cramér
+
+Las categorías con menos de 50 obras se agruparon en `"Otras"` para cumplir los requisitos de $\chi^2$. Las numéricas se agruparon con cortes explícitos: `num_adq_min` en **5 bloques de igual tamaño** (quintiles, de más antiguo a más reciente) y `num_copias` en **4 cubetas** (`1`, `2`, `3–5`, `6+`). Se ajustó el $p$-valor por Bonferroni ($\alpha = 0.05 / 6 = 0.0083$):
+
+| Variable | Tipo | Categorías | $\chi^2$ | gl | $p$-valor ajustado | V de Cramér |
+| :--- | :--- | :---: | ---: | :---: | :---: | ---: |
+| `num_copias` (cubetas) | Numérica discretizada | 4 | 4,028.60 | 3 | $< 10^{-300}$ | **0.2874** |
+| `subclase_lc` (top 15) | Categórica | 16 | 2,138.95 | 15 | $< 10^{-300}$ | **0.2094** |
+| `clase_lc` (agrupada) | Categórica | 16 | 1,925.29 | 15 | $< 10^{-300}$ | **0.1987** |
+| `tema_lc` (top 15) | Categórica | 16 | 1,737.41 | 15 | $< 10^{-300}$ | **0.1888** |
+| `num_adq_min` (quintiles) | Numérica discretizada | 5 | 1,397.03 | 4 | $1.8 \times 10^{-300}$ | **0.1693** |
+| `codigo_coleccion` (agrupada) | Categórica | 6 | 754.63 | 5 | $4.5 \times 10^{-160}$ | **0.1244** |
+
+Todas resultan significativas, pero la V de Cramér muestra cuáles pesan más: la cantidad de copias (`0.29`) y el tema LC (`0.19–0.21`), seguidas de la antigüedad (`0.17`) y el código de colección (`0.12`, útil para resguardar fondos especiales como `SC`, `FR` y `SA`). Entre pares de variables categóricas, la relación solo es alta dentro de la propia jerarquía LC (`subclase_lc` con `tema_lc`: `0.46`); entre temática, colección, antigüedad y copias los valores son bajos (`0.05–0.15`), lo que indica que aportan información distinta.
+
+### 2.2 Correlación entre variables numéricas
+
+Se calcularon correlaciones de **Spearman** (más estable cuando hay valores extremos) y **Pearson**, definiendo un umbral de redundancia de **$|\rho| \ge 0.85$**.
+
+![Matriz de correlación de Spearman entre variables numéricas por obra](img/fig_reduccion_correlacion.png)
+
+*Figura 1. Correlación de Spearman ($\rho$) entre variables numéricas de `obras_limpio.csv`.*
+
+Se detectaron dos grupos redundantes:
+1. **`num_adq_min` y `num_adq_max` ($\rho = 0.94$):** miden casi lo mismo; para modelar basta conservar `num_adq_min` (el primer ingreso del libro) y dejar fuera `num_adq_max`.
+2. **Conteos de préstamos (`prestamos_domicilio`, `total_prestamos`, `prest_por_copia`, `anios_activos`):** presentan correlaciones entre `0.94` y `0.99`, porque un libro muy prestado a domicilio también acumula más años activos y más total de préstamos.
+
+### 2.3 Análisis de Componentes Principales (PCA)
+
+Se corrió PCA sobre las 9 variables numéricas estandarizadas (sin la variable objetivo `fue_prestado`, ni `total_prestamos`, ni `num_adq_max`).
+
+![Scree plot y varianza acumulada del PCA](img/fig_reduccion_pca.png)
+
+*Figura 2. Varianza explicada por componente principal (línea punteada en 80 %).*
+
+| Componente | Varianza individual | Varianza acumulada | Qué resume principalmente |
+| :---: | ---: | ---: | :--- |
+| **PC1** | 67.57 % | 67.57 % | **Volumen de uso:** pesa casi por igual (`0.38–0.40`) en `prestamos_domicilio`, `prestamos_sala` y `prest_2022`–`prest_2025`. |
+| **PC2** | 11.71 % | 79.27 % | **Antigüedad:** dominado por `num_adq_min` (`+0.89`) y `anios_activos` (`+0.45`). |
+| **PC3** | 9.74 % | **89.01 %** | **Copias y persistencia:** dominado por `num_copias` (`+0.65`) y `anios_activos` (`+0.61`). |
+| PC4–PC9 | 10.99 % | 100.00 % | Variaciones año con año y ruido menor. |
+
+Tres componentes explican el **`89.0 %`** de la variación total, confirmando que las 9 columnas se resumen en tres ideas: *cuánto se presta*, *qué tan reciente es* y *cuántas copias tiene*. Aun así, para el modelado de E3 se opta por **conservar las variables originales no redundantes** (en lugar de reemplazarlas por componentes de PCA) para que las reglas de descarte sean fáciles de entender por la biblioteca.
+
+### 2.4 Cómo se evita la fuga de información rumbo a E3
+
+1. Cualquier escalado, PCA o codificación para el modelado de E3 se ajustará **solo con los datos de entrenamiento** antes de aplicarlo a validación y prueba.
+2. Cuando un modelo prediga si un libro se usará o es candidato a descarte, no se usarán conteos de préstamos del mismo periodo que define la etiqueta (solo atributos del libro o préstamos de años estrictamente anteriores).
+
+---
+
+## 3. Tabla de decisión por variable
+
+| Variable | Tipo | Técnica aplicada | Decisión | Justificación |
+| :--- | :--- | :--- | :--- | :--- |
+| `NOMBRE`, `CREDENCIAL`, `NÚMERO CUENTA` | Datos personales | Privacidad / E1 | **Descartar** | Información confidencial de usuarios; excluida desde el inicio. |
+| `AUTOR` | Texto | Calidad (47.4 % vacíos) | **Descartar** | Muchos vacíos; tras rescatar 1 título desplazado se elimina porque la clasificación LC ya identifica al autor. |
+| `MATRIZ` | Identificador | Calidad | **Descartar en análisis** | Se repite en 65.4 % de filas; reemplazada por `id_obra`. |
+| `TIPO ÍTEM` | Categórica | Entropía (`0.00` en préstamos) | **Filtrar a `Libros`** | Solo `Libros` tiene circulación; queda constante tras filtrar. |
+| `NÚMERO ADQUISICIÓN` / `num_adq` | ID / Numérica | $\chi^2$ (`V = 0.17`), Correlación, PCA | **Conservar y transformar** | Llave de cada ejemplar en `Dim_Libro` (P1) y sustituto numérico de antigüedad (`num_adq_min`, P4). |
+| `num_adq_max` | Numérica | Correlación ($\rho = 0.94$) | **Descartar en modelado** | Repite la información de `num_adq_min`. |
+| `TÍTULO` | Texto | Normalización | **Transformar** | Se quita puntuación final en `64,848` libros para agrupar obras sin duplicar por signos. |
+| `CLASIFICACIÓN` | Texto (LC) | Validación LC | **Corregir y transformar** | Se corrige `QA.7676O63 D465` y se derivan `clase_lc`, `subclase_lc` y `tema_lc`. |
+| `clase_lc`, `subclase_lc`, `tema_lc` | Categóricas | $\chi^2$ (`V = 0.19–0.21`), Gini (`0.97`) | **Conservar** | Jerarquía temática de 3 niveles para P2–P4; los fuera de rango quedan como `Sin tema LC`. |
+| `CÓDIGO COLECCIÓN` | Categórica | $\chi^2$ (`V = 0.12`), regla negocio | **Conservar** | Protege colecciones especiales (`SC`, `FR`, `SA`) en P3. |
+| `id_obra` y `num_copias` | ID / Numérica | $\chi^2$ (`V = 0.29`), PCA (PC3) | **Crear y conservar** | Variable más asociada al uso; separa libros sin demanda de copias sobrantes. |
+| `CATEGORÍA` (usuario) | Categórica | Entropía (`0.43`), conteos | **Transformar** | Agrupa 4 categorías `< 100` en `"Otros"`; sirve para generar `es_prestamo_sala`. |
+| `es_prestamo_sala` | Booleana | Serie temporal 2023 | **Crear y conservar** | Permite sumar sala en P2/P3 y filtrarla en P4 y duración sin borrar las `32,756` filas. |
+| `FECHA PRÉSTAMO` | Fecha | Serie temporal | **Conservar** | Alimenta `Dim_Tiempo`, `anio_prestamo` y la ventana `2022–2025` de P4. |
+| `FECHA VENCIMIENTO` | Fecha | Reglas de rango | **Transformar** | Anula `132` vencimientos anteriores al préstamo con bandera; necesaria para el criterio `> 365` días de P1. |
+| `FECHA DEVOLUCIÓN` | Fecha | Cero estructural (P1) | **Conservar sin imputar** | Sus vacíos permiten identificar los `575` candidatos de P1 (`candidato_p1`). |
+| `dias_prestamo` | Numérica | Descriptivos | **Conservar (domicilio)** | Duración real entre préstamo y devolución, analizada filtrando `es_prestamo_sala = FALSE`. |
+| `sk_prestamo` | ID único | Grano del DW | **Crear y conservar** | Da llave única a `Hecho_Prestamo` ante los `475` préstamos legítimos del mismo ejemplar en un mismo día. |
+| `prestamos_domicilio`, `prestamos_sala` | Numéricas | Correlación, PCA (PC1) | **Crear y conservar** | Resumen de uso por obra; sirven para evaluar P2/P3 y definir etiquetas en E3. |
+| `total_prestamos`, `prest_por_copia`, `anios_activos` | Numéricas | Correlación ($\rho \ge 0.94$) | **Uso descriptivo** | Útiles en reportes; no se meten juntas con `prestamos_domicilio` en un mismo modelo por redundancia. |
+| `prest_2022`–`prest_2025` | Numéricas | Correlación, P4 | **Conservar** | Miden la tendencia anual de uso por obra (P4) y permiten separar años en E3. |
+
+---
+
+## 4. Muestreo y validación
+
+Los datos limpios completos (`103,176` ejemplares, `48,767` obras y `167,074` préstamos) se procesan en unos 10 segundos en una computadora normal. Por eso **tanto el Data Warehouse como los análisis usan la población completa** y no se requiere muestrear para modelar (así se conserva toda la información de temas y colecciones pequeñas).
+
+Aparte, para poder correr y probar el pipeline desde un clon limpio del repositorio sin cargar archivos grandes, se generó una **muestra estratificada reproducible** (`semilla = 42`, estratificada por `clase_lc` y `fue_prestado`) en `pipeline/data/sample/` y se validó una muestra de `n = 2,000` obras contra la población completa (todos los $p$-valores $> 0.17$, confirmando que conserva las mismas distribuciones):
+
+| Variable | Prueba | Estadístico | $p$-valor | Población (media / mediana) | Muestra (media / mediana) |
+| :--- | :--- | ---: | ---: | :---: | :---: |
+| `num_copias` | Kolmogorov–Smirnov | 0.0129 | 0.9029 | 2.116 / 1.0 | 2.089 / 1.0 |
+| `num_adq_min` | Kolmogorov–Smirnov | 0.0252 | 0.1729 | 68,421 / 68,367 | 67,131 / 67,180 |
+| `total_prestamos` | Kolmogorov–Smirnov | 0.0106 | 0.9812 | 3.426 / 0.0 | 3.856 / 0.0 |
+| `clase_lc` | $\chi^2$ homogeneidad | 0.0343 | 1.0000 | — | — |
+| `codigo_coleccion` | $\chi^2$ homogeneidad | 1.5830 | 0.8118 | — | — |
+| `fue_prestado` | $\chi^2$ homogeneidad | 0.0000 | 1.0000 | — | — |
+
+---
+
+## 5. Verificación antes vs. después
+
+Para confirmar que la limpieza corrige errores sin perder los patrones de E0, se compararon las medidas clave antes y después:
+
+| Variable | Antes (crudo) | Después (limpio) | Qué cambió |
+| :--- | :--- | :--- | :--- |
+| **Ejemplares en acervo** | `153,276` · `76.1 %` sin préstamo · Gini `0.90` | `103,176` · `68.0 %` sin préstamo *(con sala)* · Gini `0.87` | Salen `50,100` no-libros y el lote atípico de mar-2024; la fuerte concentración de uso se mantiene. |
+| **Copias por libro** | `52,479` obras · media `2.92` · DE `14.17` · máx `1,200` · Gini `0.59` | `48,767` obras · media `2.12` · DE `3.17` · máx `144` · Gini `0.43` | Desaparece el atípico de `1,200` `Tablets` y quedan solo copias reales de libros. |
+| **Días de préstamo (vista domicilio)** | `168,999` · mediana `13.0` d (**2023: `0.0` d**; `Investigador`: `0.0` d) | `132,418` · mediana `14.0` d (**2023: `15.0` d**; `Investigador`: `96.0` d) | Se recupera la consistencia entre años (`14–17` días) y la duración real de investigadores. |
+| **Préstamos por mes (vista domicilio)** | Media `2,092.8` · máx `9,981` (`sep 2023`) | Media `1,629.8` · máx `6,938` (`feb 2020`) | Desaparece la distorsión de 2023 y marzo 2024 conservando los ciclos semestrales. |
+| **Candidatos P1 (> 365 d sin devolución)** | `575` ejemplares (`1,900` sin devolución) | `575` ejemplares (`1,900` sin devolución) | **Sin cambios en P1:** no se perdió ningún candidato a libro no localizable. |
+
+> **Aclaración sobre la Figura 3:** los `32,756` préstamos en sala **NO se borraron** de la tabla limpia (`prestamos_limpio.csv` / `Hecho_Prestamo`); siguen ahí marcados con `es_prestamo_sala = TRUE` y sí se suman en P2 y P3. En la Figura 3 se muestra únicamente la **vista filtrada a domicilio (`es_prestamo_sala = FALSE`) que se usa para P4**, para confirmar que al separar 2023 y excluir el lote de marzo 2024 la serie anual conserva intacto el patrón semestral real.
+
+![Verificación antes vs. después en la serie mensual de préstamos](img/fig_antes_despues_serie.png)
+
+*Figura 3. Serie mensual cruda frente a la vista domiciliaria limpia (`es_prestamo_sala = FALSE`) usada en P4.*
+
+![Copias por libro sobre el acervo limpio de Libros](img/fig_acervo_copias_por_libro_limpio.png)
+
+*Figura 4. Copias por obra tras filtrar a `TIPO ÍTEM = Libros` (máximo real: `144` copias).*

@@ -1,0 +1,62 @@
+---
+title: "Decisiones sobre los Datos (Resumen No Técnico)"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+Este documento explica, en lenguaje sencillo para la coordinación de la biblioteca, qué encontramos al revisar el catálogo y el historial de préstamos (`2020–2026`), qué decisiones tomamos al preparar los datos y cómo ayudan a identificar libros no localizables, libros sin uso y candidatos a descarte.
+
+---
+
+## 1. Separar revistas, tesis, tabletas y módems del análisis de libros
+
+- **Qué encontramos:** De los `153,276` registros del catálogo, **`50,100` (`32.7 %`) no son libros**: hay `46,045` revistas, `2,827` tesis, `1,200` tabletas y `28` módems. Ninguno tiene un solo préstamo registrado (`100 %` de los `170,899` préstamos son de libros) y casi todos los campos vacíos en clasificación provenían de estos materiales.
+- **Qué hicimos:** Separamos esos cuatro tipos para trabajar solo con los **`103,176` ejemplares de libros**, dejando los archivos originales intactos.
+- **Por qué así y no de otra forma:** Mezclarlos hacía parecer que el `76.1 %` de los libros nunca se había prestado cuando la cifra real entre libros es **`64.4 %`**, y creaba distorsiones como un supuesto libro con `1,200` copias que en realidad eran tabletas. Además, revistas y tesis siguen políticas distintas al descarte de libros.
+- **Qué cambia y qué riesgos quedan:** El análisis se enfoca únicamente en libros reales sin perder un solo préstamo; la única limitación es que los resultados no abarcan hemeroteca ni tesis.
+
+## 2. Analizar tanto por ejemplar físico como por título único
+
+- **Qué encontramos:** Los `103,176` ejemplares de libros corresponden a **`48,767` títulos únicos**. De los `66,486` ejemplares sin préstamo, **`46,648` (`30,242` títulos)** pertenecen a libros que nunca se prestaron en ninguna copia, mientras que **`19,838`** son copias extra de libros que sí se prestaron en otro ejemplar.
+- **Qué hicimos:** Conservamos el detalle de cada copia física (para rastrear ejemplares específicos) y creamos además una tabla agrupada por título único que suma los préstamos de todas sus copias. También limpiamos signos de puntuación sobrantes al final de `64,848` títulos y recuperamos `1` título que había quedado en la columna de autor.
+- **Por qué así y no de otra forma:** Ver solo copias sueltas podría tratar igual un libro sin demanda que una copia excedente de un libro muy pedido; ver solo títulos impediría identificar qué ejemplar físico no regresó.
+- **Qué cambia y qué riesgos quedan:** Permite separar dos decisiones distintas: retirar títulos sin demanda o reducir copias sobrantes de libros que sí se consultan. Queda un margen menor de ediciones distintas catalogadas con clave ligeramente diferente.
+
+## 3. Conservar los préstamos en sala con una marca en lugar de borrarlos
+
+- **Qué encontramos:** Existen **`32,756` registros de `Préstamo en Sala`**, pero **`32,754` se capturaron únicamente en 2023** (y prácticamente `0` en los demás años). Además, **`2,560` ejemplares (`1,494` títulos)** se consultaron únicamente en sala y nunca salieron a domicilio.
+- **Qué hicimos:** No borramos esas filas; las conservamos con una marca que indica si el préstamo fue en sala o a domicilio.
+- **Por qué así y no de otra forma:** Borrarlos haría que `1,494` títulos realmente usados aparecieran con cero préstamos y pudieran sugerirse por error para descarte. Dejarlos mezclados sin marca duplicaba artificialmente el total de 2023 y bajaba su duración típica a `0` días.
+- **Qué cambia y qué riesgos quedan:** Al medir qué libros tienen uso (P2 y P3) contamos ambos tipos; al comparar tendencias por año (P4) y duración habitual usamos solo préstamos a domicilio. Sigue pendiente la limitación de que las consultas en sala de otros años no quedaron registradas.
+
+## 4. Excluir la carga masiva de marzo de 2024 y duplicados exactos
+
+- **Qué encontramos:** Entre el **15 y 17 de marzo de 2024** se registraron **`3,802` movimientos** (`3,308` el domingo 17) en la categoría `Investigador`, todos con el mismo vencimiento (`2025-03-17`) y devueltos el mismo día (`0` días), además de **`65` filas duplicadas idénticas**.
+- **Qué hicimos:** Eliminamos los `65` duplicados exactos y excluimos los `3,760` registros restantes de ese fin de semana en las tablas limpias, conservando los datos originales sin cambios.
+- **Por qué así y no de otra forma:** Ese lote inflaba 2024 en casi 4,000 préstamos, distorsionaba los domingos y bajaba la duración habitual de los investigadores de `96` días reales a `0` días.
+- **Qué cambia y qué riesgos quedan:** Las tendencias anuales y la duración por usuario vuelven a reflejar el uso real, sin afectar la detección de libros no devueltos porque ninguno de esos registros quedó pendiente.
+
+## 5. Conservar devoluciones vacías y usar un umbral de un año para libros no localizables
+
+- **Qué encontramos:** Hay **`1,900` préstamos sin fecha de devolución**. De ellos, `1,227` son préstamos recientes de `2026` aún vigentes y **`575` llevan más de un año vencidos** sin ningún préstamo posterior (`193` de `2020`, antes del cierre por pandemia).
+- **Qué hicimos:** Dejamos vacías las fechas de devolución, marcamos específicamente los `575` casos vencidos por más de un año y mantuvimos `2020–2021` en el historial, usando solo `2022–2025` al calcular tendencias anuales.
+- **Por qué así y no de otra forma:** Rellenar las fechas vacías borraría la pista de los libros que no regresaron, y marcar los `1,900` sin filtro incluiría por error más de mil préstamos actuales de 2026.
+- **Qué cambia y qué riesgos quedan:** Se obtiene una lista concreta de `575` ejemplares prioritarios para revisar en estantería. El sistema no puede detectar extravíos directos sin registro de préstamo ni préstamos anteriores a 2020.
+
+## 6. Proteger datos personales y resguardar colecciones especiales
+
+- **Qué encontramos:** Los archivos originales traían datos personales de los usuarios (nombre, credencial y número de cuenta), y el catálogo incluye colecciones de referencia o resguardo como Sala de Consulta (`SC`, `2,446` libros) y Fondo Reservado (`FR`, `19` libros) que casi no salen a domicilio.
+- **Qué hicimos:** Quitamos desde el inicio toda información personal, agrupamos las 4 categorías con menos de 100 préstamos (`72` registros) en `"Otros"` sin borrar sus préstamos y conservamos el código de colección.
+- **Por qué así y no de otra forma:** El análisis busca evaluar libros, no personas, y conservar el código de colección evita proponer la baja de material histórico o de consulta.
+- **Qué cambia y qué riesgos quedan:** Se cuida la privacidad de los usuarios y se protegen fondos especiales. Cualquier baja definitiva seguirá requiriendo revisión del estado físico y criterio del personal de biblioteca.
+
+---
+
+## Glosario breve
+
+- **Atípico:** Dato que se aleja mucho del comportamiento normal (como los `3,308` registros de un solo domingo frente a ~90–100 préstamos habituales entre semana).
+- **Imputación:** Rellenar un valor faltante con un dato estimado. Aquí evitamos imputar fechas de devolución para no inventar entregas que no ocurrieron.
+- **Índice de Gini:** Número entre `0` y `1` que mide qué tan concentrado está el uso (`0` = reparto parejo; valores cercanos a `1` como `0.90` indican que muy pocos libros concentran casi todos los préstamos).
+- **Componente principal (PCA):** Técnica que resume varias columnas numéricas relacionadas entre sí en pocos ejes generales para revisar si hay información repetida.

@@ -7,6 +7,11 @@ _site/
 *.csv
 *.json
 data/
+!pipeline/data/
+!pipeline/data/sample/
+!pipeline/data/sample/*.csv
+salida_eda/
+salida_sample/
 .env
 __pycache__/
 *.pyc

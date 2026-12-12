@@ -1,0 +1,20 @@
+---
+title: "Ajustes al Diseño de E1"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+Durante el EDA y el diagnóstico de calidad aparecieron cuatro detalles que el esquema original de E1 (`ddl_dw.sql`, conservado intacto como versión v1) no contemplaba. Estos cambios se integran en **E1 v2** (`ddl_dw_v2.sql` y `consultas_mart_v2.sql`) sin cambiar el objetivo ni las preguntas P1–P4 de E0, por lo que no hace falta un pivote de E0.
+
+## Cambios entre E1 v1 y E1 v2
+
+| Qué se ajustó | Qué se encontró en E2 | Antes (E1 v1) | Después (E1 v2) | Por qué sigue alineado a E0 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Llave única en `Hecho_Prestamo`** | `540` colisiones en `(NÚMERO ADQUISICIÓN, FECHA PRÉSTAMO, FECHA DEVOLUCIÓN)`: `65` duplicados exactos y `475` préstamos legítimos del mismo libro el mismo día. | Sin llave primaria propia. | Se eliminan los `65` duplicados y se añade **`sk_prestamo INT64`** como llave única. | Mantiene un grano único sin borrar `475` préstamos reales (P2–P4). |
+| **Marca de sala y criterio P1 en `Hecho_Prestamo`** | `32,756` préstamos en sala (`32,754` solo en 2023) cubren `1,494` títulos usados solo en sala, pero inflan 2023; además, solo `575` de `1,900` sin devolución superan 365 días vencidos. | Sin distinción entre sala y domicilio ni marca de vencimiento > 1 año. | Se añaden **`es_prestamo_sala BOOL`** y **`candidato_p1 BOOL`** (y se excluye el lote `15–17 mar 2024`). | Protege los `1,494` títulos en P2/P3, permite comparar años limpios en P4 y acota P1 a los `575` candidatos reales. |
+| **Atributos en `Dim_Libro`** | `50,100` registros no-libros tienen `0` préstamos; `19,838` libros sin préstamo son copias extra de obras sí usadas; `CÓDIGO COLECCIÓN` identifica fondos especiales (`SC`, `FR`, `SA`). | Cargaba todo el catálogo sin `id_obra`, copias ni colección. | Se carga solo `TIPO ÍTEM = 'Libros'` (`103,176`) añadiendo **`codigo_coleccion`**, **`id_obra`**, **`total_copias_titulo`** y **`num_adq_num`**. | Conserva el grano físico para P1/P4, protege colecciones especiales y conecta cada copia con su título único para P3. |
+| **Tabla agregada `Obras_Analitica`** | Para P3 y el modelado de E3 se necesita evaluar el total de préstamos sumando todas las copias de un mismo libro (`48,767` obras). | Solo existía el detalle por ejemplar físico (`Dim_Libro`). | Se agrega **`eq01_dw.Obras_Analitica`** (1 fila por `id_obra`) con copias, préstamos en domicilio y sala, y conteos `2022–2025`. | Facilita las consultas de descarte (P3) y el modelado de E3 sin romper el esquema estrella de E1. |
+
+Todos estos cambios mantienen intacto el criterio de éxito de E0 (liberar al menos el `15 %` del espacio ocupado por libros sin uso), pero calculándolo ahora únicamente sobre libros reales y sin riesgo de descartar libros usados en sala.

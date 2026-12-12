@@ -1,0 +1,175 @@
+---
+title: "Análisis Exploratorio de Datos (EDA)"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+## 1. Datos de partida
+
+El análisis usa las tres tablas cargadas en `eq01_staging`, sin incluir datos personales de los usuarios (`NOMBRE`, `CREDENCIAL` y `NÚMERO CUENTA` se excluyeron desde el inicio). La columna `AUTOR` también quedó fuera desde E1 porque tenía 47.4 % de vacíos y la clasificación LC ya incluye el código de autor.
+
+| Fuente (`eq01_staging`) | Filas | Periodo | Qué representa cada fila | Para qué se usa |
+| :--- | ---: | :--- | :--- | :--- |
+| `Libros_Completos` | 153,276 | Catálogo acumulado | Un ejemplar físico (`NÚMERO ADQUISICIÓN`) | Oferta de libros, copias por título y clasificación LC |
+| `Prestamo_Desde_2020` | 170,899 | Ene 2020 – sep 2026 | Un préstamo registrado | Uso histórico, duración, devoluciones (P1) y tendencia (P4) |
+| `Catalogo_LC` | 6,425 | 3 niveles LC | Un rango temático (`prefijo_lc`, inicio–fin) | Asignar clase, subclase y tema específico (P2–P4) |
+
+Todos los `170,899` préstamos cruzan exactamente por `NÚMERO ADQUISICIÓN` con un ejemplar del catálogo (`0` préstamos sin coincidencia). Con `Catalogo_LC` se asigna tema específico al **94.3 %** del catálogo crudo (`97.2 %` si se toman solo los libros).
+
+---
+
+## 2. Estadística descriptiva, Gini y entropía
+
+### 2.1 Resumen en las cuatro dimensiones
+
+Se revisaron las variables ligadas directamente a P1–P4: préstamos por ejemplar, duración del préstamo, copias por libro y volumen mensual.
+
+| Variable | Preguntas | $n$ | Media | Mediana | Moda | Media rec. 10 % | DE | IQR | MAD | CV | Asimetría | Curtosis | % ceros |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Préstamos por ejemplar (con ceros) | P2, P3 | 153,276 | 1.12 | 0.0 | 0.0 | 0.22 | 4.14 | 0.0 | 0.0 | 3.72 | 7.36 | 70.94 | 76.1 % |
+| Días reales de préstamo (devueltos) | P1, P4 | 168,999 | 29.60 | 13.0 | 0.0 | 13.56 | 99.63 | 21.0 | 12.0 | 3.37 | 8.13 | 77.58 | 24.7 % |
+| Copias por libro | P3 | 52,479 | 2.92 | 1.0 | 1.0 | 1.48 | 14.17 | 1.0 | 0.0 | 4.85 | 35.63 | 2,066.0 | 0.0 % |
+| Préstamos por mes (meses completos) | P4 | 79 | 2,092.8 | 1,467.0 | 0.0 | 1,678.1 | 2,421.3 | 2,780.5 | 1,466.0 | 1.16 | 1.48 | 1.84 | 24.1 % |
+
+En las cuatro variables pasa lo mismo: **la mayoría de los valores son bajos, pero unos pocos casos muy altos jalan el promedio y la desviación estándar hacia arriba**. Por eso la mediana y el IQR describen mucho mejor un caso típico que la media:
+
+- **Préstamos por ejemplar:** tres de cada cuatro registros del catálogo crudo (`76.1 %`) tienen `0` préstamos (mediana `0`), pero el `6.1 %` que se prestó 5 o más veces (hasta 88) sube el promedio a `1.12`.
+- **Días de préstamo:** un préstamo típico dura **`13` días** (mediana), pero devoluciones muy tardías (hasta `2,159` días, sobre todo por el cierre de 2020) llevan el promedio a `29.6` días. Además, un `24.7 %` dura `0` días por préstamos en sala y devoluciones el mismo día.
+- **Copias por libro:** la mayoría de las obras tiene `1` copia (mediana `1`), pero el promedio sube a `2.92` por colecciones con muchas copias y por `1,200` tabletas agrupadas bajo un mismo título.
+- **Préstamos por mes:** el `24.1 %` de los meses completos está en `0` por el cierre de pandemia (`abr 2020 – jul 2021`).
+
+Al separar la duración por año, **2020** muestra un promedio altísimo (`125.3` días, mediana `10`) por los libros retenidos durante la pandemia, y **2023** cae a una mediana de **`0.0` días** (cuando en 2022 y 2024–2026 la mediana siempre está entre `14` y `17` días) debido al registro temporal de `Préstamo en Sala` solo en ese año.
+
+### 2.2 Concentración (Gini) y diversidad (entropía normalizada)
+
+Para el índice de Gini se declara la unidad usada y el manejo de ceros: en **préstamos por ejemplar** cada unidad es un ejemplar físico (`153,276`) **incluyendo los ceros** (si se quitaran, se ocultaría la parte sin uso clave para P2 y P3); en **préstamos por tema LC** cada unidad es un tema del catálogo (`1,038`, con ceros incluidos); en **copias por libro** cada unidad es un título único (`52,479`, mínimo 1 copia). La entropía normalizada ($H_{\text{norm}} \in [0, 1]$) usa el mismo total de categorías $K$ para comparar oferta (acervo) contra demanda (préstamos).
+
+| Variable (Gini) | Unidades ($n$) | Gini | Top 10 % acumula | % en cero | Qué significa para el proyecto |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| Préstamos por ejemplar (con ceros) | 153,276 | **0.90** | 84.1 % | 76.1 % | Muy pocos ejemplares sostienen casi toda la circulación (P2, P3). |
+| Préstamos por tema LC | 1,038 | **0.97** | 97.4 % | 50.1 % | La mitad de los temas no tiene préstamos y el 10 % concentra casi todo el uso (P2, P4). |
+| Copias por libro | 52,479 | **0.59** | 56.2 % | 0.0 % | Un grupo reducido de títulos con muchas copias ocupa más de la mitad de los estantes (P3). |
+
+| Variable categórica (entropía) | $K$ | $H_{\text{norm}}$ acervo | $H_{\text{norm}}$ préstamos | Moda en préstamos (%) | Qué significa para el proyecto |
+| :--- | ---: | ---: | ---: | :--- | :--- |
+| `TEMA` (3er nivel LC) | 1,038 | 0.63 | **0.50** | Analysis (18.6 %) | Los préstamos se concentran en menos temas que el catálogo (`General` es moda en acervo con 15.9 %). |
+| `TIPO ÍTEM` | 5 | 0.46 | **0.00** | Libros (100.0 %) | Ningún tipo fuera de `Libros` registra préstamos. |
+| `CATEGORÍA` (usuario) | 12 | — | **0.43** | Licenciatura (65.9 %) | Licenciatura y Préstamo en Sala concentran la gran mayoría de los movimientos. |
+
+#### Evolución anual de Gini y entropía (2020–2026)
+
+| Año | Meses con datos | Préstamos | % sin préstamo (expuestos) | Gini por ejemplar | Gini por tema LC | $H_{\text{norm}}$ tema |
+| :---: | :---: | ---: | ---: | ---: | ---: | ---: |
+| 2020 | 3 | 16,540 | 91.3 % | 0.94 | 0.89 | 0.49 |
+| 2021 | 2 | 11 | 100.0 % | 1.00 | 0.40 | 0.19 |
+| 2022 | 12 | 26,301 | 87.2 % | 0.92 | 0.90 | 0.50 |
+| 2023 | 12 | 65,123 | 81.2 % | 0.90 | 0.92 | 0.50 |
+| 2024 | 12 | 30,814 | 83.9 % | 0.90 | 0.90 | 0.51 |
+| 2025 | 12 | 20,140 | 90.3 % | 0.94 | 0.90 | 0.48 |
+| 2026 | 9 | 11,970 | 93.3 % | 0.95 | 0.89 | 0.47 |
+
+En los cuatro años completos postpandemia (`2022–2025`) el Gini por ejemplar (`0.90–0.94`) y la entropía temática (`0.48–0.51`) casi no cambian: la concentración del uso en pocos libros y temas es permanente, no de un solo año.
+
+---
+
+## 3. Visualizaciones del acervo y los préstamos
+
+Se eligió cada gráfico según el tipo de variable: **barras horizontales ordenadas** para categorías con nombres largos (`TIPO ÍTEM`, `TEMA`), **Pareto** para categorías muy concentradas (`CLASE_LC`, `CATEGORÍA`), **barras por cubetas** para conteos con muchos ceros o extremos (`copias`, `préstamos por ejemplar`), **boxplots ordenados por mediana** para comparar duración entre grupos, **líneas y mapa de calor** para la serie en el tiempo, y **curvas de Lorenz** para mostrar el Gini.
+
+### 3.1 Composición del catálogo y copias por obra
+
+![Ejemplares por tipo ítem](img/fig_acervo_barras_tipo_crudo.png)
+
+*Figura 1. Ejemplares por tipo de ítem (barras horizontales ordenadas).*
+
+En el catálogo crudo, **`Libros` representa el 67.3 % (`103,176` registros)**, mientras que `Revistas` (`46,045`), `Tesis` (`2,827`), `Tablets` (`1,200`) y `Modem` (`28`) suman **`50,100` registros (`32.7 %`)**. Al cruzar con préstamos, **`Libros` tiene el 100.0 % de los `170,899` préstamos** (`Hnorm = 0.00`) y los otros cuatro tipos tienen **0 préstamos** (además de concentrar todos los vacíos en `CLASIFICACIÓN` y `MATRIZ`).
+
+![Copias por libro: porcentaje de libros frente a porcentaje de ejemplares](img/fig_acervo_copias_por_libro_crudo.png)
+
+*Figura 2. Porcentaje de títulos únicos (azul) frente al espacio físico que ocupan en ejemplares (naranja).*
+
+Los `153,276` registros se agrupan en **`52,479` títulos distintos**, de modo que el **`65.8 %` son copias adicionales** (y solo en `Libros`, `48,767` títulos en `103,176` ejemplares = `52.7 %` de copias adicionales). Los libros con 1 sola copia son el **`64.4 %` de los títulos (`33,777`)**, pero solo el **`22.0 %` de los ejemplares**. En cambio, las obras con 21 o más copias son apenas el **`1.2 %` de los títulos (`640`)**, pero ocupan el **`33.2 %` del espacio físico**. El máximo de `1,200` copias corresponde a `Tablets`; entre los libros reales el máximo es *Flora de Guerrero* (`144` copias).
+
+![Curvas de Lorenz: concentración de ejemplares y préstamos](img/fig_lorenz_crudo.png)
+
+*Figura 3. Curvas de Lorenz para copias por libro, préstamos por ejemplar (con ceros) y préstamos por tema LC.*
+
+La Figura 3 confirma visualmente la diferencia de concentración: el reparto de copias tiene desigualdad moderada-alta (`Gini = 0.59`), mientras que el uso real se concentra muchísimo más, tanto en ejemplares (`Gini = 0.90`) como en temas (`Gini = 0.97`).
+
+### 3.2 Uso por ejemplar: copias sobrantes frente a libros sin demanda
+
+![Ejemplares según su número de préstamos](img/fig_uso_ejemplares_por_prestamos_crudo.png)
+
+*Figura 4. Distribución de ejemplares según su total de préstamos en todo el periodo.*
+
+En el catálogo completo el **`76.1 %` nunca se ha prestado**, pero al quitar los `50,100` no-libros esa cifra baja a **`64.4 %` dentro de `Libros` (`66,486` ejemplares)**. Además, esos `66,486` ejemplares se dividen en dos grupos muy distintos para P3: **`46,648` (`30,242` títulos)** pertenecen a libros que nunca se prestaron en ninguna copia, mientras que **`19,838` (`19.2 %`)** son copias sobrantes de libros que sí se prestaron en otro ejemplar.
+
+### 3.3 Comportamiento en el tiempo y anomalías de registro
+
+![Préstamos por mes y año y promedio por día de la semana](img/fig_prestamos_estacionalidad_crudo.png)
+
+*Figura 5. Mapa de calor año × mes y promedio por día de la semana.*
+
+![Préstamos diarios con 3 días pico y préstamos mensuales](img/fig_prestamos_serie_tiempo_crudo.png)
+
+*Figura 6. Serie diaria con 3 picos máximos y serie mensual (2020–2026).*
+
+Las Figuras 5 y 6 muestran tres aspectos clave para P4 y para la limpieza:
+
+1. **Pandemia y estacionalidad:** entre abril de 2020 y julio de 2021 prácticamente no hubo préstamos (`11` en todo 2021), y 2026 solo llega a septiembre. Los picos coinciden con el inicio de cada semestre (febrero–marzo y agosto–septiembre) y bajan en vacaciones. Por eso las tendencias anuales de P4 se deben calcular únicamente sobre los años completos `2022–2025`.
+2. **Registro de `Préstamo en Sala` solo en 2023:** el pico aparente de 2023 (`65,123` registros) se debe a que ese año se registraron **`32,754` préstamos en sala** (y casi `0` en los demás años). Sin embargo, **`2,560` ejemplares (`1,494` títulos)** se consultaron únicamente en sala y nunca salieron a domicilio, por lo que no conviene borrarlos sino separarlos con una marca según la pregunta.
+3. **Pico atípico del 15–17 de marzo de 2024:** el domingo `17-03-2024` aparecen `3,308` registros (y `3,802` en total del 15 al 17), todos de `Investigador`, con vencimiento `2025-03-17` y devueltos el mismo día (`0` días). Esto infla el promedio de domingos y el total de 2024.
+
+| Año | Total | `Préstamo en Sala` | Domicilio / otros | Lote 15–17 mar 2024 | Domicilio sin lote |
+| :---: | ---: | ---: | ---: | ---: | ---: |
+| 2020 | 16,540 | 0 | 16,540 | 0 | 16,540 |
+| 2021 | 11 | 0 | 11 | 0 | 11 |
+| 2022 | 26,301 | 2 | 26,299 | 0 | 26,299 |
+| 2023 | 65,123 | **32,754** | 32,369 | 0 | 32,369 |
+| 2024 | 30,814 | 0 | 30,814 | **3,802** | 27,012 |
+| 2025 | 20,140 | 0 | 20,140 | 0 | 20,140 |
+| 2026 | 11,970 | 0 | 11,970 | 0 | 11,970 |
+| **Total** | **170,899** | **32,756** | **138,143** | **3,802** | **134,341** |
+
+### 3.4 Categorías de usuario, duración y libros sin devolución (P1)
+
+![Préstamos por categoría de usuario](img/fig_prestamos_pareto_categoria_crudo.png)
+
+*Figura 7. Diagrama de Pareto de préstamos por categoría de usuario.*
+
+![Duración del préstamo por categoría de usuario](img/fig_prestamos_boxplot_dias_categoria_crudo.png)
+
+*Figura 8. Duración real del préstamo por categoría (solo préstamos que sí tienen fecha de devolución).*
+
+`Estudiante de Licenciatura` (`65.9 %`) y `Préstamo en Sala` (`19.2 %`) acumulan el **`85.1 %`** de los préstamos (`93.4 %` al sumar `Profesor`). Cuatro categorías (`Staff`, `Estudiante ENCIT`, `Externo` e `InterBibliotecario`) suman solo `72` préstamos y se agruparán en `"Otros"` durante la limpieza.
+
+En la Figura 8, alumnos, tesistas y profesores tienen medianas muy parecidas (`14–19` días), mientras que `Investigador` baja artificialmente a mediana `0` días por el lote del `15–17 de marzo de 2024`. Los puntos extremos arriba de `1,000` días corresponden a **libros que sí regresaron** tras devoluciones muy tardías (muchos por pandemia), no a libros perdidos hoy.
+
+Los candidatos reales de **P1 (libros fuera del acervo)** son los **`1,900` préstamos con `FECHA DEVOLUCIÓN` vacía**. De ellos, `1,227` son préstamos recientes de `2026` aún vigentes, mientras que **`575` llevan más de 365 días vencidos** sin ningún préstamo posterior (`193` de 2020, `45` de 2022, `144` de 2023, `103` de 2024 y `90` de 2025). Por eso no se debe imputar `FECHA DEVOLUCIÓN` ni borrar 2020–2021.
+
+### 3.5 Temas LC y efecto de la antigüedad (P2 y P4)
+
+![Ejemplares por clase LC](img/fig_acervo_pareto_clase_crudo.png)
+
+*Figura 9. Diagrama de Pareto de ejemplares por clase LC.*
+
+![Ejemplares y préstamos por tema del catálogo LC](img/fig_tema_ejemplares_prestamos_crudo.png)
+
+*Figura 10. Oferta (ejemplares), demanda (préstamos) y préstamos por ejemplar en los 15 temas LC con más libros.*
+
+La clase **`Q` (Ciencias)** concentra el `76.1 %` del catálogo y junto con `T` (`7.0 %`) y `H` (`4.0 %`) suma el **`87.1 %`** (`Hnorm = 0.31`, lo esperado en la Facultad de Ciencias). Al bajar al tercer nivel (Figura 10), `General` (`22,996` ejemplares) apenas promedia `0.66` préstamos por ejemplar (`85.3 %` sin préstamo), mientras que **`Analysis` (`3.73`) y `Algebra` (`3.73`)** acumulan más del `31 %` de toda la circulación.
+
+Respecto a la antigüedad (P4), al ordenar los ejemplares por `NÚMERO ADQUISICIÓN` en 10 bloques del más antiguo (decil 1) al más reciente (decil 10), **los libros más recientes (deciles 9–10) promedian `3.35–3.39` préstamos por ejemplar frente a `0.77` en el decil más antiguo** (más de cuatro veces más uso). Esto confirma que `NÚMERO ADQUISICIÓN` sirve como indicador razonable de antigüedad a falta de año de publicación.
+
+---
+
+## 4. Hallazgos principales y relación con E0
+
+| # | Hallazgo | Evidencia | Tipo | Vínculo con E0 | Consecuencia para la preparación |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| **H1** | El 100 % de los `170,899` préstamos corresponde a `TIPO ÍTEM = Libros` (`Hnorm = 0.00`); `Revistas`, `Tesis`, `Tablets` y `Modem` (`50,100` registros, `32.7 %`) tienen `0` préstamos y explican todos los vacíos en `CLASIFICACIÓN` y `MATRIZ`. | Fig. 1 y tabla de entropía | **Inesperado** | Cambia **P2 y P3**: dentro de `Libros` el porcentaje sin uso baja de `76.1 %` a `64.4 %` y desaparece el falso atípico de `1,200` copias (`Tablets`). | Filtrar el acervo a `TIPO ÍTEM = 'Libros'` en la limpieza sin perder ningún préstamo. |
+| **H2** | El uso está muy concentrado en pocos ejemplares (`Gini = 0.90`, top 10 % = `84.1 %`) y pocos temas LC (`Gini = 0.97`, top 10 % = `97.4 %`), y `19,838` libros sin préstamo son copias sobrantes de títulos que sí se prestaron en otro ejemplar (`30,242` títulos nunca circularon). | Fig. 2, Fig. 3, Fig. 4, Fig. 9 y Fig. 10 | **Esperado** / **Inesperado** | Guía **P2 y P3**: exige evaluar tanto ejemplares individuales como obras completas para no confundir copias excedentes con títulos sin demanda. | Mantener el grano físico en `Dim_Libro` añadiendo `id_obra` y `total_copias_titulo`, y crear la tabla agregada por título único (`obras_limpio`). |
+| **H3** | Existen `1,900` préstamos sin `FECHA DEVOLUCIÓN` (`1.1 %`), de los cuales `575` llevan vencidos más de `365` días (`193` de `2020`) y `1,227` son préstamos vigentes de `2026`; además, los libros de adquisición más reciente se prestan > 4× más que los antiguos (`3.39` vs. `0.77`). | Fig. 5, Fig. 8 y tabla anual de P1 | **Esperado** | Responde **P1** (fija el umbral > 365 días para separar préstamos vigentes) y acota **P4** (cierre pandemia `2020–2021` y uso de `NÚMERO ADQUISICIÓN` como sustituto de antigüedad). | Conservar `FECHA DEVOLUCIÓN` vacía sin imputar, mantener `2020–2021` en el DW para P1 y calcular tendencias de P4 solo en `2022–2025`. |
+| **H4** | `Préstamo en Sala` se registró casi solo en `2023` (`32,754` filas, pero cubre `1,494` títulos nunca prestados a domicilio) y del `15–17 mar 2024` hubo una carga masiva atípica de `3,802` préstamos de `Investigador` (`3,308` el domingo 17, duración `0` días). | Fig. 5, Fig. 6, Fig. 7, Fig. 8 y tabla anual de sala | **Inesperado** | Contradice la limitación de E1 (sí hubo registro parcial en sala) y afecta **P2, P3 y P4**: mezclar ambos distorsiona 2023–2024 en P4, pero borrar sala ocultaría `1,494` libros usados. | Conservar `Préstamo en Sala` con bandera `es_prestamo_sala` (incluirlo en P2/P3 y filtrarlo en P4 y duración) y excluir el lote del `15–17 mar 2024`. |

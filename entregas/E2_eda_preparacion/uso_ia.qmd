@@ -1,0 +1,27 @@
+---
+title: "Uso Responsable de IA"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+En cumplimiento con las normas del curso, documentamos el apoyo de herramientas de inteligencia artificial durante la Entrega 2.
+
+## Herramienta utilizada
+
+- **Gemini:** apoyo en revisión de código, redacción y formato en Quarto.
+
+## Tareas apoyadas y verificación
+
+1. **Redacción, claridad de lenguaje y formato Quarto (`.qmd`):**
+   - **Uso:** se solicitó ayuda para pulir la redacción en español natural, corregir ortografía, reducir tecnicismos innecesarios y dar estructura en Markdown/Quarto a las páginas de la entrega (`eda.qmd`, `preparacion.qmd`, `decisiones.qmd`, `trazabilidad.qmd`, `ajustes.qmd` y `pipeline.qmd`).
+   - **Verificación:** todas las tablas y cifras redactadas fueron contrastadas contra los CSV generados localmente y revisadas por el equipo antes de compilar con `quarto render`.
+
+2. **Revisión y depuración de scripts de análisis y preparación (`pipeline/src/`):**
+   - **Uso:** se consultó apoyo para corregir errores en los scripts de EDA, calidad, limpieza y reducción (por ejemplo, alinear columnas entre CSV locales y BigQuery, evitar cruces por título repetido usando `NÚMERO ADQUISICIÓN`, estructurar las pruebas $\chi^2$/correlación/PCA y conectar los pasos en `run_pipeline.py`).
+   - **Verificación:** cada script fue ejecutado localmente sobre la muestra y sobre los datos completos comprobando las validaciones automáticas (`asserts`), la ausencia de datos personales de usuarios y la inspección visual de cada gráfica generada.
+
+## Nota de responsabilidad
+
+Todas las decisiones del proyecto (filtrar a `Libros`, conservar `Préstamo en Sala` con una marca en lugar de borrarlo, excluir el lote anómalo de marzo de 2024, agrupar categorías minoritarias en `"Otros"` y mantener variables interpretables tras el PCA) fueron discutidas, verificadas con los datos y aprobadas por el equipo.

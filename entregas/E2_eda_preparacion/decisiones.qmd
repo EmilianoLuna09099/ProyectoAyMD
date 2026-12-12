@@ -6,7 +6,7 @@ format:
     toc-title: "Contenido"
 ---
 
-Este documento explica, en lenguaje sencillo para la coordinación de la biblioteca, qué encontramos al revisar el catálogo y el historial de préstamos (`2020–2026`), qué decisiones tomamos al preparar los datos y cómo ayudan a identificar libros no localizables, libros sin uso y candidatos a descarte.
+En este apartado se explica, qué encontramos al revisar el catálogo y el historial de préstamos (`2020–2026`), qué decisiones tomamos al preparar los datos y cómo ayudan a identificar libros no localizables, libros sin uso y candidatos a descarte.
 
 ---
 
@@ -58,5 +58,5 @@ Este documento explica, en lenguaje sencillo para la coordinación de la bibliot
 
 - **Atípico:** Dato que se aleja mucho del comportamiento normal (como los `3,308` registros de un solo domingo frente a ~90–100 préstamos habituales entre semana).
 - **Imputación:** Rellenar un valor faltante con un dato estimado. Aquí evitamos imputar fechas de devolución para no inventar entregas que no ocurrieron.
-- **Índice de Gini:** Número entre `0` y `1` que mide qué tan concentrado está el uso (`0` = reparto parejo; valores cercanos a `1` como `0.90` indican que muy pocos libros concentran casi todos los préstamos).
+- **Índice de Gini:** Número entre `0` y `1` que mide qué tan concentrado está el uso .
 - **Componente principal (PCA):** Técnica que resume varias columnas numéricas relacionadas entre sí en pocos ejes generales para revisar si hay información repetida.

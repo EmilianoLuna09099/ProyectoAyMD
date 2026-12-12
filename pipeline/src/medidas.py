@@ -10,7 +10,6 @@ from graficas import (LLAVE_LIBRO, PIPELINE_DIR, asignar_tema, conteo, gini,
                       leer, leer_catalogo, mapa_norm, top_share)
 
 COLS_ACERVO = LLAVE_LIBRO + ["NÚMERO ADQUISICIÓN", "CANTIDAD"]
-# Columnas exactas de eq01_staging.Prestamo_Desde_2020 (sin PII: sin CREDENCIAL, NOMBRE ni NUMERO CUENTA).
 COLS_PRESTAMOS = ["CATEGORÍA", "FECHA PRÉSTAMO", "FECHA VENCIMIENTO",
                   "FECHA DEVOLUCIÓN", "NÚMERO ADQUISICIÓN"]
 DIAS_PENDIENTE = 365
@@ -130,7 +129,6 @@ def dim_heterogeneidad(ej, pr):
         mostrar(f"2. Oferta vs. demanda por {col} (ordenado por ejemplares)", g,
                 [col, "ejemplares", "pct_ejemplares", "prestamos", "pct_prestamos", "indice_uso",
                  "prestamos_por_ejemplar", "pct_ejemplares_sin_prestamo"], n=12)
-    # categoria de usuario (solo existe del lado de prestamos)
     u = pr["CATEGORÍA"].dropna().value_counts()
     filas.append({"variable": "CATEGORÍA (usuario)", "K_categorias": len(u),
                   "Hnorm_acervo": np.nan, "Hnorm_prestamos": entropia_norm(u.values),
@@ -274,7 +272,6 @@ def main():
     print(f"Acervo: {len(ac)} filas | Préstamos: {len(pr)} filas | "
           f"días negativos (error): {int((dias < 0).sum())}")
 
-    # Copias por libro (misma llave sin AUTOR que graficas.py y calidad.py)
     llave = [c for c in LLAVE_LIBRO if c in ac]
     dn = ac.copy()
     for c in llave:
@@ -283,7 +280,7 @@ def main():
         dn["CANTIDAD"] = pd.to_numeric(dn["CANTIDAD"], errors="coerce").fillna(1)
     por_libro = conteo(dn, llave)
     mensual = f_pre.dropna().dt.floor("D").value_counts().sort_index().asfreq("D", fill_value=0) \
-        .resample("MS").sum().iloc[1:-1]     # sin primer/ultimo mes (pueden estar incompletos)
+        .resample("MS").sum().iloc[1:-1]
 
     k = "NÚMERO ADQUISICIÓN"
     ej = tabla_ejemplares(ac, pr, cat) if (k in ac and k in pr) else None

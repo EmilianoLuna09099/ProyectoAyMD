@@ -71,7 +71,6 @@ def analisis_chi2(obras, salida):
     res = pd.DataFrame(filas).sort_values("cramers_v", ascending=False)
     res.to_csv(salida / "chi2_resultados.csv", index=False)
 
-    # Pares entre categoricas (redundancia)
     pares = ["clase_g", "subclase_g", "tema_g", "coleccion_g", "quintil_adq", "grupo_copias"]
     mat = pd.DataFrame(index=pares, columns=pares, dtype=float)
     for i, a in enumerate(pares):
@@ -131,7 +130,6 @@ def analisis_correlacion(obras, salida, img_dir):
 
 
 def analisis_pca(obras, salida, img_dir):
-    # Variables numericas sin objetivo (fue_prestado) ni redundancias exactas
     cols = [
         "num_copias", "num_adq_min", "prestamos_domicilio", "prestamos_sala",
         "anios_activos", "prest_2022", "prest_2023", "prest_2024", "prest_2025",

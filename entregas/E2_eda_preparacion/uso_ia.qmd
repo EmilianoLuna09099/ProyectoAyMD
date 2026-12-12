@@ -1,5 +1,5 @@
 ---
-title: "Uso Responsable de IA"
+title: "Uso de IA"
 format:
   html:
     toc: true
@@ -18,8 +18,8 @@ En cumplimiento con las normas del curso, documentamos el apoyo de herramientas 
    - **Uso:** se solicitó ayuda para pulir la redacción en español natural, corregir ortografía, reducir tecnicismos innecesarios y dar estructura en Markdown/Quarto a las páginas de la entrega (`eda.qmd`, `preparacion.qmd`, `decisiones.qmd`, `trazabilidad.qmd`, `ajustes.qmd` y `pipeline.qmd`).
    - **Verificación:** todas las tablas y cifras redactadas fueron contrastadas contra los CSV generados localmente y revisadas por el equipo antes de compilar con `quarto render`.
 
-2. **Revisión y depuración de scripts de análisis y preparación (`pipeline/src/`):**
-   - **Uso:** se consultó apoyo para corregir errores en los scripts de EDA, calidad, limpieza y reducción (por ejemplo, alinear columnas entre CSV locales y BigQuery, evitar cruces por título repetido usando `NÚMERO ADQUISICIÓN`, estructurar las pruebas $\chi^2$/correlación/PCA y conectar los pasos en `run_pipeline.py`).
+2. **Elaboración de ciertas líneas de código y depuración de scripts (`pipeline/src/`):**
+   - **Uso:** ayudó en la elaboración de ciertas líneas de código y en la depuración de errores en los scripts de EDA, calidad, limpieza y reducción (como alinear nombres de columnas entre CSV y BigQuery, cruzar por `NÚMERO ADQUISICIÓN` en lugar de título, armar las pruebas $\chi^2$/correlación/PCA y conectar el flujo en `run_pipeline.py`).
    - **Verificación:** cada script fue ejecutado localmente sobre la muestra y sobre los datos completos comprobando las validaciones automáticas (`asserts`), la ausencia de datos personales de usuarios y la inspección visual de cada gráfica generada.
 
 ## Nota de responsabilidad

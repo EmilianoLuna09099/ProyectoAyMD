@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>decisiones – Proyecto Almacenes y Mineria de Datos</title>
+<title>Decisiones sobre los Datos (Resumen No Técnico) – Proyecto Almacenes y Mineria de Datos</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -87,7 +87,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/decisiones.html">decisiones.html</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/decisiones.html">Decisiones sobre los Datos (Resumen No Técnico)</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -230,13 +230,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/eda.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">eda.html</span></a>
+ <span class="menu-text">Análisis Exploratorio de Datos (EDA)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/preparacion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">preparacion.html</span></a>
+ <span class="menu-text">Preparación de Datos: Limpieza, Reducción y Verificación</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -248,25 +248,25 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/decisiones.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">decisiones.html</span></a>
+ <span class="menu-text">Decisiones sobre los Datos (Resumen No Técnico)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/trazabilidad.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">trazabilidad.html</span></a>
+ <span class="menu-text">Matriz de Trazabilidad Actualizada</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/ajustes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">ajustes.html</span></a>
+ <span class="menu-text">Ajustes al Diseño de E1</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/uso_ia.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">uso_ia.html</span></a>
+ <span class="menu-text">Uso Responsable de IA</span></a>
   </div>
 </li>
       </ul>
@@ -276,17 +276,111 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul>
+  <li><a href="#separar-revistas-tesis-tabletas-y-módems-del-análisis-de-libros" id="toc-separar-revistas-tesis-tabletas-y-módems-del-análisis-de-libros" class="nav-link active" data-scroll-target="#separar-revistas-tesis-tabletas-y-módems-del-análisis-de-libros">1. Separar revistas, tesis, tabletas y módems del análisis de libros</a></li>
+  <li><a href="#analizar-tanto-por-ejemplar-físico-como-por-título-único" id="toc-analizar-tanto-por-ejemplar-físico-como-por-título-único" class="nav-link" data-scroll-target="#analizar-tanto-por-ejemplar-físico-como-por-título-único">2. Analizar tanto por ejemplar físico como por título único</a></li>
+  <li><a href="#conservar-los-préstamos-en-sala-con-una-marca-en-lugar-de-borrarlos" id="toc-conservar-los-préstamos-en-sala-con-una-marca-en-lugar-de-borrarlos" class="nav-link" data-scroll-target="#conservar-los-préstamos-en-sala-con-una-marca-en-lugar-de-borrarlos">3. Conservar los préstamos en sala con una marca en lugar de borrarlos</a></li>
+  <li><a href="#excluir-la-carga-masiva-de-marzo-de-2024-y-duplicados-exactos" id="toc-excluir-la-carga-masiva-de-marzo-de-2024-y-duplicados-exactos" class="nav-link" data-scroll-target="#excluir-la-carga-masiva-de-marzo-de-2024-y-duplicados-exactos">4. Excluir la carga masiva de marzo de 2024 y duplicados exactos</a></li>
+  <li><a href="#conservar-devoluciones-vacías-y-usar-un-umbral-de-un-año-para-libros-no-localizables" id="toc-conservar-devoluciones-vacías-y-usar-un-umbral-de-un-año-para-libros-no-localizables" class="nav-link" data-scroll-target="#conservar-devoluciones-vacías-y-usar-un-umbral-de-un-año-para-libros-no-localizables">5. Conservar devoluciones vacías y usar un umbral de un año para libros no localizables</a></li>
+  <li><a href="#proteger-datos-personales-y-resguardar-colecciones-especiales" id="toc-proteger-datos-personales-y-resguardar-colecciones-especiales" class="nav-link" data-scroll-target="#proteger-datos-personales-y-resguardar-colecciones-especiales">6. Proteger datos personales y resguardar colecciones especiales</a></li>
+  <li><a href="#glosario-breve" id="toc-glosario-breve" class="nav-link" data-scroll-target="#glosario-breve">Glosario breve</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/decisiones.html">decisiones.html</a></li></ol></nav></header>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/decisiones.html">Decisiones sobre los Datos (Resumen No Técnico)</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Decisiones sobre los Datos (Resumen No Técnico)</h1>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
 
 
+</header>
 
+
+<p>Este documento explica, en lenguaje sencillo para la coordinación de la biblioteca, qué encontramos al revisar el catálogo y el historial de préstamos (<code>2020–2026</code>), qué decisiones tomamos al preparar los datos y cómo ayudan a identificar libros no localizables, libros sin uso y candidatos a descarte.</p>
+<hr>
+<section id="separar-revistas-tesis-tabletas-y-módems-del-análisis-de-libros" class="level2">
+<h2 class="anchored" data-anchor-id="separar-revistas-tesis-tabletas-y-módems-del-análisis-de-libros">1. Separar revistas, tesis, tabletas y módems del análisis de libros</h2>
+<ul>
+<li><strong>Qué encontramos:</strong> De los <code>153,276</code> registros del catálogo, <strong><code>50,100</code> (<code>32.7 %</code>) no son libros</strong>: hay <code>46,045</code> revistas, <code>2,827</code> tesis, <code>1,200</code> tabletas y <code>28</code> módems. Ninguno tiene un solo préstamo registrado (<code>100 %</code> de los <code>170,899</code> préstamos son de libros) y casi todos los campos vacíos en clasificación provenían de estos materiales.</li>
+<li><strong>Qué hicimos:</strong> Separamos esos cuatro tipos para trabajar solo con los <strong><code>103,176</code> ejemplares de libros</strong>, dejando los archivos originales intactos.</li>
+<li><strong>Por qué así y no de otra forma:</strong> Mezclarlos hacía parecer que el <code>76.1 %</code> de los libros nunca se había prestado cuando la cifra real entre libros es <strong><code>64.4 %</code></strong>, y creaba distorsiones como un supuesto libro con <code>1,200</code> copias que en realidad eran tabletas. Además, revistas y tesis siguen políticas distintas al descarte de libros.</li>
+<li><strong>Qué cambia y qué riesgos quedan:</strong> El análisis se enfoca únicamente en libros reales sin perder un solo préstamo; la única limitación es que los resultados no abarcan hemeroteca ni tesis.</li>
+</ul>
+</section>
+<section id="analizar-tanto-por-ejemplar-físico-como-por-título-único" class="level2">
+<h2 class="anchored" data-anchor-id="analizar-tanto-por-ejemplar-físico-como-por-título-único">2. Analizar tanto por ejemplar físico como por título único</h2>
+<ul>
+<li><strong>Qué encontramos:</strong> Los <code>103,176</code> ejemplares de libros corresponden a <strong><code>48,767</code> títulos únicos</strong>. De los <code>66,486</code> ejemplares sin préstamo, <strong><code>46,648</code> (<code>30,242</code> títulos)</strong> pertenecen a libros que nunca se prestaron en ninguna copia, mientras que <strong><code>19,838</code></strong> son copias extra de libros que sí se prestaron en otro ejemplar.</li>
+<li><strong>Qué hicimos:</strong> Conservamos el detalle de cada copia física (para rastrear ejemplares específicos) y creamos además una tabla agrupada por título único que suma los préstamos de todas sus copias. También limpiamos signos de puntuación sobrantes al final de <code>64,848</code> títulos y recuperamos <code>1</code> título que había quedado en la columna de autor.</li>
+<li><strong>Por qué así y no de otra forma:</strong> Ver solo copias sueltas podría tratar igual un libro sin demanda que una copia excedente de un libro muy pedido; ver solo títulos impediría identificar qué ejemplar físico no regresó.</li>
+<li><strong>Qué cambia y qué riesgos quedan:</strong> Permite separar dos decisiones distintas: retirar títulos sin demanda o reducir copias sobrantes de libros que sí se consultan. Queda un margen menor de ediciones distintas catalogadas con clave ligeramente diferente.</li>
+</ul>
+</section>
+<section id="conservar-los-préstamos-en-sala-con-una-marca-en-lugar-de-borrarlos" class="level2">
+<h2 class="anchored" data-anchor-id="conservar-los-préstamos-en-sala-con-una-marca-en-lugar-de-borrarlos">3. Conservar los préstamos en sala con una marca en lugar de borrarlos</h2>
+<ul>
+<li><strong>Qué encontramos:</strong> Existen <strong><code>32,756</code> registros de <code>Préstamo en Sala</code></strong>, pero <strong><code>32,754</code> se capturaron únicamente en 2023</strong> (y prácticamente <code>0</code> en los demás años). Además, <strong><code>2,560</code> ejemplares (<code>1,494</code> títulos)</strong> se consultaron únicamente en sala y nunca salieron a domicilio.</li>
+<li><strong>Qué hicimos:</strong> No borramos esas filas; las conservamos con una marca que indica si el préstamo fue en sala o a domicilio.</li>
+<li><strong>Por qué así y no de otra forma:</strong> Borrarlos haría que <code>1,494</code> títulos realmente usados aparecieran con cero préstamos y pudieran sugerirse por error para descarte. Dejarlos mezclados sin marca duplicaba artificialmente el total de 2023 y bajaba su duración típica a <code>0</code> días.</li>
+<li><strong>Qué cambia y qué riesgos quedan:</strong> Al medir qué libros tienen uso (P2 y P3) contamos ambos tipos; al comparar tendencias por año (P4) y duración habitual usamos solo préstamos a domicilio. Sigue pendiente la limitación de que las consultas en sala de otros años no quedaron registradas.</li>
+</ul>
+</section>
+<section id="excluir-la-carga-masiva-de-marzo-de-2024-y-duplicados-exactos" class="level2">
+<h2 class="anchored" data-anchor-id="excluir-la-carga-masiva-de-marzo-de-2024-y-duplicados-exactos">4. Excluir la carga masiva de marzo de 2024 y duplicados exactos</h2>
+<ul>
+<li><strong>Qué encontramos:</strong> Entre el <strong>15 y 17 de marzo de 2024</strong> se registraron <strong><code>3,802</code> movimientos</strong> (<code>3,308</code> el domingo 17) en la categoría <code>Investigador</code>, todos con el mismo vencimiento (<code>2025-03-17</code>) y devueltos el mismo día (<code>0</code> días), además de <strong><code>65</code> filas duplicadas idénticas</strong>.</li>
+<li><strong>Qué hicimos:</strong> Eliminamos los <code>65</code> duplicados exactos y excluimos los <code>3,760</code> registros restantes de ese fin de semana en las tablas limpias, conservando los datos originales sin cambios.</li>
+<li><strong>Por qué así y no de otra forma:</strong> Ese lote inflaba 2024 en casi 4,000 préstamos, distorsionaba los domingos y bajaba la duración habitual de los investigadores de <code>96</code> días reales a <code>0</code> días.</li>
+<li><strong>Qué cambia y qué riesgos quedan:</strong> Las tendencias anuales y la duración por usuario vuelven a reflejar el uso real, sin afectar la detección de libros no devueltos porque ninguno de esos registros quedó pendiente.</li>
+</ul>
+</section>
+<section id="conservar-devoluciones-vacías-y-usar-un-umbral-de-un-año-para-libros-no-localizables" class="level2">
+<h2 class="anchored" data-anchor-id="conservar-devoluciones-vacías-y-usar-un-umbral-de-un-año-para-libros-no-localizables">5. Conservar devoluciones vacías y usar un umbral de un año para libros no localizables</h2>
+<ul>
+<li><strong>Qué encontramos:</strong> Hay <strong><code>1,900</code> préstamos sin fecha de devolución</strong>. De ellos, <code>1,227</code> son préstamos recientes de <code>2026</code> aún vigentes y <strong><code>575</code> llevan más de un año vencidos</strong> sin ningún préstamo posterior (<code>193</code> de <code>2020</code>, antes del cierre por pandemia).</li>
+<li><strong>Qué hicimos:</strong> Dejamos vacías las fechas de devolución, marcamos específicamente los <code>575</code> casos vencidos por más de un año y mantuvimos <code>2020–2021</code> en el historial, usando solo <code>2022–2025</code> al calcular tendencias anuales.</li>
+<li><strong>Por qué así y no de otra forma:</strong> Rellenar las fechas vacías borraría la pista de los libros que no regresaron, y marcar los <code>1,900</code> sin filtro incluiría por error más de mil préstamos actuales de 2026.</li>
+<li><strong>Qué cambia y qué riesgos quedan:</strong> Se obtiene una lista concreta de <code>575</code> ejemplares prioritarios para revisar en estantería. El sistema no puede detectar extravíos directos sin registro de préstamo ni préstamos anteriores a 2020.</li>
+</ul>
+</section>
+<section id="proteger-datos-personales-y-resguardar-colecciones-especiales" class="level2">
+<h2 class="anchored" data-anchor-id="proteger-datos-personales-y-resguardar-colecciones-especiales">6. Proteger datos personales y resguardar colecciones especiales</h2>
+<ul>
+<li><strong>Qué encontramos:</strong> Los archivos originales traían datos personales de los usuarios (nombre, credencial y número de cuenta), y el catálogo incluye colecciones de referencia o resguardo como Sala de Consulta (<code>SC</code>, <code>2,446</code> libros) y Fondo Reservado (<code>FR</code>, <code>19</code> libros) que casi no salen a domicilio.</li>
+<li><strong>Qué hicimos:</strong> Quitamos desde el inicio toda información personal, agrupamos las 4 categorías con menos de 100 préstamos (<code>72</code> registros) en <code>"Otros"</code> sin borrar sus préstamos y conservamos el código de colección.</li>
+<li><strong>Por qué así y no de otra forma:</strong> El análisis busca evaluar libros, no personas, y conservar el código de colección evita proponer la baja de material histórico o de consulta.</li>
+<li><strong>Qué cambia y qué riesgos quedan:</strong> Se cuida la privacidad de los usuarios y se protegen fondos especiales. Cualquier baja definitiva seguirá requiriendo revisión del estado físico y criterio del personal de biblioteca.</li>
+</ul>
+<hr>
+</section>
+<section id="glosario-breve" class="level2">
+<h2 class="anchored" data-anchor-id="glosario-breve">Glosario breve</h2>
+<ul>
+<li><strong>Atípico:</strong> Dato que se aleja mucho del comportamiento normal (como los <code>3,308</code> registros de un solo domingo frente a ~90–100 préstamos habituales entre semana).</li>
+<li><strong>Imputación:</strong> Rellenar un valor faltante con un dato estimado. Aquí evitamos imputar fechas de devolución para no inventar entregas que no ocurrieron.</li>
+<li><strong>Índice de Gini:</strong> Número entre <code>0</code> y <code>1</code> que mide qué tan concentrado está el uso (<code>0</code> = reparto parejo; valores cercanos a <code>1</code> como <code>0.90</code> indican que muy pocos libros concentran casi todos los préstamos).</li>
+<li><strong>Componente principal (PCA):</strong> Técnica que resume varias columnas numéricas relacionadas entre sí en pocos ejes generales para revisar si hay información repetida.</li>
+</ul>
+
+
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

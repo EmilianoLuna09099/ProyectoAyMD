@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>eda – Proyecto Almacenes y Mineria de Datos</title>
+<title>Análisis Exploratorio de Datos (EDA) – Proyecto Almacenes y Mineria de Datos</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -74,6 +74,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../../styles.css">
 </head>
@@ -230,13 +259,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/eda.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">eda.html</span></a>
+ <span class="menu-text">Análisis Exploratorio de Datos (EDA)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/preparacion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">preparacion.html</span></a>
+ <span class="menu-text">Preparación de Datos: Limpieza, Reducción y Verificación</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -248,25 +277,25 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/decisiones.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">decisiones.html</span></a>
+ <span class="menu-text">Decisiones sobre los Datos (Resumen No Técnico)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/trazabilidad.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">trazabilidad.html</span></a>
+ <span class="menu-text">Matriz de Trazabilidad Actualizada</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/ajustes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">ajustes.html</span></a>
+ <span class="menu-text">Ajustes al Diseño de E1</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/uso_ia.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">uso_ia.html</span></a>
+ <span class="menu-text">Uso Responsable de IA</span></a>
   </div>
 </li>
       </ul>
@@ -276,17 +305,653 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul>
+  <li><a href="#datos-de-partida" id="toc-datos-de-partida" class="nav-link active" data-scroll-target="#datos-de-partida">1. Datos de partida</a></li>
+  <li><a href="#estadística-descriptiva-gini-y-entropía" id="toc-estadística-descriptiva-gini-y-entropía" class="nav-link" data-scroll-target="#estadística-descriptiva-gini-y-entropía">2. Estadística descriptiva, Gini y entropía</a>
+  <ul class="collapse">
+  <li><a href="#resumen-en-las-cuatro-dimensiones" id="toc-resumen-en-las-cuatro-dimensiones" class="nav-link" data-scroll-target="#resumen-en-las-cuatro-dimensiones">2.1 Resumen en las cuatro dimensiones</a></li>
+  <li><a href="#concentración-gini-y-diversidad-entropía-normalizada" id="toc-concentración-gini-y-diversidad-entropía-normalizada" class="nav-link" data-scroll-target="#concentración-gini-y-diversidad-entropía-normalizada">2.2 Concentración (Gini) y diversidad (entropía normalizada)</a></li>
+  </ul></li>
+  <li><a href="#visualizaciones-del-acervo-y-los-préstamos" id="toc-visualizaciones-del-acervo-y-los-préstamos" class="nav-link" data-scroll-target="#visualizaciones-del-acervo-y-los-préstamos">3. Visualizaciones del acervo y los préstamos</a>
+  <ul class="collapse">
+  <li><a href="#composición-del-catálogo-y-copias-por-obra" id="toc-composición-del-catálogo-y-copias-por-obra" class="nav-link" data-scroll-target="#composición-del-catálogo-y-copias-por-obra">3.1 Composición del catálogo y copias por obra</a></li>
+  <li><a href="#uso-por-ejemplar-copias-sobrantes-frente-a-libros-sin-demanda" id="toc-uso-por-ejemplar-copias-sobrantes-frente-a-libros-sin-demanda" class="nav-link" data-scroll-target="#uso-por-ejemplar-copias-sobrantes-frente-a-libros-sin-demanda">3.2 Uso por ejemplar: copias sobrantes frente a libros sin demanda</a></li>
+  <li><a href="#comportamiento-en-el-tiempo-y-anomalías-de-registro" id="toc-comportamiento-en-el-tiempo-y-anomalías-de-registro" class="nav-link" data-scroll-target="#comportamiento-en-el-tiempo-y-anomalías-de-registro">3.3 Comportamiento en el tiempo y anomalías de registro</a></li>
+  <li><a href="#categorías-de-usuario-duración-y-libros-sin-devolución-p1" id="toc-categorías-de-usuario-duración-y-libros-sin-devolución-p1" class="nav-link" data-scroll-target="#categorías-de-usuario-duración-y-libros-sin-devolución-p1">3.4 Categorías de usuario, duración y libros sin devolución (P1)</a></li>
+  <li><a href="#temas-lc-y-efecto-de-la-antigüedad-p2-y-p4" id="toc-temas-lc-y-efecto-de-la-antigüedad-p2-y-p4" class="nav-link" data-scroll-target="#temas-lc-y-efecto-de-la-antigüedad-p2-y-p4">3.5 Temas LC y efecto de la antigüedad (P2 y P4)</a></li>
+  </ul></li>
+  <li><a href="#hallazgos-principales-y-relación-con-e0" id="toc-hallazgos-principales-y-relación-con-e0" class="nav-link" data-scroll-target="#hallazgos-principales-y-relación-con-e0">4. Hallazgos principales y relación con E0</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Análisis Exploratorio de Datos (EDA)</h1>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
 
 
+</header>
 
+
+<section id="datos-de-partida" class="level2">
+<h2 class="anchored" data-anchor-id="datos-de-partida">1. Datos de partida</h2>
+<p>El análisis usa las tres tablas cargadas en <code>eq01_staging</code>, sin incluir datos personales de los usuarios (<code>NOMBRE</code>, <code>CREDENCIAL</code> y <code>NÚMERO CUENTA</code> se excluyeron desde el inicio). La columna <code>AUTOR</code> también quedó fuera desde E1 porque tenía 47.4 % de vacíos y la clasificación LC ya incluye el código de autor.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Fuente (<code>eq01_staging</code>)</th>
+<th style="text-align: right;">Filas</th>
+<th style="text-align: left;">Periodo</th>
+<th style="text-align: left;">Qué representa cada fila</th>
+<th style="text-align: left;">Para qué se usa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>Libros_Completos</code></td>
+<td style="text-align: right;">153,276</td>
+<td style="text-align: left;">Catálogo acumulado</td>
+<td style="text-align: left;">Un ejemplar físico (<code>NÚMERO ADQUISICIÓN</code>)</td>
+<td style="text-align: left;">Oferta de libros, copias por título y clasificación LC</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Prestamo_Desde_2020</code></td>
+<td style="text-align: right;">170,899</td>
+<td style="text-align: left;">Ene 2020 – sep 2026</td>
+<td style="text-align: left;">Un préstamo registrado</td>
+<td style="text-align: left;">Uso histórico, duración, devoluciones (P1) y tendencia (P4)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Catalogo_LC</code></td>
+<td style="text-align: right;">6,425</td>
+<td style="text-align: left;">3 niveles LC</td>
+<td style="text-align: left;">Un rango temático (<code>prefijo_lc</code>, inicio–fin)</td>
+<td style="text-align: left;">Asignar clase, subclase y tema específico (P2–P4)</td>
+</tr>
+</tbody>
+</table>
+<p>Todos los <code>170,899</code> préstamos cruzan exactamente por <code>NÚMERO ADQUISICIÓN</code> con un ejemplar del catálogo (<code>0</code> préstamos sin coincidencia). Con <code>Catalogo_LC</code> se asigna tema específico al <strong>94.3 %</strong> del catálogo crudo (<code>97.2 %</code> si se toman solo los libros).</p>
+<hr>
+</section>
+<section id="estadística-descriptiva-gini-y-entropía" class="level2">
+<h2 class="anchored" data-anchor-id="estadística-descriptiva-gini-y-entropía">2. Estadística descriptiva, Gini y entropía</h2>
+<section id="resumen-en-las-cuatro-dimensiones" class="level3">
+<h3 class="anchored" data-anchor-id="resumen-en-las-cuatro-dimensiones">2.1 Resumen en las cuatro dimensiones</h3>
+<p>Se revisaron las variables ligadas directamente a P1–P4: préstamos por ejemplar, duración del préstamo, copias por libro y volumen mensual.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Preguntas</th>
+<th style="text-align: right;"><span class="math inline">\(n\)</span></th>
+<th style="text-align: right;">Media</th>
+<th style="text-align: right;">Mediana</th>
+<th style="text-align: right;">Moda</th>
+<th style="text-align: right;">Media rec. 10 %</th>
+<th style="text-align: right;">DE</th>
+<th style="text-align: right;">IQR</th>
+<th style="text-align: right;">MAD</th>
+<th style="text-align: right;">CV</th>
+<th style="text-align: right;">Asimetría</th>
+<th style="text-align: right;">Curtosis</th>
+<th style="text-align: right;">% ceros</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Préstamos por ejemplar (con ceros)</td>
+<td style="text-align: left;">P2, P3</td>
+<td style="text-align: right;">153,276</td>
+<td style="text-align: right;">1.12</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.22</td>
+<td style="text-align: right;">4.14</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">3.72</td>
+<td style="text-align: right;">7.36</td>
+<td style="text-align: right;">70.94</td>
+<td style="text-align: right;">76.1 %</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Días reales de préstamo (devueltos)</td>
+<td style="text-align: left;">P1, P4</td>
+<td style="text-align: right;">168,999</td>
+<td style="text-align: right;">29.60</td>
+<td style="text-align: right;">13.0</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">13.56</td>
+<td style="text-align: right;">99.63</td>
+<td style="text-align: right;">21.0</td>
+<td style="text-align: right;">12.0</td>
+<td style="text-align: right;">3.37</td>
+<td style="text-align: right;">8.13</td>
+<td style="text-align: right;">77.58</td>
+<td style="text-align: right;">24.7 %</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Copias por libro</td>
+<td style="text-align: left;">P3</td>
+<td style="text-align: right;">52,479</td>
+<td style="text-align: right;">2.92</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.48</td>
+<td style="text-align: right;">14.17</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">4.85</td>
+<td style="text-align: right;">35.63</td>
+<td style="text-align: right;">2,066.0</td>
+<td style="text-align: right;">0.0 %</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Préstamos por mes (meses completos)</td>
+<td style="text-align: left;">P4</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">2,092.8</td>
+<td style="text-align: right;">1,467.0</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">1,678.1</td>
+<td style="text-align: right;">2,421.3</td>
+<td style="text-align: right;">2,780.5</td>
+<td style="text-align: right;">1,466.0</td>
+<td style="text-align: right;">1.16</td>
+<td style="text-align: right;">1.48</td>
+<td style="text-align: right;">1.84</td>
+<td style="text-align: right;">24.1 %</td>
+</tr>
+</tbody>
+</table>
+<p>En las cuatro variables pasa lo mismo: <strong>la mayoría de los valores son bajos, pero unos pocos casos muy altos jalan el promedio y la desviación estándar hacia arriba</strong>. Por eso la mediana y el IQR describen mucho mejor un caso típico que la media:</p>
+<ul>
+<li><strong>Préstamos por ejemplar:</strong> tres de cada cuatro registros del catálogo crudo (<code>76.1 %</code>) tienen <code>0</code> préstamos (mediana <code>0</code>), pero el <code>6.1 %</code> que se prestó 5 o más veces (hasta 88) sube el promedio a <code>1.12</code>.</li>
+<li><strong>Días de préstamo:</strong> un préstamo típico dura <strong><code>13</code> días</strong> (mediana), pero devoluciones muy tardías (hasta <code>2,159</code> días, sobre todo por el cierre de 2020) llevan el promedio a <code>29.6</code> días. Además, un <code>24.7 %</code> dura <code>0</code> días por préstamos en sala y devoluciones el mismo día.</li>
+<li><strong>Copias por libro:</strong> la mayoría de las obras tiene <code>1</code> copia (mediana <code>1</code>), pero el promedio sube a <code>2.92</code> por colecciones con muchas copias y por <code>1,200</code> tabletas agrupadas bajo un mismo título.</li>
+<li><strong>Préstamos por mes:</strong> el <code>24.1 %</code> de los meses completos está en <code>0</code> por el cierre de pandemia (<code>abr 2020 – jul 2021</code>).</li>
+</ul>
+<p>Al separar la duración por año, <strong>2020</strong> muestra un promedio altísimo (<code>125.3</code> días, mediana <code>10</code>) por los libros retenidos durante la pandemia, y <strong>2023</strong> cae a una mediana de <strong><code>0.0</code> días</strong> (cuando en 2022 y 2024–2026 la mediana siempre está entre <code>14</code> y <code>17</code> días) debido al registro temporal de <code>Préstamo en Sala</code> solo en ese año.</p>
+</section>
+<section id="concentración-gini-y-diversidad-entropía-normalizada" class="level3">
+<h3 class="anchored" data-anchor-id="concentración-gini-y-diversidad-entropía-normalizada">2.2 Concentración (Gini) y diversidad (entropía normalizada)</h3>
+<p>Para el índice de Gini se declara la unidad usada y el manejo de ceros: en <strong>préstamos por ejemplar</strong> cada unidad es un ejemplar físico (<code>153,276</code>) <strong>incluyendo los ceros</strong> (si se quitaran, se ocultaría la parte sin uso clave para P2 y P3); en <strong>préstamos por tema LC</strong> cada unidad es un tema del catálogo (<code>1,038</code>, con ceros incluidos); en <strong>copias por libro</strong> cada unidad es un título único (<code>52,479</code>, mínimo 1 copia). La entropía normalizada (<span class="math inline">\(H_{\text{norm}} \in [0, 1]\)</span>) usa el mismo total de categorías <span class="math inline">\(K\)</span> para comparar oferta (acervo) contra demanda (préstamos).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable (Gini)</th>
+<th style="text-align: right;">Unidades (<span class="math inline">\(n\)</span>)</th>
+<th style="text-align: right;">Gini</th>
+<th style="text-align: right;">Top 10 % acumula</th>
+<th style="text-align: right;">% en cero</th>
+<th style="text-align: left;">Qué significa para el proyecto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Préstamos por ejemplar (con ceros)</td>
+<td style="text-align: right;">153,276</td>
+<td style="text-align: right;"><strong>0.90</strong></td>
+<td style="text-align: right;">84.1 %</td>
+<td style="text-align: right;">76.1 %</td>
+<td style="text-align: left;">Muy pocos ejemplares sostienen casi toda la circulación (P2, P3).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Préstamos por tema LC</td>
+<td style="text-align: right;">1,038</td>
+<td style="text-align: right;"><strong>0.97</strong></td>
+<td style="text-align: right;">97.4 %</td>
+<td style="text-align: right;">50.1 %</td>
+<td style="text-align: left;">La mitad de los temas no tiene préstamos y el 10 % concentra casi todo el uso (P2, P4).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Copias por libro</td>
+<td style="text-align: right;">52,479</td>
+<td style="text-align: right;"><strong>0.59</strong></td>
+<td style="text-align: right;">56.2 %</td>
+<td style="text-align: right;">0.0 %</td>
+<td style="text-align: left;">Un grupo reducido de títulos con muchas copias ocupa más de la mitad de los estantes (P3).</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable categórica (entropía)</th>
+<th style="text-align: right;"><span class="math inline">\(K\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(H_{\text{norm}}\)</span> acervo</th>
+<th style="text-align: right;"><span class="math inline">\(H_{\text{norm}}\)</span> préstamos</th>
+<th style="text-align: left;">Moda en préstamos (%)</th>
+<th style="text-align: left;">Qué significa para el proyecto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>TEMA</code> (3er nivel LC)</td>
+<td style="text-align: right;">1,038</td>
+<td style="text-align: right;">0.63</td>
+<td style="text-align: right;"><strong>0.50</strong></td>
+<td style="text-align: left;">Analysis (18.6 %)</td>
+<td style="text-align: left;">Los préstamos se concentran en menos temas que el catálogo (<code>General</code> es moda en acervo con 15.9 %).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>TIPO ÍTEM</code></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.46</td>
+<td style="text-align: right;"><strong>0.00</strong></td>
+<td style="text-align: left;">Libros (100.0 %)</td>
+<td style="text-align: left;">Ningún tipo fuera de <code>Libros</code> registra préstamos.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>CATEGORÍA</code> (usuario)</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><strong>0.43</strong></td>
+<td style="text-align: left;">Licenciatura (65.9 %)</td>
+<td style="text-align: left;">Licenciatura y Préstamo en Sala concentran la gran mayoría de los movimientos.</td>
+</tr>
+</tbody>
+</table>
+<section id="evolución-anual-de-gini-y-entropía-20202026" class="level4">
+<h4 class="anchored" data-anchor-id="evolución-anual-de-gini-y-entropía-20202026">Evolución anual de Gini y entropía (2020–2026)</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Año</th>
+<th style="text-align: center;">Meses con datos</th>
+<th style="text-align: right;">Préstamos</th>
+<th style="text-align: right;">% sin préstamo (expuestos)</th>
+<th style="text-align: right;">Gini por ejemplar</th>
+<th style="text-align: right;">Gini por tema LC</th>
+<th style="text-align: right;"><span class="math inline">\(H_{\text{norm}}\)</span> tema</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">2020</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: right;">16,540</td>
+<td style="text-align: right;">91.3 %</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.49</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2021</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">100.0 %</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">0.19</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2022</td>
+<td style="text-align: center;">12</td>
+<td style="text-align: right;">26,301</td>
+<td style="text-align: right;">87.2 %</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2023</td>
+<td style="text-align: center;">12</td>
+<td style="text-align: right;">65,123</td>
+<td style="text-align: right;">81.2 %</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">0.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2024</td>
+<td style="text-align: center;">12</td>
+<td style="text-align: right;">30,814</td>
+<td style="text-align: right;">83.9 %</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.51</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2025</td>
+<td style="text-align: center;">12</td>
+<td style="text-align: right;">20,140</td>
+<td style="text-align: right;">90.3 %</td>
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.48</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2026</td>
+<td style="text-align: center;">9</td>
+<td style="text-align: right;">11,970</td>
+<td style="text-align: right;">93.3 %</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">0.47</td>
+</tr>
+</tbody>
+</table>
+<p>En los cuatro años completos postpandemia (<code>2022–2025</code>) el Gini por ejemplar (<code>0.90–0.94</code>) y la entropía temática (<code>0.48–0.51</code>) casi no cambian: la concentración del uso en pocos libros y temas es permanente, no de un solo año.</p>
+<hr>
+</section>
+</section>
+</section>
+<section id="visualizaciones-del-acervo-y-los-préstamos" class="level2">
+<h2 class="anchored" data-anchor-id="visualizaciones-del-acervo-y-los-préstamos">3. Visualizaciones del acervo y los préstamos</h2>
+<p>Se eligió cada gráfico según el tipo de variable: <strong>barras horizontales ordenadas</strong> para categorías con nombres largos (<code>TIPO ÍTEM</code>, <code>TEMA</code>), <strong>Pareto</strong> para categorías muy concentradas (<code>CLASE_LC</code>, <code>CATEGORÍA</code>), <strong>barras por cubetas</strong> para conteos con muchos ceros o extremos (<code>copias</code>, <code>préstamos por ejemplar</code>), <strong>boxplots ordenados por mediana</strong> para comparar duración entre grupos, <strong>líneas y mapa de calor</strong> para la serie en el tiempo, y <strong>curvas de Lorenz</strong> para mostrar el Gini.</p>
+<section id="composición-del-catálogo-y-copias-por-obra" class="level3">
+<h3 class="anchored" data-anchor-id="composición-del-catálogo-y-copias-por-obra">3.1 Composición del catálogo y copias por obra</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_acervo_barras_tipo_crudo.png" class="img-fluid figure-img"></p>
+<figcaption>Ejemplares por tipo ítem</figcaption>
+</figure>
+</div>
+<p><em>Figura 1. Ejemplares por tipo de ítem (barras horizontales ordenadas).</em></p>
+<p>En el catálogo crudo, <strong><code>Libros</code> representa el 67.3 % (<code>103,176</code> registros)</strong>, mientras que <code>Revistas</code> (<code>46,045</code>), <code>Tesis</code> (<code>2,827</code>), <code>Tablets</code> (<code>1,200</code>) y <code>Modem</code> (<code>28</code>) suman <strong><code>50,100</code> registros (<code>32.7 %</code>)</strong>. Al cruzar con préstamos, <strong><code>Libros</code> tiene el 100.0 % de los <code>170,899</code> préstamos</strong> (<code>Hnorm = 0.00</code>) y los otros cuatro tipos tienen <strong>0 préstamos</strong> (además de concentrar todos los vacíos en <code>CLASIFICACIÓN</code> y <code>MATRIZ</code>).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_acervo_copias_por_libro_crudo.png" class="img-fluid figure-img"></p>
+<figcaption>Copias por libro: porcentaje de libros frente a porcentaje de ejemplares</figcaption>
+</figure>
+</div>
+<p><em>Figura 2. Porcentaje de títulos únicos (azul) frente al espacio físico que ocupan en ejemplares (naranja).</em></p>
+<p>Los <code>153,276</code> registros se agrupan en <strong><code>52,479</code> títulos distintos</strong>, de modo que el <strong><code>65.8 %</code> son copias adicionales</strong> (y solo en <code>Libros</code>, <code>48,767</code> títulos en <code>103,176</code> ejemplares = <code>52.7 %</code> de copias adicionales). Los libros con 1 sola copia son el <strong><code>64.4 %</code> de los títulos (<code>33,777</code>)</strong>, pero solo el <strong><code>22.0 %</code> de los ejemplares</strong>. En cambio, las obras con 21 o más copias son apenas el <strong><code>1.2 %</code> de los títulos (<code>640</code>)</strong>, pero ocupan el <strong><code>33.2 %</code> del espacio físico</strong>. El máximo de <code>1,200</code> copias corresponde a <code>Tablets</code>; entre los libros reales el máximo es <em>Flora de Guerrero</em> (<code>144</code> copias).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_lorenz_crudo.png" class="img-fluid figure-img"></p>
+<figcaption>Curvas de Lorenz: concentración de ejemplares y préstamos</figcaption>
+</figure>
+</div>
+<p><em>Figura 3. Curvas de Lorenz para copias por libro, préstamos por ejemplar (con ceros) y préstamos por tema LC.</em></p>
+<p>La Figura 3 confirma visualmente la diferencia de concentración: el reparto de copias tiene desigualdad moderada-alta (<code>Gini = 0.59</code>), mientras que el uso real se concentra muchísimo más, tanto en ejemplares (<code>Gini = 0.90</code>) como en temas (<code>Gini = 0.97</code>).</p>
+</section>
+<section id="uso-por-ejemplar-copias-sobrantes-frente-a-libros-sin-demanda" class="level3">
+<h3 class="anchored" data-anchor-id="uso-por-ejemplar-copias-sobrantes-frente-a-libros-sin-demanda">3.2 Uso por ejemplar: copias sobrantes frente a libros sin demanda</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_uso_ejemplares_por_prestamos_crudo.png" class="img-fluid figure-img"></p>
+<figcaption>Ejemplares según su número de préstamos</figcaption>
+</figure>
+</div>
+<p><em>Figura 4. Distribución de ejemplares según su total de préstamos en todo el periodo.</em></p>
+<p>En el catálogo completo el <strong><code>76.1 %</code> nunca se ha prestado</strong>, pero al quitar los <code>50,100</code> no-libros esa cifra baja a <strong><code>64.4 %</code> dentro de <code>Libros</code> (<code>66,486</code> ejemplares)</strong>. Además, esos <code>66,486</code> ejemplares se dividen en dos grupos muy distintos para P3: <strong><code>46,648</code> (<code>30,242</code> títulos)</strong> pertenecen a libros que nunca se prestaron en ninguna copia, mientras que <strong><code>19,838</code> (<code>19.2 %</code>)</strong> son copias sobrantes de libros que sí se prestaron en otro ejemplar.</p>
+</section>
+<section id="comportamiento-en-el-tiempo-y-anomalías-de-registro" class="level3">
+<h3 class="anchored" data-anchor-id="comportamiento-en-el-tiempo-y-anomalías-de-registro">3.3 Comportamiento en el tiempo y anomalías de registro</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_prestamos_estacionalidad_crudo.png" class="img-fluid figure-img"></p>
+<figcaption>Préstamos por mes y año y promedio por día de la semana</figcaption>
+</figure>
+</div>
+<p><em>Figura 5. Mapa de calor año × mes y promedio por día de la semana.</em></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_prestamos_serie_tiempo_crudo.png" class="img-fluid figure-img"></p>
+<figcaption>Préstamos diarios con 3 días pico y préstamos mensuales</figcaption>
+</figure>
+</div>
+<p><em>Figura 6. Serie diaria con 3 picos máximos y serie mensual (2020–2026).</em></p>
+<p>Las Figuras 5 y 6 muestran tres aspectos clave para P4 y para la limpieza:</p>
+<ol type="1">
+<li><strong>Pandemia y estacionalidad:</strong> entre abril de 2020 y julio de 2021 prácticamente no hubo préstamos (<code>11</code> en todo 2021), y 2026 solo llega a septiembre. Los picos coinciden con el inicio de cada semestre (febrero–marzo y agosto–septiembre) y bajan en vacaciones. Por eso las tendencias anuales de P4 se deben calcular únicamente sobre los años completos <code>2022–2025</code>.</li>
+<li><strong>Registro de <code>Préstamo en Sala</code> solo en 2023:</strong> el pico aparente de 2023 (<code>65,123</code> registros) se debe a que ese año se registraron <strong><code>32,754</code> préstamos en sala</strong> (y casi <code>0</code> en los demás años). Sin embargo, <strong><code>2,560</code> ejemplares (<code>1,494</code> títulos)</strong> se consultaron únicamente en sala y nunca salieron a domicilio, por lo que no conviene borrarlos sino separarlos con una marca según la pregunta.</li>
+<li><strong>Pico atípico del 15–17 de marzo de 2024:</strong> el domingo <code>17-03-2024</code> aparecen <code>3,308</code> registros (y <code>3,802</code> en total del 15 al 17), todos de <code>Investigador</code>, con vencimiento <code>2025-03-17</code> y devueltos el mismo día (<code>0</code> días). Esto infla el promedio de domingos y el total de 2024.</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Año</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;"><code>Préstamo en Sala</code></th>
+<th style="text-align: right;">Domicilio / otros</th>
+<th style="text-align: right;">Lote 15–17 mar 2024</th>
+<th style="text-align: right;">Domicilio sin lote</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">2020</td>
+<td style="text-align: right;">16,540</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16,540</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16,540</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2021</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2022</td>
+<td style="text-align: right;">26,301</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">26,299</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">26,299</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2023</td>
+<td style="text-align: right;">65,123</td>
+<td style="text-align: right;"><strong>32,754</strong></td>
+<td style="text-align: right;">32,369</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">32,369</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2024</td>
+<td style="text-align: right;">30,814</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">30,814</td>
+<td style="text-align: right;"><strong>3,802</strong></td>
+<td style="text-align: right;">27,012</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2025</td>
+<td style="text-align: right;">20,140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">20,140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">20,140</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2026</td>
+<td style="text-align: right;">11,970</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11,970</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11,970</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><strong>Total</strong></td>
+<td style="text-align: right;"><strong>170,899</strong></td>
+<td style="text-align: right;"><strong>32,756</strong></td>
+<td style="text-align: right;"><strong>138,143</strong></td>
+<td style="text-align: right;"><strong>3,802</strong></td>
+<td style="text-align: right;"><strong>134,341</strong></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="categorías-de-usuario-duración-y-libros-sin-devolución-p1" class="level3">
+<h3 class="anchored" data-anchor-id="categorías-de-usuario-duración-y-libros-sin-devolución-p1">3.4 Categorías de usuario, duración y libros sin devolución (P1)</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_prestamos_pareto_categoria_crudo.png" class="img-fluid figure-img"></p>
+<figcaption>Préstamos por categoría de usuario</figcaption>
+</figure>
+</div>
+<p><em>Figura 7. Diagrama de Pareto de préstamos por categoría de usuario.</em></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_prestamos_boxplot_dias_categoria_crudo.png" class="img-fluid figure-img"></p>
+<figcaption>Duración del préstamo por categoría de usuario</figcaption>
+</figure>
+</div>
+<p><em>Figura 8. Duración real del préstamo por categoría (solo préstamos que sí tienen fecha de devolución).</em></p>
+<p><code>Estudiante de Licenciatura</code> (<code>65.9 %</code>) y <code>Préstamo en Sala</code> (<code>19.2 %</code>) acumulan el <strong><code>85.1 %</code></strong> de los préstamos (<code>93.4 %</code> al sumar <code>Profesor</code>). Cuatro categorías (<code>Staff</code>, <code>Estudiante ENCIT</code>, <code>Externo</code> e <code>InterBibliotecario</code>) suman solo <code>72</code> préstamos y se agruparán en <code>"Otros"</code> durante la limpieza.</p>
+<p>En la Figura 8, alumnos, tesistas y profesores tienen medianas muy parecidas (<code>14–19</code> días), mientras que <code>Investigador</code> baja artificialmente a mediana <code>0</code> días por el lote del <code>15–17 de marzo de 2024</code>. Los puntos extremos arriba de <code>1,000</code> días corresponden a <strong>libros que sí regresaron</strong> tras devoluciones muy tardías (muchos por pandemia), no a libros perdidos hoy.</p>
+<p>Los candidatos reales de <strong>P1 (libros fuera del acervo)</strong> son los <strong><code>1,900</code> préstamos con <code>FECHA DEVOLUCIÓN</code> vacía</strong>. De ellos, <code>1,227</code> son préstamos recientes de <code>2026</code> aún vigentes, mientras que <strong><code>575</code> llevan más de 365 días vencidos</strong> sin ningún préstamo posterior (<code>193</code> de 2020, <code>45</code> de 2022, <code>144</code> de 2023, <code>103</code> de 2024 y <code>90</code> de 2025). Por eso no se debe imputar <code>FECHA DEVOLUCIÓN</code> ni borrar 2020–2021.</p>
+</section>
+<section id="temas-lc-y-efecto-de-la-antigüedad-p2-y-p4" class="level3">
+<h3 class="anchored" data-anchor-id="temas-lc-y-efecto-de-la-antigüedad-p2-y-p4">3.5 Temas LC y efecto de la antigüedad (P2 y P4)</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_acervo_pareto_clase_crudo.png" class="img-fluid figure-img"></p>
+<figcaption>Ejemplares por clase LC</figcaption>
+</figure>
+</div>
+<p><em>Figura 9. Diagrama de Pareto de ejemplares por clase LC.</em></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_tema_ejemplares_prestamos_crudo.png" class="img-fluid figure-img"></p>
+<figcaption>Ejemplares y préstamos por tema del catálogo LC</figcaption>
+</figure>
+</div>
+<p><em>Figura 10. Oferta (ejemplares), demanda (préstamos) y préstamos por ejemplar en los 15 temas LC con más libros.</em></p>
+<p>La clase <strong><code>Q</code> (Ciencias)</strong> concentra el <code>76.1 %</code> del catálogo y junto con <code>T</code> (<code>7.0 %</code>) y <code>H</code> (<code>4.0 %</code>) suma el <strong><code>87.1 %</code></strong> (<code>Hnorm = 0.31</code>, lo esperado en la Facultad de Ciencias). Al bajar al tercer nivel (Figura 10), <code>General</code> (<code>22,996</code> ejemplares) apenas promedia <code>0.66</code> préstamos por ejemplar (<code>85.3 %</code> sin préstamo), mientras que <strong><code>Analysis</code> (<code>3.73</code>) y <code>Algebra</code> (<code>3.73</code>)</strong> acumulan más del <code>31 %</code> de toda la circulación.</p>
+<p>Respecto a la antigüedad (P4), al ordenar los ejemplares por <code>NÚMERO ADQUISICIÓN</code> en 10 bloques del más antiguo (decil 1) al más reciente (decil 10), <strong>los libros más recientes (deciles 9–10) promedian <code>3.35–3.39</code> préstamos por ejemplar frente a <code>0.77</code> en el decil más antiguo</strong> (más de cuatro veces más uso). Esto confirma que <code>NÚMERO ADQUISICIÓN</code> sirve como indicador razonable de antigüedad a falta de año de publicación.</p>
+<hr>
+</section>
+</section>
+<section id="hallazgos-principales-y-relación-con-e0" class="level2">
+<h2 class="anchored" data-anchor-id="hallazgos-principales-y-relación-con-e0">4. Hallazgos principales y relación con E0</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">#</th>
+<th style="text-align: left;">Hallazgo</th>
+<th style="text-align: left;">Evidencia</th>
+<th style="text-align: left;">Tipo</th>
+<th style="text-align: left;">Vínculo con E0</th>
+<th style="text-align: left;">Consecuencia para la preparación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><strong>H1</strong></td>
+<td style="text-align: left;">El 100 % de los <code>170,899</code> préstamos corresponde a <code>TIPO ÍTEM = Libros</code> (<code>Hnorm = 0.00</code>); <code>Revistas</code>, <code>Tesis</code>, <code>Tablets</code> y <code>Modem</code> (<code>50,100</code> registros, <code>32.7 %</code>) tienen <code>0</code> préstamos y explican todos los vacíos en <code>CLASIFICACIÓN</code> y <code>MATRIZ</code>.</td>
+<td style="text-align: left;">Fig. 1 y tabla de entropía</td>
+<td style="text-align: left;"><strong>Inesperado</strong></td>
+<td style="text-align: left;">Cambia <strong>P2 y P3</strong>: dentro de <code>Libros</code> el porcentaje sin uso baja de <code>76.1 %</code> a <code>64.4 %</code> y desaparece el falso atípico de <code>1,200</code> copias (<code>Tablets</code>).</td>
+<td style="text-align: left;">Filtrar el acervo a <code>TIPO ÍTEM = 'Libros'</code> en la limpieza sin perder ningún préstamo.</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><strong>H2</strong></td>
+<td style="text-align: left;">El uso está muy concentrado en pocos ejemplares (<code>Gini = 0.90</code>, top 10 % = <code>84.1 %</code>) y pocos temas LC (<code>Gini = 0.97</code>, top 10 % = <code>97.4 %</code>), y <code>19,838</code> libros sin préstamo son copias sobrantes de títulos que sí se prestaron en otro ejemplar (<code>30,242</code> títulos nunca circularon).</td>
+<td style="text-align: left;">Fig. 2, Fig. 3, Fig. 4, Fig. 9 y Fig. 10</td>
+<td style="text-align: left;"><strong>Esperado</strong> / <strong>Inesperado</strong></td>
+<td style="text-align: left;">Guía <strong>P2 y P3</strong>: exige evaluar tanto ejemplares individuales como obras completas para no confundir copias excedentes con títulos sin demanda.</td>
+<td style="text-align: left;">Mantener el grano físico en <code>Dim_Libro</code> añadiendo <code>id_obra</code> y <code>total_copias_titulo</code>, y crear la tabla agregada por título único (<code>obras_limpio</code>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><strong>H3</strong></td>
+<td style="text-align: left;">Existen <code>1,900</code> préstamos sin <code>FECHA DEVOLUCIÓN</code> (<code>1.1 %</code>), de los cuales <code>575</code> llevan vencidos más de <code>365</code> días (<code>193</code> de <code>2020</code>) y <code>1,227</code> son préstamos vigentes de <code>2026</code>; además, los libros de adquisición más reciente se prestan &gt; 4× más que los antiguos (<code>3.39</code> vs.&nbsp;<code>0.77</code>).</td>
+<td style="text-align: left;">Fig. 5, Fig. 8 y tabla anual de P1</td>
+<td style="text-align: left;"><strong>Esperado</strong></td>
+<td style="text-align: left;">Responde <strong>P1</strong> (fija el umbral &gt; 365 días para separar préstamos vigentes) y acota <strong>P4</strong> (cierre pandemia <code>2020–2021</code> y uso de <code>NÚMERO ADQUISICIÓN</code> como sustituto de antigüedad).</td>
+<td style="text-align: left;">Conservar <code>FECHA DEVOLUCIÓN</code> vacía sin imputar, mantener <code>2020–2021</code> en el DW para P1 y calcular tendencias de P4 solo en <code>2022–2025</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><strong>H4</strong></td>
+<td style="text-align: left;"><code>Préstamo en Sala</code> se registró casi solo en <code>2023</code> (<code>32,754</code> filas, pero cubre <code>1,494</code> títulos nunca prestados a domicilio) y del <code>15–17 mar 2024</code> hubo una carga masiva atípica de <code>3,802</code> préstamos de <code>Investigador</code> (<code>3,308</code> el domingo 17, duración <code>0</code> días).</td>
+<td style="text-align: left;">Fig. 5, Fig. 6, Fig. 7, Fig. 8 y tabla anual de sala</td>
+<td style="text-align: left;"><strong>Inesperado</strong></td>
+<td style="text-align: left;">Contradice la limitación de E1 (sí hubo registro parcial en sala) y afecta <strong>P2, P3 y P4</strong>: mezclar ambos distorsiona 2023–2024 en P4, pero borrar sala ocultaría <code>1,494</code> libros usados.</td>
+<td style="text-align: left;">Conservar <code>Préstamo en Sala</code> con bandera <code>es_prestamo_sala</code> (incluirlo en P2/P3 y filtrarlo en P4 y duración) y excluir el lote del <code>15–17 mar 2024</code>.</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

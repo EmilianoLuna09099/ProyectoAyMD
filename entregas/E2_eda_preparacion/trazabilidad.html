@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>trazabilidad – Proyecto Almacenes y Mineria de Datos</title>
+<title>Matriz de Trazabilidad Actualizada – Proyecto Almacenes y Mineria de Datos</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -87,7 +87,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/trazabilidad.html">trazabilidad.html</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/trazabilidad.html">Matriz de Trazabilidad Actualizada</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -230,13 +230,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/eda.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">eda.html</span></a>
+ <span class="menu-text">Análisis Exploratorio de Datos (EDA)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/preparacion.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">preparacion.html</span></a>
+ <span class="menu-text">Preparación de Datos: Limpieza, Reducción y Verificación</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -248,25 +248,25 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/decisiones.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">decisiones.html</span></a>
+ <span class="menu-text">Decisiones sobre los Datos (Resumen No Técnico)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/trazabilidad.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">trazabilidad.html</span></a>
+ <span class="menu-text">Matriz de Trazabilidad Actualizada</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/ajustes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">ajustes.html</span></a>
+ <span class="menu-text">Ajustes al Diseño de E1</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/uso_ia.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">uso_ia.html</span></a>
+ <span class="menu-text">Uso Responsable de IA</span></a>
   </div>
 </li>
       </ul>
@@ -276,17 +276,173 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul>
+  <li><a href="#preguntas-de-e0-variables-hallazgos-y-preparación" id="toc-preguntas-de-e0-variables-hallazgos-y-preparación" class="nav-link active" data-scroll-target="#preguntas-de-e0-variables-hallazgos-y-preparación">1. Preguntas de E0 ↔︎ Variables, Hallazgos y Preparación</a></li>
+  <li><a href="#verificación-inversa-ninguna-variable-conservada-queda-sin-uso" id="toc-verificación-inversa-ninguna-variable-conservada-queda-sin-uso" class="nav-link" data-scroll-target="#verificación-inversa-ninguna-variable-conservada-queda-sin-uso">2. Verificación inversa (ninguna variable conservada queda sin uso)</a></li>
+  <li><a href="#actualización-de-limitaciones-respecto-a-e1" id="toc-actualización-de-limitaciones-respecto-a-e1" class="nav-link" data-scroll-target="#actualización-de-limitaciones-respecto-a-e1">3. Actualización de limitaciones respecto a E1</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/trazabilidad.html">trazabilidad.html</a></li></ol></nav></header>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/trazabilidad.html">Matriz de Trazabilidad Actualizada</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Matriz de Trazabilidad Actualizada</h1>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
 
 
+</header>
 
+
+<p>Esta matriz amplía la trazabilidad de E1 con lo encontrado en el EDA y las decisiones aplicadas en la preparación de datos.</p>
+<section id="preguntas-de-e0-variables-hallazgos-y-preparación" class="level2">
+<h2 class="anchored" data-anchor-id="preguntas-de-e0-variables-hallazgos-y-preparación">1. Preguntas de E0 ↔︎ Variables, Hallazgos y Preparación</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pregunta (E0 v2)</th>
+<th style="text-align: left;">Variables y métricas</th>
+<th style="text-align: left;">Hallazgo del EDA</th>
+<th style="text-align: left;">Decisión de preparación</th>
+<th style="text-align: left;">Estado actualizado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>P1:</strong> <em>¿Qué libros están en el catálogo y no son localizables en el acervo?</em></td>
+<td style="text-align: left;"><code>numero_adquisicion</code>, <code>titulo</code>, <code>clasificacion</code>, <code>fecha_prestamo</code>, <code>fecha_vencimiento</code>, <code>fecha_devolucion</code>, <code>candidato_p1</code></td>
+<td style="text-align: left;"><strong>H3:</strong> Hay <code>1,900</code> préstamos sin devolución (<code>1,227</code> vigentes de 2026 y <strong><code>575</code> vencidos hace más de 365 días</strong>, <code>193</code> de 2020).</td>
+<td style="text-align: left;">Conservar <code>FECHA DEVOLUCIÓN</code> vacía sin imputar, mantener <code>2020–2021</code> y marcar <code>candidato_p1</code> (&gt; 365 días vencido sin préstamo posterior).</td>
+<td style="text-align: left;"><strong>Parcial (refinada):</strong> ubica préstamos vencidos desde 2020; no detecta extravíos directos en estantería ni anteriores a 2020.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>P2:</strong> <em>¿Qué características comunes en la signatura LC tienen los ejemplares con menos préstamos?</em></td>
+<td style="text-align: left;"><code>clase_lc</code>, <code>subclase_lc</code>, <code>tema_lc</code>, <code>codigo_coleccion</code>, <code>num_adq</code>, <code>prestamos_domicilio</code>, <code>prestamos_sala</code>, <code>total_prestamos</code></td>
+<td style="text-align: left;"><strong>H1 y H2:</strong> <code>100 %</code> de los préstamos son <code>Libros</code>; el uso se concentra en pocos temas LC (<code>Gini = 0.97</code>).</td>
+<td style="text-align: left;">Filtrar a <code>Libros</code>, corregir <code>QA.7676O63 D465</code>, etiquetar fuera de rango como <code>Sin tema LC</code> y conservar <code>Préstamo en Sala</code> con bandera para no ocultar <code>2,560</code> ejemplares usados en sala.</td>
+<td style="text-align: left;"><strong>Cubierta (con atributos disponibles):</strong> caracteriza baja circulación por tema LC, colección y antigüedad; sin año de edición ni estado físico.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>P3:</strong> <em>¿Qué criterios determinan qué libros deberían descartarse?</em></td>
+<td style="text-align: left;"><code>id_obra</code>, <code>num_copias</code>, <code>clase_lc</code>, <code>subclase_lc</code>, <code>tema_lc</code>, <code>codigo_coleccion</code>, <code>num_adq_min</code>, <code>prestamos_domicilio</code>, <code>prestamos_sala</code>, <code>fue_prestado</code></td>
+<td style="text-align: left;"><strong>H1, H2 y H4:</strong> En <code>Libros</code>, <code>30,242</code> obras nunca se prestaron y <code>19,838</code> copias sin uso son copias extra de títulos que sí circularon; <code>1,494</code> títulos se consultaron solo en sala; <code>num_copias</code> es la variable más ligada al uso (<code>V = 0.29</code>).</td>
+<td style="text-align: left;">Crear <code>id_obra</code>, <code>total_copias_titulo</code> y la tabla por obra <code>obras_limpio</code> (<code>48,767</code> títulos); conservar <code>codigo_coleccion</code> para proteger <code>SC</code>, <code>FR</code> y <code>SA</code>; excluir el lote del <code>15–17 mar 2024</code>.</td>
+<td style="text-align: left;"><strong>Parcial (accionable):</strong> separa obras sin demanda de copias excedentes; la baja definitiva requiere revisión física y documental.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>P4:</strong> <em>¿Qué factores influyen para que un libro deje de ser relevante en el tiempo?</em></td>
+<td style="text-align: left;"><code>anio_prestamo</code> (<code>2022–2025</code>), <code>tema_lc</code>, <code>subclase_lc</code>, <code>num_adq_min</code>, <code>prest_2022</code>–<code>prest_2025</code>, <code>es_prestamo_sala</code></td>
+<td style="text-align: left;"><strong>H3 y H4:</strong> Cierre pandemia <code>2020–2021</code>, <code>Préstamo en Sala</code> solo en 2023 y lote mar-2024 sesgan la serie; los libros más recientes se prestan &gt; 4× más (<code>3.39</code> vs.&nbsp;<code>0.77</code>).</td>
+<td style="text-align: left;">Medir tendencias en <code>2022–2025</code> filtrando <code>es_prestamo_sala = FALSE</code> y sin el lote mar-2024; conservar <code>num_adq_min</code> como indicador de antigüedad.</td>
+<td style="text-align: left;"><strong>Parcial (validada):</strong> analiza pérdida de uso por tema y antigüedad en años comparables; no incluye consultas digitales ni año de publicación.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="verificación-inversa-ninguna-variable-conservada-queda-sin-uso" class="level2">
+<h2 class="anchored" data-anchor-id="verificación-inversa-ninguna-variable-conservada-queda-sin-uso">2. Verificación inversa (ninguna variable conservada queda sin uso)</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable o tabla conservada</th>
+<th style="text-align: left;">Dónde vive (<code>E1 v2</code>)</th>
+<th style="text-align: left;">Preguntas que responde</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>sk_libro</code>, <code>numero_adquisicion</code>, <code>titulo</code>, <code>clasificacion</code></td>
+<td style="text-align: left;"><code>Dim_Libro</code></td>
+<td style="text-align: left;">P1, P2, P3, P4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>clase_lc</code>, <code>subclase_lc</code>, <code>tema_lc</code></td>
+<td style="text-align: left;"><code>Dim_Libro</code>, <code>Obras_Analitica</code></td>
+<td style="text-align: left;">P2, P3, P4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>codigo_coleccion</code></td>
+<td style="text-align: left;"><code>Dim_Libro</code>, <code>Obras_Analitica</code></td>
+<td style="text-align: left;">P2, P3 (protege fondos especiales)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>id_obra</code>, <code>total_copias_titulo</code> / <code>num_copias</code></td>
+<td style="text-align: left;"><code>Dim_Libro</code>, <code>Obras_Analitica</code></td>
+<td style="text-align: left;">P2, P3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>num_adq</code> / <code>num_adq_min</code></td>
+<td style="text-align: left;"><code>Dim_Libro</code>, <code>Obras_Analitica</code></td>
+<td style="text-align: left;">P2, P3, P4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>sk_prestamo</code>, <code>sk_fecha_prestamo</code>, <code>sk_fecha_devolucion</code></td>
+<td style="text-align: left;"><code>Hecho_Prestamo</code></td>
+<td style="text-align: left;">P1, P2, P3, P4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>es_prestamo_sala</code></td>
+<td style="text-align: left;"><code>Hecho_Prestamo</code></td>
+<td style="text-align: left;">P2, P3 (incluir) y P4 (filtrar)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>candidato_p1</code>, <code>vencimiento_inconsistente</code></td>
+<td style="text-align: left;"><code>Hecho_Prestamo</code></td>
+<td style="text-align: left;">P1 y control de calidad</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>cantidad_prestamos</code>, <code>dias_prestamo</code></td>
+<td style="text-align: left;"><code>Hecho_Prestamo</code></td>
+<td style="text-align: left;">P1, P2, P3, P4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>prestamos_domicilio</code>, <code>prestamos_sala</code>, <code>prest_2022</code>–<code>prest_2025</code>, <code>fue_prestado</code></td>
+<td style="text-align: left;"><code>Obras_Analitica</code></td>
+<td style="text-align: left;">P2, P3, P4 y E3</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="actualización-de-limitaciones-respecto-a-e1" class="level2">
+<h2 class="anchored" data-anchor-id="actualización-de-limitaciones-respecto-a-e1">3. Actualización de limitaciones respecto a E1</h2>
+<ol type="1">
+<li><strong>Lectura en sala:</strong> en E1 se supuso que no existía ningún registro; en E2 se comprobó que sí hubo captura en <strong>2023 (<code>32,754</code> registros)</strong>, rescatando <code>1,494</code> títulos mediante <code>es_prestamo_sala</code>, aunque el resto de los años sigue sin ese dato.</li>
+<li><strong>Recursos digitales:</strong> no existen datos de descargas o consultas digitales, por lo que no se atribuye a libros digitales la variación en préstamos físicos.</li>
+<li><strong>Antigüedad:</strong> usar <code>NÚMERO ADQUISICIÓN</code> como sustituto de antigüedad quedó respaldado por el uso más de cuatro veces mayor en adquisiciones recientes.</li>
+<li><strong>Alcance de P1 y descarte:</strong> persisten los límites de no detectar robos directos en estantería y requerir revisión física antes de descartar.</li>
+</ol>
+
+
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

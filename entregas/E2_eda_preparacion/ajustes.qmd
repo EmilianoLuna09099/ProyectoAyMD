@@ -1,26 +1,20 @@
 ---
-title: "Ajustes al Diseño de E1 (Versión E1 v2)"
+title: "Ajustes al Diseño de E1"
 format:
   html:
     toc: true
     toc-title: "Contenido"
 ---
 
-El análisis exploratorio y la auditoría de calidad de E2 revelaron cuatro situaciones concretas que el diseño original de E1 (`ddl_dw.sql`, conservado sin modificar como referencia histórica) no contemplaba. A continuación se documentan los ajustes incorporados en **E1 v2** (`ddl_dw_v2.sql` y `consultas_mart_v2.sql`) sin alterar el objetivo ni las preguntas P1–P4 de E0 (por lo que **no se requiere pivote de E0**).
+Durante el EDA y el diagnóstico de calidad aparecieron cuatro detalles que el esquema original de E1 (`ddl_dw.sql`, conservado intacto como versión v1) no contemplaba. Estos cambios se integran en **E1 v2** (`ddl_dw_v2.sql` y `consultas_mart_v2.sql`) sin cambiar el objetivo ni las preguntas P1–P4 de E0, por lo que no hace falta un pivote de E0.
 
----
+## Cambios entre E1 v1 y E1 v2
 
-## Resumen de cambios: E1 v1 vs. E1 v2
-
-| Elemento | Qué se encontró en E2 | Diseño anterior (E1 v1) | Ajuste en E1 v2 | Por qué sigue en la línea de E0 |
+| Qué se ajustó | Qué se encontró en E2 | Antes (E1 v1) | Después (E1 v2) | Por qué sigue alineado a E0 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Grano de `Hecho_Prestamo`** | `calidad.py` detectó **`540` colisiones** en `(NÚMERO ADQUISICIÓN, FECHA PRÉSTAMO, FECHA DEVOLUCIÓN)`: `65` duplicados exactos y `475` préstamos legítimos del mismo ejemplar en el mismo día (por ejemplo, devolución en sala seguida de préstamo a domicilio). | Sin llave primaria explícita; dependía de la combinación natural de libro y fechas. | Deduplicar los `65` exactos y añadir llave primaria sustituta **`sk_prestamo INT64`** en `Hecho_Prestamo`. | Garantiza grano único verificable sin borrar `475` transacciones legítimas de circulación (P2–P4). |
-| **Separación de `Préstamo en Sala` y regla P1** | `32,756` préstamos en sala (`32,754` solo en 2023) cubren `1,494` títulos nunca prestados a domicilio, pero distorsionan 2023; además, `1,227` de los `1,900` préstamos sin devolución son vigentes de 2026 y solo `575` están vencidos `> 365` días. | `Hecho_Prestamo` no distinguía modalidad de préstamo ni bandera de vencimiento > 1 año. | Añadir **`es_prestamo_sala BOOL`** y **`candidato_p1 BOOL`** en `Hecho_Prestamo` (excluyendo los `3,760` registros del lote anómalo `15–17 mar 2024`). | Protege los `1,494` títulos consultados en sala en P2/P3, evita sesgar 2023 en P4 y acota P1 a los `575` ejemplares realmente vencidos. |
-| **Atributos de `Dim_Libro`** | `50,100` registros de `Revistas`, `Tesis`, `Tablets` y `Modem` tienen `0` préstamos; `19,838` libros sin préstamo son copias excedentes de obras sí demandadas; `CÓDIGO COLECCIÓN` identifica fondos especiales (`SC`, `FR`, `SA`). | `Dim_Libro` cargaba todo el catálogo sin distinguir `id_obra`, copias por título ni colección. | Poblar `Dim_Libro` únicamente con `TIPO ÍTEM = 'Libros'` (`103,176` ejemplares) añadiendo **`codigo_coleccion`**, **`id_obra`**, **`total_copias_titulo`** y **`num_adq_num`**. | Mantiene el grano físico necesario para P1 y P4, incorpora la salvaguarda de colecciones especiales y conecta cada ejemplar con su obra única para P3. |
-| **Vista / tabla analítica `Obras_Analitica`** | La decisión de descarte (P3) y el modelado supervisado de E3 requieren evaluar el uso acumulado de todas las copias de un mismo título (`48,767` obras). | Solo existía el nivel de ejemplar físico (`Dim_Libro`). | Añadir la tabla/vista **`eq01_dw.Obras_Analitica`** (1 fila por `id_obra`) con copias, `prestamos_domicilio`, `prestamos_sala`, préstamos anuales `2022–2025` y `fue_prestado`. | Responde directamente a P2, P3 y P4 sin romper el esquema estrella atómico de E1. |
+| **Llave única en `Hecho_Prestamo`** | `540` colisiones en `(NÚMERO ADQUISICIÓN, FECHA PRÉSTAMO, FECHA DEVOLUCIÓN)`: `65` duplicados exactos y `475` préstamos legítimos del mismo libro el mismo día. | Sin llave primaria propia. | Se eliminan los `65` duplicados y se añade **`sk_prestamo INT64`** como llave única. | Mantiene un grano único sin borrar `475` préstamos reales (P2–P4). |
+| **Marca de sala y criterio P1 en `Hecho_Prestamo`** | `32,756` préstamos en sala (`32,754` solo en 2023) cubren `1,494` títulos usados solo en sala, pero inflan 2023; además, solo `575` de `1,900` sin devolución superan 365 días vencidos. | Sin distinción entre sala y domicilio ni marca de vencimiento > 1 año. | Se añaden **`es_prestamo_sala BOOL`** y **`candidato_p1 BOOL`** (y se excluye el lote `15–17 mar 2024`). | Protege los `1,494` títulos en P2/P3, permite comparar años limpios en P4 y acota P1 a los `575` candidatos reales. |
+| **Atributos en `Dim_Libro`** | `50,100` registros no-libros tienen `0` préstamos; `19,838` libros sin préstamo son copias extra de obras sí usadas; `CÓDIGO COLECCIÓN` identifica fondos especiales (`SC`, `FR`, `SA`). | Cargaba todo el catálogo sin `id_obra`, copias ni colección. | Se carga solo `TIPO ÍTEM = 'Libros'` (`103,176`) añadiendo **`codigo_coleccion`**, **`id_obra`**, **`total_copias_titulo`** y **`num_adq_num`**. | Conserva el grano físico para P1/P4, protege colecciones especiales y conecta cada copia con su título único para P3. |
+| **Tabla agregada `Obras_Analitica`** | Para P3 y el modelado de E3 se necesita evaluar el total de préstamos sumando todas las copias de un mismo libro (`48,767` obras). | Solo existía el detalle por ejemplar físico (`Dim_Libro`). | Se agrega **`eq01_dw.Obras_Analitica`** (1 fila por `id_obra`) con copias, préstamos en domicilio y sala, y conteos `2022–2025`. | Facilita las consultas de descarte (P3) y el modelado de E3 sin romper el esquema estrella de E1. |
 
----
-
-## Compatibilidad con el criterio de éxito de E0
-
-Ninguno de estos ajustes modifica el objetivo de minería de datos ni el criterio de éxito definidos en E0 (liberar al menos el `15 %` del espacio ocupado por libros sin uso). Al contrario, eliminar los `50,100` no-libros, distinguir copias excedentes de obras sin demanda y separar `Préstamo en Sala` con `es_prestamo_sala` hace que ese `15 %` se calcule únicamente sobre libros reales y con menor riesgo de descartar material consultado.
+Todos estos cambios mantienen intacto el criterio de éxito de E0 (liberar al menos el `15 %` del espacio ocupado por libros sin uso), pero calculándolo ahora únicamente sobre libros reales y sin riesgo de descartar libros usados en sala.

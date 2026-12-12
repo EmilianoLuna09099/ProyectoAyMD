@@ -1,3 +1,4 @@
+
 import argparse
 import sys
 from pathlib import Path
@@ -6,20 +7,26 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from graficas import (LLAVE_LIBRO, PIPELINE_DIR, asignar_tema, conteo, gini,
-                      leer, leer_catalogo, mapa_norm, top_share)
+from graficas_limpio import (LLAVE_LIBRO, asignar_tema, conteo, gini, leer,  
+                          leer_catalogo, mapa_norm, top_share)
 
-COLS_ACERVO = LLAVE_LIBRO + ["NÚMERO ADQUISICIÓN", "CANTIDAD"]
-# Columnas exactas de eq01_staging.Prestamo_Desde_2020 (sin PII: sin CREDENCIAL, NOMBRE ni NUMERO CUENTA).
-COLS_PRESTAMOS = ["CATEGORÍA", "FECHA PRÉSTAMO", "FECHA VENCIMIENTO",
+REPO_DIR = Path(__file__).resolve().parents[2]
+PIPELINE_DIR = Path(__file__).resolve().parents[1]
+
+COLS_ACERVO = LLAVE_LIBRO + ["NÚMERO ADQUISICIÓN", "CANTIDAD", "num_copias",
+                             "veces_prestado", "copias_prestadas", "fue_prestado"]
+COLS_PRESTAMOS = ["CREDENCIAL", "CATEGORÍA", "FECHA PRÉSTAMO", "FECHA VENCIMIENTO",
                   "FECHA DEVOLUCIÓN", "NÚMERO ADQUISICIÓN"]
-DIAS_PENDIENTE = 365
-MIN_PRESTAMOS_TENDENCIA = 100
-SALIDA = PIPELINE_DIR / "salida_eda" / "medidas"
+DIAS_PENDIENTE = 365      # "sin devolucion" con vencimiento mas viejo que esto = vencido
+MIN_PRESTAMOS_TENDENCIA = 100   # categorias con menos prestamos no se les calcula tendencia
+SALIDA = Path("../salida_eda/medidasLimpias")
 SUFIJO = "crudo"
 HOY = pd.Timestamp.today().normalize()
 
 
+# ----------------------------------------------------------------------------
+# UTILIDADES
+# ----------------------------------------------------------------------------
 def guardar(df, nombre):
     SALIDA.mkdir(parents=True, exist_ok=True)
     df.to_csv(SALIDA / f"{nombre}_{SUFIJO}.csv", index=False)
@@ -39,7 +46,7 @@ def entropia_norm(frecuencias, K=None):
     if f.sum() == 0 or K < 2:
         return np.nan
     p = f[f > 0] / f.sum()
-    return float(-(p * np.log2(p)).sum() / np.log2(K)) + 0.0
+    return float(-(p * np.log2(p)).sum() / np.log2(K))
 
 
 def descr(x):
@@ -62,6 +69,9 @@ def descr(x):
             "pct_ceros": 100 * (x == 0).mean()}
 
 
+# ----------------------------------------------------------------------------
+# CONSTRUCCION DE LA TABLA A NIVEL EJEMPLAR (grano: un ejemplar fisico)
+# ----------------------------------------------------------------------------
 def tabla_ejemplares(ac, pr, cat):
     k = "NÚMERO ADQUISICIÓN"
     ej = ac.dropna(subset=[k]).copy()
@@ -82,6 +92,9 @@ def tabla_ejemplares(ac, pr, cat):
     return ej
 
 
+# ----------------------------------------------------------------------------
+# DIMENSIONES
+# ----------------------------------------------------------------------------
 def dim_numericas(variables):
     filas = [{"variable": n, "preguntas": p, **descr(x)} for n, (x, p) in variables.items()]
     t = pd.DataFrame(filas)
@@ -106,7 +119,10 @@ def dim_por_grupo(pr, f_pre, dias):
 
 
 def dim_heterogeneidad(ej, pr):
-    niveles = [c for c in ["TEMA", "TIPO ÍTEM"] if c in ej]
+    """Entropia normalizada de acervo vs. prestamos con las MISMAS categorias (mismo K),
+    y tabla oferta-demanda por categoria (indice de uso = %prestamos / %ejemplares)."""
+    niveles = [c for c in ["CLASE_LC", "SUBCLASE_LC", "TEMA", "TIPO ÍTEM", "CÓDIGO COLECCIÓN"]
+               if c in ej]
     filas = []
     for col in niveles:
         g = (ej.dropna(subset=[col]).groupby(col)
@@ -141,15 +157,16 @@ def dim_heterogeneidad(ej, pr):
 
 
 def dim_concentracion(ej, por_libro):
-    col_lc = "TEMA" if "TEMA" in ej else "SUBCLASE_LC"
-    etiqueta_lc = "Préstamos por tema LC" if col_lc == "TEMA" else "Préstamos por subclase LC"
-    unidades = {
-        "Préstamos por ejemplar (con ceros)": ej["n_prestamos"].values,
-        etiqueta_lc: ej.groupby(col_lc)["n_prestamos"].sum().values,
-        "Copias por libro": por_libro.values,
-    }
+    unidades = {"Préstamos por ejemplar (con ceros)": ej["n_prestamos"].values,
+                "Copias por libro": por_libro.values,
+                "Ejemplares por subclase LC": ej.groupby("SUBCLASE_LC").size().values,
+                "Préstamos por subclase LC": ej.groupby("SUBCLASE_LC")["n_prestamos"].sum().values}
+    if "TEMA" in ej:
+        unidades["Ejemplares por tema LC"] = ej.groupby("TEMA").size().values
+        unidades["Préstamos por tema LC"] = ej.groupby("TEMA")["n_prestamos"].sum().values
     filas = [{"variable": n, "unidades": len(x), "gini": gini(x) if x.sum() else np.nan,
               "top10pct_acumula_pct": 100 * top_share(x) if x.sum() else np.nan,
+              "top1pct_acumula_pct": 100 * top_share(x, .01) if x.sum() else np.nan,
               "pct_unidades_en_cero": 100 * (x == 0).mean()} for n, x in unidades.items()]
     t = pd.DataFrame(filas)
     guardar(t, "3_concentracion_gini")
@@ -157,11 +174,12 @@ def dim_concentracion(ej, por_libro):
 
 
 def dim_por_anio(ej, pr, f_pre):
+    """Gini y entropia POR AÑO. Los ejemplares 'expuestos' se aproximan con
+    NÚMERO ADQUISICIÓN <= el maximo prestado hasta ese año (supone numeracion cronologica):
+    un libro dado de alta en 2024 no pudo prestarse en 2021."""
     pr = pr.assign(_anio=f_pre.dt.year)
-    col_lc = "TEMA" if "TEMA" in ej else "SUBCLASE_LC"
-    mapa_lc = ej.set_index("_k")[col_lc]
-    cats_lc = ej[col_lc].dropna().unique()
-    K = len(cats_lc)
+    subclase = ej.set_index("_k")["SUBCLASE_LC"]
+    K = ej["SUBCLASE_LC"].nunique()
     meses = pr.assign(m=f_pre.dt.month).groupby("_anio")["m"].nunique()
     filas = []
     for y in sorted(pr["_anio"].dropna().unique()):
@@ -171,22 +189,23 @@ def dim_por_anio(ej, pr, f_pre):
         exp = ej[ej["num_adq"] <= tope]
         uso_exp = cnt.reindex(exp["_k"], fill_value=0).values
         uso_todos = cnt.reindex(ej["_k"], fill_value=0).values
-        por_lc = sub["_k"].map(mapa_lc).value_counts()
+        por_sub = sub["_k"].map(subclase).value_counts()
         filas.append({"anio": int(y), "meses_con_datos": int(meses.get(y, 0)), "prestamos": len(sub),
                       "ejemplares_expuestos_aprox": len(exp),
                       "pct_sin_prestamo_expuestos": 100 * (uso_exp == 0).mean(),
                       "gini_prest_por_ejemplar_todos": gini(uso_todos) if uso_todos.sum() else np.nan,
                       "gini_prest_por_ejemplar_expuestos": gini(uso_exp) if uso_exp.sum() else np.nan,
-                      f"gini_prest_por_{col_lc.lower()}": gini(por_lc.values) if len(por_lc) else np.nan,
-                      f"Hnorm_{col_lc.lower()}_prestamos": entropia_norm(
-                          por_lc.reindex(cats_lc, fill_value=0).values, K)})
+                      "gini_prest_por_subclase": gini(por_sub.values) if len(por_sub) else np.nan,
+                      "Hnorm_subclase_prestamos": entropia_norm(por_sub.reindex(
+                          ej["SUBCLASE_LC"].dropna().unique(), fill_value=0).values, K)})
     t = pd.DataFrame(filas)
     guardar(t, "3b_gini_entropia_por_anio")
     mostrar("3b. Gini y entropía por año (años con < 12 meses están incompletos)", t, n=12)
 
 
 def p1_sin_devolucion(pr, f_pre, f_ven, f_dev):
-   
+    """P1: prestamos sin devolucion; 'candidato' = vencido hace mas de DIAS_PENDIENTE dias y es
+    el ULTIMO prestamo del ejemplar (si despues se volvio a prestar, evidentemente aparecio)."""
     ultimo = f_pre.groupby(pr["_k"]).transform("max")
     sin = f_dev.isna() & f_pre.notna()
     venc = sin & (f_ven < HOY - pd.Timedelta(days=DIAS_PENDIENTE))
@@ -208,6 +227,8 @@ def p1_sin_devolucion(pr, f_pre, f_ven, f_dev):
 
 
 def p4_tendencia(ej, pr, f_pre, col):
+    """P4: cuota de prestamos por categoria y año, y su pendiente (puntos porcentuales por año)
+    usando solo años completos (12 meses con datos)."""
     cat = ej.set_index("_k")[col]
     t = pd.DataFrame({"anio": f_pre.dt.year, "cat": pr["_k"].map(cat)}).dropna()
     piv = t.groupby(["cat", "anio"]).size().unstack(fill_value=0)
@@ -231,6 +252,7 @@ def p4_tendencia(ej, pr, f_pre, col):
 
 
 def uso_por_decil(ej):
+    """Antiguedad aproximada = decil de NÚMERO ADQUISICIÓN (supone numeracion cronologica)."""
     e = ej.dropna(subset=["num_adq"]).copy()
     e["decil"] = pd.qcut(e["num_adq"].rank(method="first"), 10, labels=False) + 1
     g = e.groupby("decil").agg(ejemplares=("_k", "size"), num_adq_min=("num_adq", "min"),
@@ -242,16 +264,52 @@ def uso_por_decil(ej):
     mostrar("6. Uso por decil de NÚMERO ADQUISICIÓN (1 = más antiguos, 10 = más recientes)", g, n=10)
 
 
+# ----------------------------------------------------------------------------
+def dim_titulo(ac):
+    """Uso por LIBRO (cada fila del acervo compactado), incluyendo los nunca prestados.
+    Responde a la duda de si las copias sin uso inflan los ceros: compara el % de libros
+    sin ningun prestamo con el % de ejemplares sin prestamo."""
+    t = ac.copy()
+    t["copias"] = pd.to_numeric(t["CANTIDAD"], errors="coerce").fillna(1)
+    t["prestamos"] = pd.to_numeric(t["veces_prestado"], errors="coerce").fillna(0)
+    filas = [("libros (filas del acervo compactado)", len(t)),
+             ("ejemplares (suma de copias)", t["copias"].sum()),
+             ("% de libros sin ningún préstamo", 100 * (t["prestamos"] == 0).mean())]
+    if "copias_prestadas" in t:
+        cp = pd.to_numeric(t["copias_prestadas"], errors="coerce").fillna(0)
+        filas += [("% de libros con algunas copias prestadas y otras nunca",
+                   100 * ((cp > 0) & (cp < t["copias"])).mean()),
+                  ("% de ejemplares sin préstamo (desde copias_prestadas)",
+                   100 * (1 - cp.sum() / t["copias"].sum()))]
+    if t["prestamos"].sum() > 0:
+        filas += [("Gini de préstamos por libro (con ceros)", gini(t["prestamos"].values)),
+                  ("el 10 % de libros con más préstamos acumula (%)",
+                   100 * top_share(t["prestamos"].values))]
+    r = pd.DataFrame(filas, columns=["medida", "valor"])
+    guardar(r, "7_titulo_resumen")
+    mostrar("7. Uso por libro (nivel título), con ceros", r, n=12)
+
+    t["grupo_copias"] = pd.cut(t["copias"], bins=[0, 1, 2, 5, 10, 20, np.inf],
+                               labels=["1", "2", "3–5", "6–10", "11–20", "21 o más"])
+    g = (t.groupby("grupo_copias", observed=False)
+         .agg(libros=("prestamos", "size"), copias=("copias", "sum"), prestamos=("prestamos", "sum"),
+              pct_libros_sin_prestamo=("prestamos", lambda s: 100 * (s == 0).mean() if len(s) else np.nan))
+         .reset_index())
+    g["prestamos_por_copia"] = np.where(g["copias"] > 0, g["prestamos"] / g["copias"].where(g["copias"] > 0), np.nan)
+    guardar(g, "7_titulo_uso_por_numero_de_copias")
+    mostrar("7b. Uso según el número de copias del libro (P3: ¿muchas copias, poco uso?)", g, n=8)
+
+#str(PIPELINE_DIR / "data" / "Libros_Completos.csv")
+#str(PIPELINE_DIR / "data" / "Prestamo_Desde_2020.csv")
+
 def main():
-    global SALIDA, SUFIJO
+    global SUFIJO
     ap = argparse.ArgumentParser()
-    ap.add_argument("--acervo", default=str(PIPELINE_DIR / "data" / "Libros_Completos.csv"))
-    ap.add_argument("--prestamos", default=str(PIPELINE_DIR / "data" / "Prestamo_Desde_2020.csv"))
-    ap.add_argument("--catalogo", default=str(PIPELINE_DIR / "data" / "Catalogo_LC.csv"))
-    ap.add_argument("--salida", default=str(PIPELINE_DIR / "salida_eda" / "medidas"))
+    ap.add_argument("--acervo", default="../salida_eda/limpiado/acervo_compactado.csv")
+    ap.add_argument("--prestamos", default="../salida_eda/limpiado/prestamos_compactados.csv")
+    ap.add_argument("--catalogo", default=None)
     ap.add_argument("--sufijo", default="crudo")
     a = ap.parse_args()
-    SALIDA = Path(a.salida)
     SUFIJO = a.sufijo
 
     if not (Path(a.acervo).exists() and Path(a.prestamos).exists()):
@@ -259,13 +317,11 @@ def main():
         return
     ac, pr = leer(a.acervo, COLS_ACERVO), leer(a.prestamos, COLS_PRESTAMOS)
     cat = None
-    if a.catalogo and Path(a.catalogo).exists():
+    if a.catalogo:
         try:
             cat = leer_catalogo(a.catalogo)
         except (FileNotFoundError, KeyError) as e:
             print("[catálogo omitido]", e)
-    elif a.catalogo:
-        print("[catálogo omitido] no existe", a.catalogo)
 
     f_pre = pd.to_datetime(pr["FECHA PRÉSTAMO"], errors="coerce")
     f_ven = pd.to_datetime(pr["FECHA VENCIMIENTO"], errors="coerce")
@@ -274,14 +330,16 @@ def main():
     print(f"Acervo: {len(ac)} filas | Préstamos: {len(pr)} filas | "
           f"días negativos (error): {int((dias < 0).sum())}")
 
-    # Copias por libro (misma llave sin AUTOR que graficas.py y calidad.py)
+    # Copias por libro (misma llave que graficas_eda.py / diagnostico_calidad.py)
     llave = [c for c in LLAVE_LIBRO if c in ac]
     dn = ac.copy()
-    for c in llave:
-        dn[c] = mapa_norm(dn[c])
-    if "CANTIDAD" in dn:
+    if "CANTIDAD" in dn:      # acervo ya compactado por la limpieza: se respeta su llave
         dn["CANTIDAD"] = pd.to_numeric(dn["CANTIDAD"], errors="coerce").fillna(1)
+    else:
+        for c in llave:
+            dn[c] = mapa_norm(dn[c])
     por_libro = conteo(dn, llave)
+    por_usuario = pr.groupby("CREDENCIAL").size()
     mensual = f_pre.dropna().dt.floor("D").value_counts().sort_index().asfreq("D", fill_value=0) \
         .resample("MS").sum().iloc[1:-1]     # sin primer/ultimo mes (pueden estar incompletos)
 
@@ -290,19 +348,25 @@ def main():
 
     variables = {"Días reales de préstamo (solo con devolución, ≥ 0)": (dias[dias >= 0], "P1, P4"),
                  "Copias por libro": (por_libro, "P3"),
+                 "Préstamos por usuario": (por_usuario, "contexto"),
                  "Préstamos por mes (sin primer/último mes)": (mensual, "P4")}
     if ej is not None:
         variables = {"Préstamos por ejemplar (con ceros)": (ej["n_prestamos"], "P2, P3"),
                      **variables}
+    if "veces_prestado" in ac:
+        variables["Préstamos por libro (con ceros, nivel título)"] = (
+            pd.to_numeric(ac["veces_prestado"], errors="coerce").fillna(0), "P2, P3")
     dim_numericas(variables)
     dim_por_grupo(pr, f_pre, dias)
+    if "veces_prestado" in ac:
+        dim_titulo(ac)
     if ej is not None:
         dim_heterogeneidad(ej, pr)
         dim_concentracion(ej, por_libro)
         dim_por_anio(ej, pr, f_pre)
         p1_sin_devolucion(pr, f_pre, f_ven, f_dev)
-        p4_col = "TEMA" if "TEMA" in ej else "SUBCLASE_LC"
-        p4_tendencia(ej, pr, f_pre, p4_col)
+        for col in [c for c in ("SUBCLASE_LC", "TEMA") if c in ej]:
+            p4_tendencia(ej, pr, f_pre, col)
         uso_por_decil(ej)
     else:
         print("\n[omitido] medidas a nivel ejemplar: falta NÚMERO ADQUISICIÓN en alguna fuente")

@@ -27,22 +27,35 @@ def limpiar_datos(acervo=None, prestamos=None, salida=None):
 
     columnas_libro = ["CLASIFICACIÓN","TÍTULO"]
 
+    df_acervo["NÚMERO ADQUISICIÓN"] = df_acervo["NÚMERO ADQUISICIÓN"].astype(str).str.strip()
+    df_prestamos["NÚMERO ADQUISICIÓN"] = df_prestamos["NÚMERO ADQUISICIÓN"].astype(str).str.strip()
+
+
     sinTabletModel = df_acervo[df_acervo["TÍTULO"] == "Dispositivo electrónico"].index
     df_acervo = df_acervo.drop(sinTabletModel)
 
-    acervo_compacto = (
-    df_acervo.groupby(columnas_libro, as_index=False, dropna=False)
-    .size()
-    .rename(columns={"size": "num_copias"})
+    conteo_por_adq = df_prestamos["NÚMERO ADQUISICIÓN"].value_counts()
+
+    df_acervo["veces_prestado"] = (
+        df_acervo["NÚMERO ADQUISICIÓN"].map(conteo_por_adq).fillna(0).astype(int)
     )
 
-    conteo_prestamos = df_prestamos["TÍTULO"].value_counts()
+    df_acervo["fue_prestado"] = df_acervo["veces_prestado"] > 0
 
-    acervo_compacto["veces_prestado"] = (
-        acervo_compacto["TÍTULO"].map(conteo_prestamos).fillna(0).astype(int)
+    acervo_compacto = (
+        df_acervo.groupby(columnas_libro, as_index=False, dropna=False)
+        .agg(
+            num_copias=("NÚMERO ADQUISICIÓN", "nunique"),
+            veces_prestado=("veces_prestado", "sum"),
+        )
     )
 
     acervo_compacto["fue_prestado"] = acervo_compacto["veces_prestado"] > 0
+
+    df_prestamos["en_acervo"] = df_prestamos["FECHA DEVOLUCIÓN"].notna()
+
+    conteo_prestamos = df_prestamos["TÍTULO"].value_counts()
+
 
     noEnAcervo=  df_prestamos[df_prestamos["FECHA DEVOLUCIÓN"].isna()][
     "TÍTULO"].value_counts()
@@ -64,7 +77,7 @@ def limpiar_datos(acervo=None, prestamos=None, salida=None):
     ruta_prestamos_out = ruta_salida / "prestamos_compactados.csv"
 
     acervo_compacto.to_csv(ruta_acervo_out, index=False)
-    prestamos_limpios.to_csv(ruta_prestamos_out, index=False)
+    prestamos_limpios.to_csv(ruta_acervo_out if False else ruta_prestamos_out, index=False)
 
     print(f"Archivos guardados en: {ruta_salida}")
     return acervo_compacto, prestamos_limpios

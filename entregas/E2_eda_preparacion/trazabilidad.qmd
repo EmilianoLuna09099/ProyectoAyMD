@@ -1,0 +1,46 @@
+---
+title: "Matriz de Trazabilidad Actualizada (E0 → E1 → E2)"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+Esta matriz extiende la trazabilidad definida en E1 incorporando la evidencia obtenida en el EDA y las decisiones concretas de limpieza y preparación de E2.
+
+## 1. Trazabilidad directa: Preguntas de E0 ↔ Variables, Hallazgos y Preparación
+
+| Pregunta (E0 v2) | Variables y métricas principales | Hallazgo del EDA | Decisión de preparación (E2) | Estado actualizado |
+| :--- | :--- | :--- | :--- | :--- |
+| **P1:** *¿Qué libros dentro del acervo histórico se encuentran en el catálogo y no son localizables en el acervo?* | `numero_adquisicion`, `titulo`, `clasificacion`, `fecha_prestamo`, `fecha_vencimiento`, `fecha_devolucion`, `candidato_p1` | **H3:** Existen `1,900` préstamos sin devolución (`1.1 %`); `1,227` son vigentes de 2026 y **`575` superan 365 días de vencimiento** (`193` de 2020). | Conservar `FECHA DEVOLUCIÓN` vacía como cero estructural; conservar 2020–2021 en `Hecho_Prestamo`; añadir indicador `candidato_p1` (`> 365` días vencido, sin préstamo posterior). | **Parcial (refinada):** detecta ejemplares salidos en préstamo desde 2020 sin devolución prolongada; sigue sin cubrir extravíos directos de estantería ni anteriores a 2020. |
+| **P2:** *¿Cuáles son las características comunes en la signatura topográfica de los ejemplares con menos préstamos?* | `clase_lc`, `subclase_lc`, `tema_lc`, `codigo_coleccion`, `num_adq`, `prestamos_domicilio`, `prestamos_sala`, `total_prestamos` | **H1 y H2:** 100 % de los préstamos son `Libros` (`Hnorm = 0.00`); concentración extrema por tema LC (`Gini = 0.97`, top 10 % = `97.4 %`); cobertura LC 3er nivel = `97.2 %` en `Libros`. | Filtrar a `TIPO ÍTEM = Libros`; corregir `QA.7676O63 D465`; etiquetar fuera de rango como `Sin tema LC`; conservar `Préstamo en Sala` con `es_prestamo_sala` para no ocultar `2,560` ejemplares usados en sala. | **Cubierta (sobre atributos disponibles):** permite caracterizar baja demanda por jerarquía LC, colección y antigüedad de adquisición; sin año de publicación ni estado físico. |
+| **P3:** *¿Qué criterios determinan qué libros deberían ser descartados?* | `id_obra`, `num_copias`, `clase_lc`, `subclase_lc`, `tema_lc`, `codigo_coleccion`, `num_adq_min`, `prestamos_domicilio`, `prestamos_sala`, `fue_prestado` | **H1, H2 y H4:** En `Libros`, `64.4 %` sin uso se divide en `30,242` obras nunca prestadas (`46,648` copias) y `19,838` copias sobrantes de obras sí demandadas; `1,494` títulos se consultaron solo en sala; `num_copias` es el predictor con mayor V de Cramér (`0.29`). | Crear `id_obra`, `total_copias_titulo` y la tabla/vista `obras_limpio` (`48,767` títulos); conservar `codigo_coleccion` para proteger fondos `SC`, `FR` y `SA`; excluir lote anómalo `15–17 mar 2024`. | **Parcial (accionable):** permite construir criterios reproducibles de uso y excedente de copias; la decisión final requiere validación física y patrimonial en biblioteca. |
+| **P4:** *¿Qué factores influyen para que un libro deje de ser relevante en el tiempo?* | `anio_prestamo` (`2022–2025`), `tema_lc`, `subclase_lc`, `num_adq_min`, `prest_2022`–`prest_2025`, `es_prestamo_sala` | **H3, H4 y H5:** Cierre pandemia `2020–2021` (`11` préstamos en 2021); `Préstamo en Sala` solo en 2023 y lote mar-2024 distorsionaban la serie; deciles recientes 9–10 promedian `> 4×` más uso (`3.35–3.39` vs. `0.77`). | Restringir pendientes anuales a `2022–2025` filtrando `es_prestamo_sala = FALSE` y sin el lote `15–17 mar 2024`; conservar `num_adq_min` como proxy validado de antigüedad. | **Parcial (validada):** evalúa pérdida de relevancia por temática y antigüedad de adquisición en ventana postpandemia limpia; no cuenta con datos de consultas digitales ni año de edición. |
+
+---
+
+## 2. Verificación inversa: toda variable conservada responde a una pregunta
+
+No existen variables ni tablas huérfanas tras la preparación:
+
+| Elemento / variable conservada | Ubicación (`E1 v2` / analítica) | Preguntas que alimenta |
+| :--- | :--- | :--- |
+| `sk_libro`, `numero_adquisicion`, `titulo`, `clasificacion` | `Dim_Libro` (`libros_limpio`) | P1, P2, P3, P4 |
+| `clase_lc`, `subclase_lc`, `tema_lc` | `Dim_Libro`, `Obras_Analitica` | P2, P3, P4 |
+| `codigo_coleccion` | `Dim_Libro`, `Obras_Analitica` | P2, P3 (salvaguarda de fondos especiales) |
+| `id_obra`, `total_copias_titulo` / `num_copias` | `Dim_Libro`, `Obras_Analitica` | P2, P3 |
+| `num_adq` / `num_adq_min` | `Dim_Libro`, `Obras_Analitica` | P2, P3, P4 |
+| `sk_prestamo`, `sk_fecha_prestamo`, `sk_fecha_devolucion` | `Hecho_Prestamo` (`prestamos_limpio`) | P1, P2, P3, P4 |
+| `es_prestamo_sala` | `Hecho_Prestamo` | P2, P3 (incluir) y P4 (filtrar) |
+| `candidato_p1`, `vencimiento_inconsistente` | `Hecho_Prestamo` | P1 (y auditoría de calidad) |
+| `cantidad_prestamos`, `dias_prestamo` | `Hecho_Prestamo` | P1, P2, P3, P4 |
+| `prestamos_domicilio`, `prestamos_sala`, `prest_2022`–`prest_2025`, `fue_prestado` | `Obras_Analitica` (`obras_limpio`) | P2, P3, P4 y modelado E3 |
+
+---
+
+## 3. Actualización de limitaciones respecto a E1
+
+1. **Lectura en sala (actualizada):** En E1 se asumió ausencia total de registros de lectura en sala. El EDA demostró que sí existió registro parcial casi exclusivamente en **2023 (`32,754` préstamos)**, lo cual permitió rescatar `1,494` títulos consultados en sala mediante la bandera `es_prestamo_sala`, aunque la falta de registro en los demás años sigue siendo una limitación conocida.
+2. **Recursos digitales (acotada explícitamente):** El conjunto de datos no contiene registros de consultas o descargas digitales; cualquier caída observada en préstamos físicos `2022–2025` no puede atribuirse directamente a migración digital sin fuentes externas.
+3. **Antigüedad del libro (validada empíricamente):** El uso de `NÚMERO ADQUISICIÓN` como sustituto de antigüedad quedó respaldado al observarse más de cuatro veces mayor circulación en los deciles recientes respecto a los más antiguos.
+4. **Cobertura de P1 y criterio de éxito:** Siguen vigentes los límites de no detectar robos directos en estantería y de requerir validación del estado físico antes de cualquier baja definitiva.

@@ -1,0 +1,26 @@
+---
+title: "Uso Responsable de Inteligencia Artificial (E2)"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+En cumplimiento con las normas de transparencia del curso, se documenta a continuación el uso de herramientas de inteligencia artificial durante la Entrega 2 (EDA, preparación de datos y pipeline reproducible), incluyendo las tareas apoyadas y los mecanismos de verificación aplicados por el equipo.
+
+## Herramientas utilizadas
+
+- **Antigravity (Google DeepMind / modelos Gemini):** asistencia de código en Python, SQL de BigQuery, revisión de Pull Requests y estructuración de páginas Quarto (`.qmd`).
+
+## Registro de tareas, prompts y verificación
+
+| # | Tarea apoyada | Resumen fiel de prompts / consultas | Verificación realizada por el equipo |
+| :-: | :--- | :--- | :--- |
+| 1 | **Alineación del EDA y calidad con `eq01_staging` sin PII** (`graficas.py`, `medidas.py`, `calidad.py`) | Se solicitó alinear los scripts de EDA existentes con el esquema sin PII de BigQuery (`eq01_staging`), conectar `Catalogo_LC.csv` de 3 niveles, enfocar Gini y entropía a las 3 variables acordadas y reducir las salidas auxiliares de `calidad.py`. | Revisión línea por línea en los PR #1 y #2; ejecución local completa sobre los 3 CSV (`Libros_Completos`, `Prestamo_Desde_2020`, `Catalogo_LC`) verificando código de salida `0`, ausencia de columnas PII e inspección visual de las 10 figuras generadas. |
+| 2 | **Diagnóstico de anomalías temporales y decisión sobre `Préstamo en Sala`** | Se pidió contrastar con datos la discusión del equipo sobre si eliminar o conservar `Préstamo en Sala` (`2023`), el lote atípico del `15–17 mar 2024` y las categorías minoritarias `< 100`. | Comprobación directa mediante consultas en BigQuery y cruces en Python: se confirmaron `32,754` registros en sala en 2023, `2,560` ejemplares (`1,494` títulos) consultados solo en sala, `3,802` filas del lote de marzo 2024 y `72` registros en categorías `< 100`. |
+| 3 | **Limpieza, reducción de dimensionalidad y pipeline reproducible** (`limpiado.py`, `reduccion.py`, `ingesta.py`, `run_pipeline.py`) | Se solicitó completar `limpiado.py` corrigiendo el cruce por `NÚMERO ADQUISICIÓN` y añadiendo el registro automático de reglas; implementar $\chi^2$, V de Cramér, correlación, PCA y validación KS/$\chi^2$; y conectar todo en `run_pipeline.py` con modo `--sample`. | Ejecución automatizada con `assert`s de llaves únicas, 0 huérfanos, conservación de sumas y rangos no negativos tanto en modo `--sample` (`~1 s`) como sobre el dataset completo (`~10.7 s`), además de revisión visual de `fig_reduccion_correlacion.png`, `fig_reduccion_pca.png` y `fig_antes_despues_serie.png`. |
+| 4 | **Redacción, corrección y estructuración de páginas Quarto** (`eda.qmd`, `preparacion.qmd`, `decisiones.qmd`, `trazabilidad.qmd`, `ajustes.qmd`, `pipeline.qmd`) | Se pidió unificar el borrador de EDA del equipo con las métricas verificadas, corregir imprecisiones de cifras e interpretaciones (como distinguir Fig. 8 de los `575` candidatos de P1 y evitar afirmar causas digitales sin datos) y redactar el documento no técnico de decisiones. | Contrastado de cada tabla y cifra contra los CSV exportados por `medidas.py`, `calidad.py`, `limpiado.py` y `reduccion.py`, y compilación local del sitio con `quarto render`. |
+
+## Declaración de responsabilidad
+
+Todas las decisiones analíticas (filtrado a `Libros`, conservación de `Préstamo en Sala` con bandera `es_prestamo_sala`, exclusión del lote `15–17 mar 2024`, agrupación de categorías `< 100` en `"Otros"` y conservación de variables interpretables tras PCA) fueron discutidas, verificadas con evidencia local y aprobadas por los integrantes del equipo, quienes asumen plena responsabilidad por el contenido y su defensa técnica.

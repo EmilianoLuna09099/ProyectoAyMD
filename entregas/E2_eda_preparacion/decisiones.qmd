@@ -1,5 +1,5 @@
 ---
-title: "Decisiones sobre los Datos (Resumen No Técnico)"
+title: "Decisiones sobre los Datos"
 format:
   html:
     toc: true

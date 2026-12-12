@@ -52,7 +52,6 @@ def limpiar_datos(acervo_ruta, prestamos_ruta, catalogo_ruta=None, salida=None,
     cat = leer_catalogo(catalogo_ruta) if catalogo_ruta and Path(catalogo_ruta).exists() else None
     n_ac0, n_pr0 = len(ac), len(pr)
 
-    # --- Acervo ---
     no_libros = ac["TIPO ÍTEM"] != "Libros"
     _reg(registro, "acervo", "filtrar TIPO ÍTEM = Libros", "TIPO ÍTEM",
          no_libros.sum(), n_ac0, "eliminar",
@@ -108,7 +107,6 @@ def limpiar_datos(acervo_ruta, prestamos_ruta, catalogo_ruta=None, salida=None,
     ac = ac.sort_values(["num_adq", "_k"], na_position="last").reset_index(drop=True)
     ac["sk_libro"] = np.arange(1, len(ac) + 1)
 
-    # --- Préstamos ---
     dups = pr.duplicated()
     _reg(registro, "prestamos", "eliminar filas completamente duplicadas", "(todas)",
          dups.sum(), n_pr0, "eliminar",
@@ -174,7 +172,6 @@ def limpiar_datos(acervo_ruta, prestamos_ruta, catalogo_ruta=None, salida=None,
     pr = pr.sort_values(["FECHA PRÉSTAMO", "_k", "FECHA DEVOLUCIÓN"], na_position="last").reset_index(drop=True)
     pr["sk_prestamo"] = np.arange(1, len(pr) + 1)
 
-    # --- Cruce exacto por NÚMERO ADQUISICIÓN ---
     pr_dom = pr[~pr["es_prestamo_sala"]]
     pr_sal = pr[pr["es_prestamo_sala"]]
     ac["prestamos_domicilio"] = ac["_k"].map(pr_dom["_k"].value_counts()).fillna(0).astype(int)
@@ -184,7 +181,6 @@ def limpiar_datos(acervo_ruta, prestamos_ruta, catalogo_ruta=None, salida=None,
     ac["es_candidato_p1"] = ac["_k"].isin(set(pr.loc[pr["candidato_p1"], "_k"]))
     ac["ultimo_anio_prestamo"] = ac["_k"].map(pr.groupby("_k")["anio_prestamo"].max()).astype("Int64")
 
-    # --- Vista agregada por obra única (P2, P3, reducción y E3) ---
     med_dias = pr_dom.dropna(subset=["dias_prestamo"]).groupby("_k")["dias_prestamo"].median()
     ac["_med_dias_ej"] = ac["_k"].map(med_dias)
     anios_ej = pr_dom.groupby("_k")["anio_prestamo"].nunique()
@@ -221,7 +217,6 @@ def limpiar_datos(acervo_ruta, prestamos_ruta, catalogo_ruta=None, salida=None,
     obras["solo_prestamo_sala"] = (obras["prestamos_sala"] > 0) & (obras["prestamos_domicilio"] == 0)
     obras["prest_por_copia"] = (obras["total_prestamos"] / obras["num_copias"]).round(4)
 
-    # --- Validaciones automáticas (asserts) ---
     assert ac["NÚMERO ADQUISICIÓN"].notna().all() and ac["_k"].is_unique, "NÚMERO ADQUISICIÓN no es único en libros_limpio"
     assert ac["TÍTULO"].notna().all() and ac["CLASIFICACIÓN"].notna().all(), "Faltantes inesperados en libros_limpio"
     assert pr["sk_prestamo"].notna().all() and pr["sk_prestamo"].is_unique, "sk_prestamo no es único"

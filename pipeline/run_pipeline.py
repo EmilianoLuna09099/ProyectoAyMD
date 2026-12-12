@@ -49,21 +49,18 @@ def main():
     print(f"=== Pipeline E2 ({modo}) | semilla={semilla} ===")
     print(f"Entradas: {entradas['acervo'].parent}")
 
-    # 1. Diagnóstico de calidad
     ac_raw = leer(entradas["acervo"], CAL_AC)
     pr_raw = leer(entradas["prestamos"], CAL_PR)
     cat = leer_catalogo(entradas["catalogo"])
     print(f"[1/3 Calidad] acervo={len(ac_raw):,} | prestamos={len(pr_raw):,} | catalogo={len(cat):,}")
     auditar_calidad(acervo=ac_raw, prestamos=pr_raw, catalogo=cat, salida=out_cal)
 
-    # 2. Limpieza y tablas analíticas
     print("[2/3 Limpieza]")
     libros, prestamos, obras, reg = limpiar_datos(
         entradas["acervo"], entradas["prestamos"], entradas["catalogo"], salida=out_lim
     )
     assert len(libros) > 0 and len(obras) > 0 and len(reg) > 0
 
-    # 3. Reducción de dimensionalidad y verificación antes vs. después
     print("[3/3 Reducción y verificación]")
     ejecutar_reduccion(
         out_lim, entradas["acervo"], entradas["prestamos"],

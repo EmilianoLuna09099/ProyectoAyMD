@@ -1,5 +1,5 @@
 ---
-title: "Preparación de Datos: Limpieza, Reducción y Verificación"
+title: "Preparación de Datos"
 format:
   html:
     toc: true

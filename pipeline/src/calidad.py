@@ -60,7 +60,6 @@ def auditar_acervo(df, catalogo=None, salida=None):
     registro, ds, n = [], "acervo", len(df)
     print(f"\n{'=' * 70}\nACERVO: {n:,} ejemplares\n{'=' * 70}")
 
-    # Faltantes por columna y por tipo de ítem
     for c in df.columns:
         nota = "descartada en E1" if c == "AUTOR" else ""
         _reg(registro, ds, "faltantes", "valor vacío", c, df[c].isna().sum(), n, nota)
@@ -72,7 +71,6 @@ def auditar_acervo(df, catalogo=None, salida=None):
         _guardar(por_g.sort_values("n", ascending=False).reset_index().head(30),
                  salida, "acervo_faltantes_por_tipo_item", mostrar=8)
 
-    # Identificadores y duplicados
     for c in ("MATRIZ", "NÚMERO ADQUISICIÓN"):
         if c in df:
             s = df[c].dropna()
@@ -106,7 +104,6 @@ def auditar_acervo(df, catalogo=None, salida=None):
     _reg(registro, ds, "atipicos", "obras con copias atípicas altas (IQR)", "copias_por_libro",
          (no > lim_copias).sum(), len(no), nota=f"límite={lim_copias:.1f}, máx={int(no.max())}")
 
-    # Texto, categorías y caracteres de control
     if "TÍTULO" in df:
         _variantes(df, "TÍTULO", ds, registro, salida)
         _reg(registro, ds, "inconsistencias", "puntuación final de catálogo (. , / : ;)",
@@ -119,7 +116,6 @@ def auditar_acervo(df, catalogo=None, salida=None):
 
     _reg(registro, ds, "tipos_rangos", "celdas con caracteres de control", "(todas)", _contar_ctrl(df), n)
 
-    # Formato LC y cruce con Catalogo_LC
     if "CLASIFICACIÓN" in df:
         clas = df["CLASIFICACIÓN"].dropna()
         mala = clas[~clas.str.upper().str.match(REGEX_LC)]
@@ -157,7 +153,6 @@ def auditar_prestamos(df, acervo=None, salida=None):
         nota = "cero estructural (no devuelto, P1)" if c == "FECHA DEVOLUCIÓN" else ""
         _reg(registro, ds, "faltantes", "valor vacío", c, df[c].isna().sum(), n, nota)
 
-    # Duplicados y colisiones de grano DW
     _reg(registro, ds, "duplicados", "fila completa duplicada", "(todas)", df.duplicated().sum(), n)
     clave_dia = [c for c in ("NÚMERO ADQUISICIÓN", "FECHA PRÉSTAMO") if c in df]
     if len(clave_dia) == 2:
@@ -173,7 +168,6 @@ def auditar_prestamos(df, acervo=None, salida=None):
             _guardar(df[df.duplicated(subset=clave_grano, keep=False)].sort_values(clave_grano).head(40),
                      salida, "prestamos_colisiones_grano_dw", mostrar=8)
 
-    # Fechas y atípicos
     fechas = [c for c in ("FECHA PRÉSTAMO", "FECHA VENCIMIENTO", "FECHA DEVOLUCIÓN") if c in df]
     f = {c: pd.to_datetime(df[c], errors="coerce") for c in fechas}
     for c in fechas:
@@ -218,7 +212,6 @@ def auditar_prestamos(df, acervo=None, salida=None):
 
     _reg(registro, ds, "tipos_rangos", "celdas con caracteres de control", "(todas)", _contar_ctrl(df), n)
 
-    # Cruce con acervo
     if acervo is not None and "NÚMERO ADQUISICIÓN" in df and "NÚMERO ADQUISICIÓN" in acervo:
         ref = set(acervo["NÚMERO ADQUISICIÓN"].dropna().str.lstrip("0"))
         pa = df["NÚMERO ADQUISICIÓN"]

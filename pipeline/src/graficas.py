@@ -18,14 +18,10 @@ DPI = 150
 MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
 DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
 
-# Un "libro" = mismo titulo/clasificacion/coleccion/tipo (sin AUTOR, descartado en E1 por 47.4% vacios
-# y porque la signatura LC ya incluye codigo Cutter de autor). Debe coincidir con calidad.py.
 LLAVE_LIBRO = ["CLASIFICACIÓN", "TÍTULO", "CÓDIGO COLECCIÓN", "TIPO ÍTEM"]
 COLS_ACERVO = LLAVE_LIBRO + ["NÚMERO ADQUISICIÓN", "CANTIDAD"]
-# Columnas exactas de eq01_staging.Prestamo_Desde_2020 (sin PII: sin NOMBRE, CREDENCIAL ni NUMERO CUENTA).
 COLS_PRESTAMOS = ["CATEGORÍA", "FECHA PRÉSTAMO", "FECHA DEVOLUCIÓN", "NÚMERO ADQUISICIÓN"]
 
-# Nombres de columnas de eq01_staging.Catalogo_LC (jerarquia LC de 3 niveles).
 CATALOGO_COLS = {
     "prefijo": "prefijo_lc",
     "ini": "rango_inicio",
@@ -53,12 +49,9 @@ plt.rcParams.update({
     "axes.spines.right": False, "font.size": 10, "axes.titlesize": 11,
     "axes.titleweight": "bold",
 })
-C1, C2 = "#1f4e79", "#c0504d"   # contrastan tambien en escala de grises
+C1, C2 = "#1f4e79", "#c0504d"
 
 
-# ----------------------------------------------------------------------------
-# UTILIDADES
-# ----------------------------------------------------------------------------
 def _canon(col):
     k = unicodedata.normalize("NFKD", str(col)).encode("ascii", "ignore").decode().strip().lower()
     k = re.sub(r"[\s\-]+", "_", k)
@@ -174,17 +167,14 @@ def sin_vacios(serie):
     return s, s.drop("(vacío)", errors="ignore")
 
 
-# ----------------------------------------------------------------------------
-# FIGURAS GENERICAS
-# ----------------------------------------------------------------------------
 def boxplot_horizontal(ax, datos, etiquetas, log=False):
     opciones = dict(patch_artist=True, widths=.6,
                     flierprops=dict(marker="o", markersize=2.5, alpha=.35, markerfacecolor=C2,
                                     markeredgecolor="none"),
                     medianprops=dict(color="black", linewidth=1.8))
-    try:                                   # matplotlib >= 3.10
+    try:
         bp = ax.boxplot(datos, orientation="horizontal", **opciones)
-    except TypeError:                      # versiones anteriores
+    except TypeError:
         bp = ax.boxplot(datos, vert=False, **opciones)
     for caja in bp["boxes"]:
         caja.set(facecolor="#9dc3e6", edgecolor=C1)
@@ -256,9 +246,6 @@ def pareto(serie, titulo, xlabel, ylabel, top=15):
     return fig
 
 
-# ----------------------------------------------------------------------------
-# ACERVO
-# ----------------------------------------------------------------------------
 def derivar_lc(df):
     df["CLASE_LC"] = df["CLASIFICACIÓN"].str.extract(r"^([A-Za-z])", expand=False).str.upper()
     df["SUBCLASE_LC"] = df["CLASIFICACIÓN"].str.extract(r"^([A-Za-z]+)", expand=False).str.upper()
@@ -270,7 +257,6 @@ def graficas_acervo(df, guardar):
         df["CANTIDAD"] = pd.to_numeric(df["CANTIDAD"], errors="coerce").fillna(1)
     derivar_lc(df)
 
-    # Libro = llave normalizada (mismo criterio que calidad.py)
     llave = [c for c in LLAVE_LIBRO if c in df]
     dn = df.copy()
     for c in llave:
@@ -278,7 +264,6 @@ def graficas_acervo(df, guardar):
     por_libro = conteo(dn, llave)
     print(f"  {len(df)} ejemplares -> {len(por_libro)} libros distintos")
 
-    # 1) Copias por libro: % de libros vs % de ejemplares
     bins = [0, 1, 2, 3, 4, 5, 10, 20, np.inf]
     labs = ["1", "2", "3", "4", "5", "6–10", "11–20", "21 o más"]
     cub = pd.cut(por_libro, bins=bins, labels=labs)
@@ -303,7 +288,6 @@ def graficas_acervo(df, guardar):
                     f"Gini = {gini(por_libro.values):.2f}"))
     guardar(fig, "fig_acervo_copias_por_libro")
 
-    # 2) Pareto por clase LC y barras por tipo de item
     fig = pareto(conteo(df, ["CLASE_LC"]), "Ejemplares por clase LC (diagrama de Pareto)",
                  "Clase LC (primera letra de la clasificación)", "Ejemplares")
     guardar(fig, "fig_acervo_pareto_clase")
@@ -315,12 +299,7 @@ def graficas_acervo(df, guardar):
     return {"Copias por libro": por_libro.values}
 
 
-# ----------------------------------------------------------------------------
-# TEMA LC (catalogo) y USO POR EJEMPLAR
-# ----------------------------------------------------------------------------
 def asignar_tema(clasif, cat):
-    """Prefijo (letras) + numero de la clasificacion contra los rangos del catalogo.
-    Si varios rangos cubren el mismo numero gana el mas angosto (mas especifico)."""
     pref = clasif.str.extract(r"^([A-Za-z]+)", expand=False).str.upper().fillna("")
     num = pd.to_numeric(
         clasif.str.extract(r"^[A-Za-z]+\s*(\d+(?:\.\d+)?)", expand=False),
@@ -330,7 +309,7 @@ def asignar_tema(clasif, cat):
     pref_arr = pref.to_numpy(dtype=object)
     posiciones = {p: np.where(pref_arr == p)[0] for p in pref.unique() if p}
     cat = cat.assign(ancho=cat["fin"] - cat["ini"]).sort_values("ancho", ascending=False)
-    for r in cat.itertuples():            # de lo ancho a lo angosto: lo angosto sobrescribe
+    for r in cat.itertuples():
         idx = posiciones.get(r.prefijo)
         if idx is None:
             continue
@@ -423,22 +402,17 @@ def graficas_uso(ac, pr, guardar):
     return {"Préstamos por ejemplar (con ceros)": uso.values}
 
 
-# ----------------------------------------------------------------------------
-# PRESTAMOS
-# ----------------------------------------------------------------------------
 def graficas_prestamos(df, guardar):
     print("Préstamos:", len(df), "filas")
     f_pre = pd.to_datetime(df["FECHA PRÉSTAMO"], errors="coerce")
     f_dev = pd.to_datetime(df["FECHA DEVOLUCIÓN"], errors="coerce")
     print(f"  fechas de préstamo no válidas o vacías: {int(f_pre.isna().sum())}")
 
-    # Pareto de prestamos por categoria de usuario
     fig = pareto(df["CATEGORÍA"].fillna("(vacío)").value_counts(),
                  "Préstamos por categoría de usuario (diagrama de Pareto)",
                  "Categoría de usuario", "Préstamos")
     guardar(fig, "fig_prestamos_pareto_categoria")
 
-    # Duracion del prestamo por categoria (solo prestamos con devolucion registrada)
     dias = (f_dev - f_pre).dt.days
     if dias.notna().any():
         fig = boxplot_por_grupo(dias, df["CATEGORÍA"], "Días entre préstamo y devolución",
@@ -446,7 +420,6 @@ def graficas_prestamos(df, guardar):
                                 "Duración del préstamo por categoría de usuario (ordenado por mediana)")
         guardar(fig, "fig_prestamos_boxplot_dias_categoria")
 
-    # Serie de tiempo
     diario = f_pre.dropna().dt.floor("D").value_counts().sort_index().asfreq("D", fill_value=0)
     mensual = diario.resample("MS").sum()
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
@@ -468,8 +441,7 @@ def graficas_prestamos(df, guardar):
     a2.set_title("Préstamos mensuales")
     guardar(fig, "fig_prestamos_serie_tiempo")
 
-    # Estacionalidad: mapa de calor año x mes y promedio por dia de la semana
-    m = mensual.iloc[1:-1]       # primer y ultimo mes pueden estar incompletos
+    m = mensual.iloc[1:-1]
     tabla = (m.groupby([m.index.year, m.index.month]).sum().unstack()
                .reindex(columns=range(1, 13)))
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.5, 4.8),
@@ -504,9 +476,6 @@ def graficas_prestamos(df, guardar):
     return {}
 
 
-# ----------------------------------------------------------------------------
-# LORENZ (cada curva lleva Gini y participacion del 10 % superior)
-# ----------------------------------------------------------------------------
 def fig_lorenz(series, guardar):
     estilos = ["-", "--", "-.", ":", (0, (5, 1))]
     colores = [C1, C2, "#4d4d4d", "#7f9f3f", "#b8860b"]
@@ -525,7 +494,6 @@ def fig_lorenz(series, guardar):
     guardar(fig, "fig_lorenz")
 
 
-# ----------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--acervo", default=str(PIPELINE_DIR / "data" / "Libros_Completos.csv"))

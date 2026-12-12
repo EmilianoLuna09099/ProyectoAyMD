@@ -1,5 +1,5 @@
 ---
-title: "Análisis Exploratorio de Datos (EDA)"
+title: "Análisis Exploratorio de Datos"
 format:
   html:
     toc: true

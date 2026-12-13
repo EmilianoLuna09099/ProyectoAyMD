@@ -307,7 +307,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Durante el EDA y el diagnóstico de calidad aparecieron cuatro detalles que el esquema original de E1 (<code>ddl_dw.sql</code>, conservado intacto como versión v1) no contemplaba. Estos cambios se integran en <strong>E1 v2</strong> (<code>ddl_dw_v2.sql</code> y <code>consultas_mart_v2.sql</code>) sin cambiar el objetivo ni las preguntas P1–P4 de E0, por lo que no hace falta un pivote de E0.</p>
+<p>Durante el EDA y el diagnóstico de calidad aparecieron cuatro detalles que el esquema original de E1 no contemplaba. Estos cambios se integran sin cambiar el objetivo ni las preguntas P1–P4 de E0, por lo que no hace falta un pivote de E0.</p>
 <section id="cambios-entre-e1-v1-y-e1-v2" class="level2">
 <h2 class="anchored" data-anchor-id="cambios-entre-e1-v1-y-e1-v2">Cambios entre E1 v1 y E1 v2</h2>
 <table class="caption-top table">
@@ -332,33 +332,33 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"><strong>Llave única en <code>Hecho_Prestamo</code></strong></td>
 <td style="text-align: left;"><code>540</code> colisiones en <code>(NÚMERO ADQUISICIÓN, FECHA PRÉSTAMO, FECHA DEVOLUCIÓN)</code>: <code>65</code> duplicados exactos y <code>475</code> préstamos legítimos del mismo libro el mismo día.</td>
 <td style="text-align: left;">Sin llave primaria propia.</td>
-<td style="text-align: left;">Se eliminan los <code>65</code> duplicados y se añade <strong><code>sk_prestamo INT64</code></strong> como llave única.</td>
+<td style="text-align: left;">Se eliminan los <code>65</code> duplicados y se añade <strong><code>sk_prestamo</code></strong> como llave única.</td>
 <td style="text-align: left;">Mantiene un grano único sin borrar <code>475</code> préstamos reales (P2–P4).</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Marca de sala y criterio P1 en <code>Hecho_Prestamo</code></strong></td>
-<td style="text-align: left;"><code>32,756</code> préstamos en sala (<code>32,754</code> solo en 2023) cubren <code>1,494</code> títulos usados solo en sala, pero inflan 2023; además, solo <code>575</code> de <code>1,900</code> sin devolución superan 365 días vencidos.</td>
+<td style="text-align: left;"><code>32,756</code> préstamos en sala cubren <code>1,494</code> títulos usados solo en sala, pero inflan 2023; además, solo <code>575</code> de <code>1,900</code> sin devolución superan 365 días vencidos.</td>
 <td style="text-align: left;">Sin distinción entre sala y domicilio ni marca de vencimiento &gt; 1 año.</td>
-<td style="text-align: left;">Se añaden <strong><code>es_prestamo_sala BOOL</code></strong> y <strong><code>candidato_p1 BOOL</code></strong> (y se excluye el lote <code>15–17 mar 2024</code>).</td>
+<td style="text-align: left;">Se añaden <strong><code>es_prestamo_sala</code></strong> y <strong><code>candidato_p1</code></strong>.</td>
 <td style="text-align: left;">Protege los <code>1,494</code> títulos en P2/P3, permite comparar años limpios en P4 y acota P1 a los <code>575</code> candidatos reales.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Atributos en <code>Dim_Libro</code></strong></td>
 <td style="text-align: left;"><code>50,100</code> registros no-libros tienen <code>0</code> préstamos; <code>19,838</code> libros sin préstamo son copias extra de obras sí usadas; <code>CÓDIGO COLECCIÓN</code> identifica fondos especiales (<code>SC</code>, <code>FR</code>, <code>SA</code>).</td>
 <td style="text-align: left;">Cargaba todo el catálogo sin <code>id_obra</code>, copias ni colección.</td>
-<td style="text-align: left;">Se carga solo <code>TIPO ÍTEM = 'Libros'</code> (<code>103,176</code>) añadiendo <strong><code>codigo_coleccion</code></strong>, <strong><code>id_obra</code></strong>, <strong><code>total_copias_titulo</code></strong> y <strong><code>num_adq_num</code></strong>.</td>
+<td style="text-align: left;">Se carga solo <code>'Libros'</code>, añadiendo <strong><code>codigo_coleccion</code></strong>, <strong><code>id_obra</code></strong>, <strong><code>total_copias_titulo</code></strong> y <strong><code>num_adq_num</code></strong>.</td>
 <td style="text-align: left;">Conserva el grano físico para P1/P4, protege colecciones especiales y conecta cada copia con su título único para P3.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Tabla agregada <code>Obras_Analitica</code></strong></td>
-<td style="text-align: left;">Para P3 y el modelado de E3 se necesita evaluar el total de préstamos sumando todas las copias de un mismo libro (<code>48,767</code> obras).</td>
-<td style="text-align: left;">Solo existía el detalle por ejemplar físico (<code>Dim_Libro</code>).</td>
-<td style="text-align: left;">Se agrega <strong><code>eq01_dw.Obras_Analitica</code></strong> (1 fila por <code>id_obra</code>) con copias, préstamos en domicilio y sala, y conteos <code>2022–2025</code>.</td>
-<td style="text-align: left;">Facilita las consultas de descarte (P3) y el modelado de E3 sin romper el esquema estrella de E1.</td>
+<td style="text-align: left;">Para P3 se necesita evaluar el total de préstamos sumando todas las copias de un mismo libro.</td>
+<td style="text-align: left;">Solo existía el detalle por ejemplar físico, <code>Dim_Libro</code>.</td>
+<td style="text-align: left;">Se agrega <strong><code>Obras_Analitica</code></strong>, que es 1 fila por <code>id_obra</code> con copias, préstamos en domicilio y sala, y conteos <code>2022–2025</code>.</td>
+<td style="text-align: left;">Facilita las consultas de descarte (P3) sin romper el esquema estrella de E1.</td>
 </tr>
 </tbody>
 </table>
-<p>Todos estos cambios mantienen intacto el criterio de éxito de E0 (liberar al menos el <code>15 %</code> del espacio ocupado por libros sin uso), pero calculándolo ahora únicamente sobre libros reales y sin riesgo de descartar libros usados en sala.</p>
+<p>Todos estos cambios mantienen intacto el criterio de éxito de E0, pero calculándolo ahora únicamente sobre libros reales y sin riesgo de descartar libros usados en sala.</p>
 
 
 </section>

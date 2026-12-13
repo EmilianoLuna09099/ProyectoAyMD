@@ -351,7 +351,7 @@ window.Quarto = {
 
 <section id="diagnóstico-de-calidad-y-registro-de-limpieza" class="level2">
 <h2 class="anchored" data-anchor-id="diagnóstico-de-calidad-y-registro-de-limpieza">1. Diagnóstico de calidad y registro de limpieza</h2>
-<p>El diagnóstico inicial (<code>pipeline/src/calidad.py</code>) revisó seis aspectos sobre los datos crudos: valores faltantes, duplicados, valores atípicos, inconsistencias de texto, rangos válidos y cruce de llaves. Con base en eso, <code>pipeline/src/limpiado.py</code> aplica cada regla <strong>sin modificar los datos originales (<code>eq01_staging</code>)</strong> y genera tres tablas limpias:</p>
+<p>El diagnóstico inicial revisó seis aspectos sobre los datos crudos: valores faltantes, duplicados, valores atípicos, inconsistencias de texto, rangos válidos y cruce de llaves. Con base en eso, <code>pipeline/src/limpiado.py</code> aplica cada regla <strong>sin modificar los datos originales</strong> y genera tres tablas limpias:</p>
 <ul>
 <li><strong><code>libros_limpio.csv</code> (<code>103,176</code> ejemplares):</strong> solo <code>Libros</code>, manteniendo un registro por ejemplar físico para <code>Dim_Libro</code>, P1 y P4, más el identificador de obra (<code>id_obra</code>), copias por título y jerarquía LC de 3 niveles.</li>
 <li><strong><code>prestamos_limpio.csv</code> (<code>167,074</code> préstamos: <code>134,318</code> a domicilio y <code>32,756</code> en sala):</strong> alimenta <code>Hecho_Prestamo</code> con llave única <code>sk_prestamo</code>, bandera <code>es_prestamo_sala</code> e indicador <code>candidato_p1</code>.</li>
@@ -361,21 +361,15 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="registro-automático-de-limpieza-registro_limpieza.csv">Registro automático de limpieza (<code>registro_limpieza.csv</code>)</h3>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Dataset</th>
 <th style="text-align: left;">Regla aplicada</th>
-<th style="text-align: left;">Variable(s)</th>
-<th style="text-align: right;">Filas afectadas</th>
-<th style="text-align: right;">%</th>
 <th style="text-align: left;">Decisión</th>
 <th style="text-align: left;">Justificación</th>
 </tr>
@@ -384,18 +378,12 @@ window.Quarto = {
 <tr class="odd">
 <td style="text-align: left;">Acervo</td>
 <td style="text-align: left;">Filtrar <code>TIPO ÍTEM = Libros</code></td>
-<td style="text-align: left;"><code>TIPO ÍTEM</code></td>
-<td style="text-align: right;">50,100</td>
-<td style="text-align: right;">32.69 %</td>
 <td style="text-align: left;">Eliminar</td>
 <td style="text-align: left;"><code>Revistas</code>, <code>Tesis</code>, <code>Tablets</code> y <code>Modem</code> tienen <code>0</code> préstamos y concentran todos los vacíos en <code>CLASIFICACIÓN</code> y <code>MATRIZ</code>.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Acervo</td>
 <td style="text-align: left;">Recuperar título capturado en <code>AUTOR</code></td>
-<td style="text-align: left;"><code>TÍTULO</code></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0.001 %</td>
 <td style="text-align: left;">Imputar desde <code>AUTOR</code></td>
 <td style="text-align: left;">El único libro con título vacío (<code>33624</code>) tenía el título desplazado a la columna <code>AUTOR</code>.</td>
 </tr>
@@ -403,89 +391,59 @@ window.Quarto = {
 <td style="text-align: left;">Acervo</td>
 <td style="text-align: left;">Descartar columna <code>AUTOR</code></td>
 <td style="text-align: left;"><code>AUTOR</code></td>
-<td style="text-align: right;">25,438 vacíos</td>
-<td style="text-align: right;">24.66 %</td>
-<td style="text-align: left;">Eliminar columna</td>
 <td style="text-align: left;">47.4 % de vacíos en catálogo crudo; descartada desde E1 porque la signatura LC ya incluye código de autor.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Acervo</td>
-<td style="text-align: left;">Quitar puntuación sobrante al final (<code>. , ; : /</code>)</td>
-<td style="text-align: left;"><code>TÍTULO</code></td>
-<td style="text-align: right;">64,848</td>
-<td style="text-align: right;">62.85 %</td>
+<td style="text-align: left;">Quitar puntuación sobrante al final (<code>. , ; : /</code>) de los titulos</td>
 <td style="text-align: left;">Transformar</td>
 <td style="text-align: left;">Unifica variantes de escritura (<code>Quimica</code> vs.&nbsp;<code>Quimica /</code>) al agrupar obras.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Acervo</td>
 <td style="text-align: left;">Corregir clasificación LC mal escrita</td>
-<td style="text-align: left;"><code>CLASIFICACIÓN</code></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0.001 %</td>
 <td style="text-align: left;">Corregir</td>
 <td style="text-align: left;">Error tipográfico <code>QA.7676O63 D465</code> corregido a <code>QA76.76 O63 D465</code>.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Acervo</td>
-<td style="text-align: left;">Etiquetar libros fuera de <code>Catalogo_LC</code></td>
-<td style="text-align: left;"><code>TEMA</code></td>
-<td style="text-align: right;">2,868</td>
-<td style="text-align: right;">2.78 %</td>
+<td style="text-align: left;">Etiquetar el <code>TEMA</code> libros fuera de <code>Catalogo_LC</code></td>
 <td style="text-align: left;">Etiquetar (<code>Sin tema LC</code>)</td>
 <td style="text-align: left;">Conserva libros con clasificación LC válida cuyo rango no está en el catálogo.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Préstamos</td>
 <td style="text-align: left;">Quitar filas idénticas duplicadas</td>
-<td style="text-align: left;">Todas</td>
-<td style="text-align: right;">65</td>
-<td style="text-align: right;">0.038 %</td>
 <td style="text-align: left;">Eliminar</td>
 <td style="text-align: left;">Duplicados exactos en todas las columnas.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Préstamos</td>
 <td style="text-align: left;">Excluir carga masiva <code>15–17 mar 2024</code></td>
-<td style="text-align: left;"><code>CATEGORÍA</code> + fechas</td>
-<td style="text-align: right;">3,760 <em>(+42 en dup.)</em></td>
-<td style="text-align: right;">2.20 %</td>
 <td style="text-align: left;">Eliminar</td>
 <td style="text-align: left;">Lote atípico de <code>Investigador</code> en fin de semana (<code>3,308</code> el domingo 17), vencimiento <code>2025-03-17</code> y <code>0</code> días; no afecta P1.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Préstamos</td>
 <td style="text-align: left;">Conservar <code>Préstamo en Sala</code> con marca</td>
-<td style="text-align: left;"><code>es_prestamo_sala</code></td>
-<td style="text-align: right;">32,756</td>
-<td style="text-align: right;">19.61 %</td>
 <td style="text-align: left;">Conservar con bandera</td>
 <td style="text-align: left;"><strong>No se borran</strong>: cubren <code>1,494</code> títulos usados solo en sala (se cuentan en P2/P3 y se filtran en P4 y duración).</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Préstamos</td>
 <td style="text-align: left;">Agrupar categorías con <code>&lt; 100</code> registros</td>
-<td style="text-align: left;"><code>CATEGORÍA</code></td>
-<td style="text-align: right;">72</td>
-<td style="text-align: right;">0.043 %</td>
 <td style="text-align: left;">Agrupar en <code>"Otros"</code></td>
 <td style="text-align: left;">Junta <code>Staff</code>, <code>Estudiante ENCIT</code>, <code>Externo</code> e <code>InterBibliotecario</code> sin borrar 72 préstamos reales ni afectar pruebas <span class="math inline">\(\chi^2\)</span>.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Préstamos</td>
 <td style="text-align: left;">Anular vencimientos anteriores al préstamo</td>
-<td style="text-align: left;"><code>FECHA VENCIMIENTO</code></td>
-<td style="text-align: right;">132</td>
-<td style="text-align: right;">0.079 %</td>
 <td style="text-align: left;">Anular + marca</td>
 <td style="text-align: left;">116 eran de <code>Préstamo en Sala</code> devueltos el mismo día; se anula el vencimiento inválido conservando la marca <code>vencimiento_inconsistente</code>.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Préstamos</td>
 <td style="text-align: left;">Mantener devoluciones vacías (P1)</td>
-<td style="text-align: left;"><code>FECHA DEVOLUCIÓN</code></td>
-<td style="text-align: right;">1,900</td>
-<td style="text-align: right;">1.14 %</td>
 <td style="text-align: left;">Conservar</td>
 <td style="text-align: left;">Contiene los <strong><code>575</code> candidatos P1</strong> vencidos <code>&gt; 365</code> días; los <code>1,227</code> de 2026 son préstamos vigentes.</td>
 </tr>
@@ -497,10 +455,10 @@ window.Quarto = {
 </section>
 <section id="reducción-de-dimensionalidad" class="level2">
 <h2 class="anchored" data-anchor-id="reducción-de-dimensionalidad">2. Reducción de dimensionalidad</h2>
-<p>Con <code>pipeline/src/reduccion.py</code> se evaluaron las variables de <code>obras_limpio.csv</code> (<code>48,767</code> obras) para identificar cuáles se relacionan con el uso de un libro (<code>fue_prestado</code>) y cuáles repiten la misma información.</p>
+<p>Se evaluaron las variables de <code>obras_limpio.csv</code> (<code>48,767</code> obras) para identificar cuáles se relacionan con el uso de un libro (<code>fue_prestado</code>) y cuáles repiten la misma información.</p>
 <section id="prueba-chi2-y-v-de-cramér" class="level3">
 <h3 class="anchored" data-anchor-id="prueba-chi2-y-v-de-cramér">2.1 Prueba <span class="math inline">\(\chi^2\)</span> y V de Cramér</h3>
-<p>Las categorías con menos de 50 obras se agruparon en <code>"Otras"</code> para cumplir los requisitos de <span class="math inline">\(\chi^2\)</span>. Las numéricas se agruparon con cortes explícitos: <code>num_adq_min</code> en <strong>5 bloques de igual tamaño</strong> (quintiles, de más antiguo a más reciente) y <code>num_copias</code> en <strong>4 cubetas</strong> (<code>1</code>, <code>2</code>, <code>3–5</code>, <code>6+</code>). Se ajustó el <span class="math inline">\(p\)</span>-valor por Bonferroni (<span class="math inline">\(\alpha = 0.05 / 6 = 0.0083\)</span>):</p>
+<p>Las categorías con menos de 50 obras se agruparon en <code>"Otras"</code> para cumplir los requisitos de <span class="math inline">\(\chi^2\)</span>. Las numéricas se agruparon con cortes explícitos: <code>num_adq_min</code> en <strong>5 bloques de igual tamaño</strong> de más antiguo a más reciente y <code>num_copias</code> en <strong>4 cubetas</strong> (<code>1</code>, <code>2</code>, <code>3–5</code>, <code>6+</code>). Se ajustó el <span class="math inline">\(p\)</span>-valor por Bonferroni (<span class="math inline">\(\alpha = 0.05 / 6 = 0.0083\)</span>):</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 12%">
@@ -517,9 +475,9 @@ window.Quarto = {
 <th style="text-align: left;">Tipo</th>
 <th style="text-align: center;">Categorías</th>
 <th style="text-align: right;"><span class="math inline">\(\chi^2\)</span></th>
-<th style="text-align: center;">gl</th>
 <th style="text-align: center;"><span class="math inline">\(p\)</span>-valor ajustado</th>
-<th style="text-align: right;">V de Cramér</th>
+<th style="text-align: center;">V de Cramér</th>
+<th style="text-align: right;"></th>
 </tr>
 </thead>
 <tbody>
@@ -528,54 +486,54 @@ window.Quarto = {
 <td style="text-align: left;">Numérica discretizada</td>
 <td style="text-align: center;">4</td>
 <td style="text-align: right;">4,028.60</td>
-<td style="text-align: center;">3</td>
 <td style="text-align: center;"><span class="math inline">\(&lt; 10^{-300}\)</span></td>
-<td style="text-align: right;"><strong>0.2874</strong></td>
+<td style="text-align: center;"><strong>0.2874</strong></td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>subclase_lc</code> (top 15)</td>
 <td style="text-align: left;">Categórica</td>
 <td style="text-align: center;">16</td>
 <td style="text-align: right;">2,138.95</td>
-<td style="text-align: center;">15</td>
 <td style="text-align: center;"><span class="math inline">\(&lt; 10^{-300}\)</span></td>
-<td style="text-align: right;"><strong>0.2094</strong></td>
+<td style="text-align: center;"><strong>0.2094</strong></td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>clase_lc</code> (agrupada)</td>
 <td style="text-align: left;">Categórica</td>
 <td style="text-align: center;">16</td>
 <td style="text-align: right;">1,925.29</td>
-<td style="text-align: center;">15</td>
 <td style="text-align: center;"><span class="math inline">\(&lt; 10^{-300}\)</span></td>
-<td style="text-align: right;"><strong>0.1987</strong></td>
+<td style="text-align: center;"><strong>0.1987</strong></td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>tema_lc</code> (top 15)</td>
 <td style="text-align: left;">Categórica</td>
 <td style="text-align: center;">16</td>
 <td style="text-align: right;">1,737.41</td>
-<td style="text-align: center;">15</td>
 <td style="text-align: center;"><span class="math inline">\(&lt; 10^{-300}\)</span></td>
-<td style="text-align: right;"><strong>0.1888</strong></td>
+<td style="text-align: center;"><strong>0.1888</strong></td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>num_adq_min</code> (quintiles)</td>
 <td style="text-align: left;">Numérica discretizada</td>
 <td style="text-align: center;">5</td>
 <td style="text-align: right;">1,397.03</td>
-<td style="text-align: center;">4</td>
 <td style="text-align: center;"><span class="math inline">\(1.8 \times 10^{-300}\)</span></td>
-<td style="text-align: right;"><strong>0.1693</strong></td>
+<td style="text-align: center;"><strong>0.1693</strong></td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>codigo_coleccion</code> (agrupada)</td>
 <td style="text-align: left;">Categórica</td>
 <td style="text-align: center;">6</td>
 <td style="text-align: right;">754.63</td>
-<td style="text-align: center;">5</td>
 <td style="text-align: center;"><span class="math inline">\(4.5 \times 10^{-160}\)</span></td>
-<td style="text-align: right;"><strong>0.1244</strong></td>
+<td style="text-align: center;"><strong>0.1244</strong></td>
+<td style="text-align: right;"></td>
 </tr>
 </tbody>
 </table>
@@ -583,7 +541,7 @@ window.Quarto = {
 </section>
 <section id="correlación-entre-variables-numéricas" class="level3">
 <h3 class="anchored" data-anchor-id="correlación-entre-variables-numéricas">2.2 Correlación entre variables numéricas</h3>
-<p>Se calcularon correlaciones de <strong>Spearman</strong> (más estable cuando hay valores extremos) y <strong>Pearson</strong>, definiendo un umbral de redundancia de <strong><span class="math inline">\(|\rho| \ge 0.85\)</span></strong>.</p>
+<p>Se calcularon correlaciones de <strong>Spearman</strong>, definiendo un umbral de redundancia de <strong><span class="math inline">\(|\rho| \ge 0.85\)</span></strong>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="img/fig_reduccion_correlacion.png" class="img-fluid figure-img"></p>
@@ -595,14 +553,14 @@ window.Quarto = {
 </section>
 <section id="análisis-de-componentes-principales-pca" class="level3">
 <h3 class="anchored" data-anchor-id="análisis-de-componentes-principales-pca">2.3 Análisis de Componentes Principales (PCA)</h3>
-<p>Se corrió PCA sobre las 9 variables numéricas estandarizadas (sin la variable objetivo <code>fue_prestado</code>, ni <code>total_prestamos</code>, ni <code>num_adq_max</code>).</p>
+<p>Por otra parte, se corrió PCA sobre las 9 variables numéricas estandarizadas (sin la variable objetivo <code>fue_prestado</code>, ni <code>total_prestamos</code>, ni <code>num_adq_max</code>).</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="img/fig_reduccion_pca.png" class="img-fluid figure-img"></p>
 <figcaption>Scree plot y varianza acumulada del PCA</figcaption>
 </figure>
 </div>
-<p><em>Figura 2. Varianza explicada por componente principal (línea punteada en 80 %).</em></p>
+<p><em>Figura 2. Varianza explicada por componente principal.</em></p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 29%">
@@ -645,13 +603,13 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>Tres componentes explican el <strong><code>89.0 %</code></strong> de la variación total, confirmando que las 9 columnas se resumen en tres ideas: <em>cuánto se presta</em>, <em>qué tan reciente es</em> y <em>cuántas copias tiene</em>. Aun así, para el modelado de E3 se opta por <strong>conservar las variables originales no redundantes</strong> (en lugar de reemplazarlas por componentes de PCA) para que las reglas de descarte sean fáciles de entender por la biblioteca.</p>
+<p>Tres componentes explican el <strong><code>89.0 %</code></strong> de la variación total, confirmando que las 9 columnas se resumen en tres ideas: <em>cuánto se presta</em>, <em>qué tan reciente es</em> y <em>cuántas copias tiene</em>. Aunque aun asi optamos por <strong>conservar las variables originales no redundantes</strong> para que las reglas de descarte sean fáciles de entender por la biblioteca.</p>
 </section>
 <section id="cómo-se-evita-la-fuga-de-información-rumbo-a-e3" class="level3">
 <h3 class="anchored" data-anchor-id="cómo-se-evita-la-fuga-de-información-rumbo-a-e3">2.4 Cómo se evita la fuga de información rumbo a E3</h3>
 <ol type="1">
 <li>Cualquier escalado, PCA o codificación para el modelado de E3 se ajustará <strong>solo con los datos de entrenamiento</strong> antes de aplicarlo a validación y prueba.</li>
-<li>Cuando un modelo prediga si un libro se usará o es candidato a descarte, no se usarán conteos de préstamos del mismo periodo que define la etiqueta (solo atributos del libro o préstamos de años estrictamente anteriores).</li>
+<li>Cuando un modelo prediga si un libro se usará o es candidato a descarte, no se usarán conteos de préstamos del mismo periodo que define la etiqueta sino mas bien solo atributos del libro o préstamos de años estrictamente anteriores.</li>
 </ol>
 <hr>
 </section>
@@ -707,7 +665,7 @@ window.Quarto = {
 <tr class="odd">
 <td style="text-align: left;"><code>NÚMERO ADQUISICIÓN</code> / <code>num_adq</code></td>
 <td style="text-align: left;">ID / Numérica</td>
-<td style="text-align: left;"><span class="math inline">\(\chi^2\)</span> (<code>V = 0.17</code>), Correlación, PCA</td>
+<td style="text-align: left;"><span class="math inline">\(\chi^2\)</span>, Correlación, PCA</td>
 <td style="text-align: left;"><strong>Conservar y transformar</strong></td>
 <td style="text-align: left;">Llave de cada ejemplar en <code>Dim_Libro</code> (P1) y sustituto numérico de antigüedad (<code>num_adq_min</code>, P4).</td>
 </tr>
@@ -735,21 +693,21 @@ window.Quarto = {
 <tr class="odd">
 <td style="text-align: left;"><code>clase_lc</code>, <code>subclase_lc</code>, <code>tema_lc</code></td>
 <td style="text-align: left;">Categóricas</td>
-<td style="text-align: left;"><span class="math inline">\(\chi^2\)</span> (<code>V = 0.19–0.21</code>), Gini (<code>0.97</code>)</td>
+<td style="text-align: left;"><span class="math inline">\(\chi^2\)</span> , Gini (<code>0.97</code>)</td>
 <td style="text-align: left;"><strong>Conservar</strong></td>
 <td style="text-align: left;">Jerarquía temática de 3 niveles para P2–P4; los fuera de rango quedan como <code>Sin tema LC</code>.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>CÓDIGO COLECCIÓN</code></td>
 <td style="text-align: left;">Categórica</td>
-<td style="text-align: left;"><span class="math inline">\(\chi^2\)</span> (<code>V = 0.12</code>), regla negocio</td>
+<td style="text-align: left;"><span class="math inline">\(\chi^2\)</span> , regla negocio</td>
 <td style="text-align: left;"><strong>Conservar</strong></td>
 <td style="text-align: left;">Protege colecciones especiales (<code>SC</code>, <code>FR</code>, <code>SA</code>) en P3.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>id_obra</code> y <code>num_copias</code></td>
 <td style="text-align: left;">ID / Numérica</td>
-<td style="text-align: left;"><span class="math inline">\(\chi^2\)</span> (<code>V = 0.29</code>), PCA (PC3)</td>
+<td style="text-align: left;"><span class="math inline">\(\chi^2\)</span>, PCA (PC3)</td>
 <td style="text-align: left;"><strong>Crear y conservar</strong></td>
 <td style="text-align: left;">Variable más asociada al uso; separa libros sin demanda de copias sobrantes.</td>
 </tr>
@@ -829,8 +787,8 @@ window.Quarto = {
 </section>
 <section id="muestreo-y-validación" class="level2">
 <h2 class="anchored" data-anchor-id="muestreo-y-validación">4. Muestreo y validación</h2>
-<p>Los datos limpios completos (<code>103,176</code> ejemplares, <code>48,767</code> obras y <code>167,074</code> préstamos) se procesan en unos 10 segundos en una computadora normal. Por eso <strong>tanto el Data Warehouse como los análisis usan la población completa</strong> y no se requiere muestrear para modelar (así se conserva toda la información de temas y colecciones pequeñas).</p>
-<p>Aparte, para poder correr y probar el pipeline desde un clon limpio del repositorio sin cargar archivos grandes, se generó una <strong>muestra estratificada reproducible</strong> (<code>semilla = 42</code>, estratificada por <code>clase_lc</code> y <code>fue_prestado</code>) en <code>pipeline/data/sample/</code> y se validó una muestra de <code>n = 2,000</code> obras contra la población completa (todos los <span class="math inline">\(p\)</span>-valores <span class="math inline">\(&gt; 0.17\)</span>, confirmando que conserva las mismas distribuciones):</p>
+<p>Los datos limpios completos se procesan asequiblemente rapido en una computadora normal. Por eso <strong>tanto el Data Warehouse como los análisis usan la población completa</strong> y no se requiere muestrear para modelar.</p>
+<p>Aparte, para poder correr y probar el pipeline desde un clon limpio del repositorio sin cargar archivos grandes, se generó una <strong>muestra estratificada reproducible</strong> dada por la <code>semilla = 42</code> y estratificada por <code>clase_lc</code> y <code>fue_prestado</code>. Ademas se validó una muestra de <code>n = 2,000</code> obras contra la población completa (todos los <span class="math inline">\(p\)</span>-valores <span class="math inline">\(&gt; 0.17\)</span>, confirmando que conserva las mismas distribuciones):</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 15%">
@@ -955,7 +913,7 @@ window.Quarto = {
 </tbody>
 </table>
 <blockquote class="blockquote">
-<p><strong>Aclaración sobre la Figura 3:</strong> los <code>32,756</code> préstamos en sala <strong>NO se borraron</strong> de la tabla limpia (<code>prestamos_limpio.csv</code> / <code>Hecho_Prestamo</code>); siguen ahí marcados con <code>es_prestamo_sala = TRUE</code> y sí se suman en P2 y P3. En la Figura 3 se muestra únicamente la <strong>vista filtrada a domicilio (<code>es_prestamo_sala = FALSE</code>) que se usa para P4</strong>, para confirmar que al separar 2023 y excluir el lote de marzo 2024 la serie anual conserva intacto el patrón semestral real.</p>
+<p><strong>Aclaración sobre la Figura 3:</strong> los <code>32,756</code> préstamos en sala <strong>NO se borraron</strong> de la tabla limpia ; siguen ahí marcados con <code>es_prestamo_sala = TRUE</code> y sí se suman en P2 y P3. En la Figura 3 se muestra únicamente la <strong>vista filtrada a domicilio que se usa para P4</strong>, para confirmar que al separar 2023 y excluir el lote de marzo 2024 la serie anual conserva intacto el patrón semestral real.</p>
 </blockquote>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">

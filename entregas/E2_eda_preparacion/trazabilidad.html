@@ -282,7 +282,7 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#preguntas-de-e0-variables-hallazgos-y-preparación" id="toc-preguntas-de-e0-variables-hallazgos-y-preparación" class="nav-link active" data-scroll-target="#preguntas-de-e0-variables-hallazgos-y-preparación">1. Preguntas de E0 ↔︎ Variables, Hallazgos y Preparación</a></li>
-  <li><a href="#verificación-inversa-ninguna-variable-conservada-queda-sin-uso" id="toc-verificación-inversa-ninguna-variable-conservada-queda-sin-uso" class="nav-link" data-scroll-target="#verificación-inversa-ninguna-variable-conservada-queda-sin-uso">2. Verificación inversa (ninguna variable conservada queda sin uso)</a></li>
+  <li><a href="#verificación-inversa" id="toc-verificación-inversa" class="nav-link" data-scroll-target="#verificación-inversa">2. Verificación inversa</a></li>
   <li><a href="#actualización-de-limitaciones-respecto-a-e1" id="toc-actualización-de-limitaciones-respecto-a-e1" class="nav-link" data-scroll-target="#actualización-de-limitaciones-respecto-a-e1">3. Actualización de limitaciones respecto a E1</a></li>
   </ul>
 </nav>
@@ -335,35 +335,35 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"><code>numero_adquisicion</code>, <code>titulo</code>, <code>clasificacion</code>, <code>fecha_prestamo</code>, <code>fecha_vencimiento</code>, <code>fecha_devolucion</code>, <code>candidato_p1</code></td>
 <td style="text-align: left;"><strong>H3:</strong> Hay <code>1,900</code> préstamos sin devolución (<code>1,227</code> vigentes de 2026 y <strong><code>575</code> vencidos hace más de 365 días</strong>, <code>193</code> de 2020).</td>
 <td style="text-align: left;">Conservar <code>FECHA DEVOLUCIÓN</code> vacía sin imputar, mantener <code>2020–2021</code> y marcar <code>candidato_p1</code> (&gt; 365 días vencido sin préstamo posterior).</td>
-<td style="text-align: left;"><strong>Parcial (refinada):</strong> ubica préstamos vencidos desde 2020; no detecta extravíos directos en estantería ni anteriores a 2020.</td>
+<td style="text-align: left;">Ubica préstamos vencidos desde 2020; no detecta extravíos directos en estantería ni anteriores a 2020.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>P2:</strong> <em>¿Qué características comunes en la signatura LC tienen los ejemplares con menos préstamos?</em></td>
 <td style="text-align: left;"><code>clase_lc</code>, <code>subclase_lc</code>, <code>tema_lc</code>, <code>codigo_coleccion</code>, <code>num_adq</code>, <code>prestamos_domicilio</code>, <code>prestamos_sala</code>, <code>total_prestamos</code></td>
 <td style="text-align: left;"><strong>H1 y H2:</strong> <code>100 %</code> de los préstamos son <code>Libros</code>; el uso se concentra en pocos temas LC (<code>Gini = 0.97</code>).</td>
-<td style="text-align: left;">Filtrar a <code>Libros</code>, corregir <code>QA.7676O63 D465</code>, etiquetar fuera de rango como <code>Sin tema LC</code> y conservar <code>Préstamo en Sala</code> con bandera para no ocultar <code>2,560</code> ejemplares usados en sala.</td>
-<td style="text-align: left;"><strong>Cubierta (con atributos disponibles):</strong> caracteriza baja circulación por tema LC, colección y antigüedad; sin año de edición ni estado físico.</td>
+<td style="text-align: left;">Filtrar a <code>Libros</code>, etiquetar fuera de rango como <code>Sin tema LC</code> y conservar <code>Préstamo en Sala</code> con bandera para no ocultar <code>2,560</code> ejemplares usados en sala.</td>
+<td style="text-align: left;">Caracteriza baja circulación por tema LC, colección y antigüedad; sin año de edición ni estado físico.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>P3:</strong> <em>¿Qué criterios determinan qué libros deberían descartarse?</em></td>
 <td style="text-align: left;"><code>id_obra</code>, <code>num_copias</code>, <code>clase_lc</code>, <code>subclase_lc</code>, <code>tema_lc</code>, <code>codigo_coleccion</code>, <code>num_adq_min</code>, <code>prestamos_domicilio</code>, <code>prestamos_sala</code>, <code>fue_prestado</code></td>
 <td style="text-align: left;"><strong>H1, H2 y H4:</strong> En <code>Libros</code>, <code>30,242</code> obras nunca se prestaron y <code>19,838</code> copias sin uso son copias extra de títulos que sí circularon; <code>1,494</code> títulos se consultaron solo en sala; <code>num_copias</code> es la variable más ligada al uso (<code>V = 0.29</code>).</td>
 <td style="text-align: left;">Crear <code>id_obra</code>, <code>total_copias_titulo</code> y la tabla por obra <code>obras_limpio</code> (<code>48,767</code> títulos); conservar <code>codigo_coleccion</code> para proteger <code>SC</code>, <code>FR</code> y <code>SA</code>; excluir el lote del <code>15–17 mar 2024</code>.</td>
-<td style="text-align: left;"><strong>Parcial (accionable):</strong> separa obras sin demanda de copias excedentes; la baja definitiva requiere revisión física y documental.</td>
+<td style="text-align: left;">Separa obras sin demanda de copias excedentes; aunque la baja definitiva requiere revisión física y documental.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>P4:</strong> <em>¿Qué factores influyen para que un libro deje de ser relevante en el tiempo?</em></td>
 <td style="text-align: left;"><code>anio_prestamo</code> (<code>2022–2025</code>), <code>tema_lc</code>, <code>subclase_lc</code>, <code>num_adq_min</code>, <code>prest_2022</code>–<code>prest_2025</code>, <code>es_prestamo_sala</code></td>
-<td style="text-align: left;"><strong>H3 y H4:</strong> Cierre pandemia <code>2020–2021</code>, <code>Préstamo en Sala</code> solo en 2023 y lote mar-2024 sesgan la serie; los libros más recientes se prestan &gt; 4× más (<code>3.39</code> vs.&nbsp;<code>0.77</code>).</td>
+<td style="text-align: left;"><strong>H3 y H4:</strong> Cierre pandemia <code>2020–2021</code>, <code>Préstamo en Sala</code> solo en 2023 y lote mar-2024 sesgan la serie; los libros más recientes se prestan 4 veces más .</td>
 <td style="text-align: left;">Medir tendencias en <code>2022–2025</code> filtrando <code>es_prestamo_sala = FALSE</code> y sin el lote mar-2024; conservar <code>num_adq_min</code> como indicador de antigüedad.</td>
-<td style="text-align: left;"><strong>Parcial (validada):</strong> analiza pérdida de uso por tema y antigüedad en años comparables; no incluye consultas digitales ni año de publicación.</td>
+<td style="text-align: left;"><strong>Parcial (validada):</strong> analiza pérdida de uso por tema y antigüedad en años comparables.</td>
 </tr>
 </tbody>
 </table>
 <hr>
 </section>
-<section id="verificación-inversa-ninguna-variable-conservada-queda-sin-uso" class="level2">
-<h2 class="anchored" data-anchor-id="verificación-inversa-ninguna-variable-conservada-queda-sin-uso">2. Verificación inversa (ninguna variable conservada queda sin uso)</h2>
+<section id="verificación-inversa" class="level2">
+<h2 class="anchored" data-anchor-id="verificación-inversa">2. Verificación inversa</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">

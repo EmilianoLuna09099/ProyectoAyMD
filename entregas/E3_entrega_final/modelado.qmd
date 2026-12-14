@@ -1,3 +1,87 @@
 ---
 title: "Modelado"
 ---
+
+## Transacciones e ítems
+
+La transacción elegida para crear y minar las reglas de asociación proviene del archivo generado al realizar la limpieza de datos. Tomamos una transacción como una **obra**, es decir, se eliminan las copias y se consideran únicamente los títulos únicos.
+
+Los **ítems** son algunos de los atributos de cada obra:
+
+- Subclase
+- Copias que tiene
+- Antigüedad en el acervo
+- Uso
+- Si se realizaron préstamos en cada uno de los años 2022, 2023, 2024 y 2025
+
+## Selección de parámetros
+
+### Primeras pruebas
+
+Primero se experimentó con soportes de 0.02 hasta 0.05, pero incluso 0.02 resultó demasiado alto. El total de libros es de 48,767, por lo que el 2% equivale a 975 obras. Para la cantidad de libros que hay en una estantería o en una biblioteca, esa cifra sigue siendo alta: puede que físicamente solo esté la mitad, o menos, en una misma zona de estantería. Con un soporte del 2%, probablemente solo sobrevivirían las clases principales, como matemáticas o la colección general.
+
+### Valores ajustados
+
+Por ello, cambiamos esos valores por unos que van de 0.005 hasta 0.05. Por otra parte, se experimentó con confianzas entre 0.4 y 0.8. Estos son los resultados obtenidos:
+
+| min_support | min_obras | num_itemsets | tiempo_fpgrowth_s | min_confidence | reglas_totales | reglas_lift_gt1 | reglas_uso_filtradas |
+|:-----------:|:---------:|:------------:|:-----------------:|:--------------:|:--------------:|:---------------:|:--------------------:|
+| 0.005 | 244 | 786 | 0.189 | 0.4 | 1194 | 777 | 48 |
+| 0.010 | 488 | 429 | 0.222 | 0.4 | 637 | 399 | 23 |
+| 0.050 | 2438 | 99 | 0.175 | 0.8 | 48 | 35 | 1 |
+
+: Resultados de la experimentación con soporte y confianza mínimos {#tbl-experimentos}
+
+### Parámetros elegidos
+
+Con estas correcciones, los valores óptimos parecen ser un **soporte de 1%** y una **confianza de 40%**.
+
+## Reducción de reglas
+
+Incluso con esos parámetros, el número de reglas sigue siendo grande, por lo que se aplicaron tres técnicas para reducirlo:
+
+1. **Consecuente objetivo + lift > 1.** Se conservan únicamente las reglas con lift mayor a 1 (las que son mejores que el azar) y se fija lo que nos interesa: en este caso, el atributo `USO` siempre debe estar del lado derecho de la regla (el consecuente).
+2. **Poda de reglas redundantes.** Una regla más específica solo se conserva si mejora la confianza de la regla más general en más de un punto porcentual. Por ejemplo, si `{SUBCLASE=TK} => {USO=Sin_prestamo}` tiene una confianza de 86.7%, y al añadir `COPIAS=1` sube a 89.2%, la regla se conserva porque aumentó más de un 1%. Cualquier regla que suba menos que eso, o que la reduzca, se elimina por ser redundante.
+3. **Ordenamiento por lift.** Se ordenan las reglas de mayor a menor lift y se eligen los primeros puestos.
+
+De este proceso se genera el archivo `reglas_filtradas.csv` y se elabora la gráfica de dispersión.
+
+## Reglas filtradas hacia USO
+
+Reglas filtradas hacia `USO` (soporte ≥ 0.01, confianza ≥ 0.4): **23**. A continuación se muestran 15 de ellas, ordenadas por lift.
+
+| Antecedente | Consecuente | Obras | Soporte | Confianza | Lift |
+|-------------|-------------|------:|--------:|----------:|-----:|
+| `ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA` | `USO=Domicilio_alto` | 975 | 0.01999 | 0.4183 | 2.6720 |
+| `COPIAS=6+` | `USO=Domicilio_bajo` | 1112 | 0.02280 | 0.4057 | 2.2332 |
+| `COLECCION=SC` | `USO=Sin_prestamo` | 1284 | 0.02633 | 0.9757 | 1.5476 |
+| `COPIAS=1, SUBCLASE=TK` | `USO=Sin_prestamo` | 1085 | 0.02225 | 0.8915 | 1.4141 |
+| `SUBCLASE=TK` | `USO=Sin_prestamo` | 1360 | 0.02789 | 0.8668 | 1.3748 |
+| `COPIAS=1, SUBCLASE=TA` | `USO=Sin_prestamo` | 567 | 0.01163 | 0.8425 | 1.3363 |
+| `SUBCLASE=TA` | `USO=Sin_prestamo` | 699 | 0.01433 | 0.8034 | 1.2744 |
+| `ANTIGUEDAD=Q2, COPIAS=1` | `USO=Sin_prestamo` | 5202 | 0.10667 | 0.8024 | 1.2727 |
+| `ANTIGUEDAD=Q3, COPIAS=1` | `USO=Sin_prestamo` | 5150 | 0.10560 | 0.7962 | 1.2629 |
+| `SUBCLASE=T` | `USO=Sin_prestamo` | 495 | 0.01015 | 0.7958 | 1.2623 |
+| `SUBCLASE=SB` | `USO=Sin_prestamo` | 498 | 0.01021 | 0.7830 | 1.2420 |
+| `COPIAS=1, SUBCLASE=QD` | `USO=Sin_prestamo` | 683 | 0.01401 | 0.7606 | 1.2064 |
+| `ANTIGUEDAD=Q1, COPIAS=1` | `USO=Sin_prestamo` | 4557 | 0.09344 | 0.7525 | 1.1935 |
+| `COPIAS=1, SUBCLASE=Q` | `USO=Sin_prestamo` | 708 | 0.01452 | 0.7390 | 1.1722 |
+| `COPIAS=1, SUBCLASE=QP` | `USO=Sin_prestamo` | 575 | 0.01179 | 0.7353 | 1.1663 |
+
+: Reglas de asociación filtradas hacia USO {#tbl-reglas}
+
+## Reglas destacadas
+
+Dados estos resultados, observamos con detenimiento las siguientes reglas.
+
+### `COLECCION=SC` → `USO=Sin_prestamo`
+
+Tiene la confianza más alta de toda la tabla (97.57%) sobre 1,284 obras. Prácticamente cada vez que aparece `COLECCION=SC`, la obra no tiene préstamos registrados. Además, apoya a la **P3**, sobre los criterios de descarte y revisión de la colección.
+
+### `SUBCLASE=TK` → `USO=Sin_prestamo`
+
+Es la regla con mayor soporte entre las reglas de no préstamo y mantiene una confianza alta. Responde directamente a la **P2** y alimenta a la **P3**.
+
+### `ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA` → `USO=Domicilio_alto`
+
+Aunque su confianza es moderada, tiene el lift más alto y es la única regla de alto préstamo a domicilio, lo que también sirve como contrapeso analítico.

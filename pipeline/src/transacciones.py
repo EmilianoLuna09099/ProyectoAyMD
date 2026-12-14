@@ -100,6 +100,7 @@ def _columnas_items(df, nivel_lc):
     for col in df.columns:
         if col.startswith("Prest_"):
             anio = col.split("_", 1)[1]
+            prefijos[col] = f"PREST_{anio}"
     return {c: p for c, p in prefijos.items() if c in df.columns}
 
 

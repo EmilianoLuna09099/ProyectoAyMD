@@ -39,13 +39,13 @@ website:
           - entregas/E2_eda_preparacion/ajustes.qmd
           - entregas/E2_eda_preparacion/uso_ia.qmd
     - section: "E3"
-      href: entregas/E3_entrega_final/eda.qmd
+      href: entregas/E3_entrega_final/modelado.qmd
       contents:
           - entregas/E3_entrega_final/ajustes.qmd
           - entregas/E3_entrega_final/dashboard.qmd
           - entregas/E3_entrega_final/evaluacion.qmd
           - entregas/E3_entrega_final/modelado.qmd
-          - entregas/E3_entrega_final/skateholder.qmd
+          - entregas/E3_entrega_final/stakeholder.qmd
           - entregas/E3_entrega_final/trazabilidad.qmd
           - entregas/E3_entrega_final/uso_ia.qmd
 

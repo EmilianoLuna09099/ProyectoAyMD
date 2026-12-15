@@ -12,13 +12,18 @@ Los **ítems** son algunos de los atributos de cada obra:
 - Copias que tiene
 - Antigüedad en el acervo
 - Uso
-- Si se realizaron préstamos en cada uno de los años 2022, 2023, 2024 y 2025
+Con lo que se obtiene indicar 48,767 transacciones y 196 ı́tems distintos. 
 
+Otro punto a mencionar es que la antiguedad de sividio en 5 quintiles de antigüedad; y las copias en: 1, 2, 3-5, 6+.
+
+Para la creacion, y mineria de relaciones, se realizaron los scripts transacciones.py, fp grow.py y minarRelaciones.py dentro del directorio `pipeline/src/`
 ## Selección de parámetros
 
 ### Primeras pruebas
 
-Primero se experimentó con soportes de 0.02 hasta 0.05, pero incluso 0.02 resultó demasiado alto. El total de libros es de 48,767, por lo que el 2% equivale a 975 obras. Para la cantidad de libros que hay en una estantería o en una biblioteca, esa cifra sigue siendo alta: puede que físicamente solo esté la mitad, o menos, en una misma zona de estantería. Con un soporte del 2%, probablemente solo sobrevivirían las clases principales, como matemáticas o la colección general.
+Primero se experimentó con soportes de 0.02 hasta 0.05. Sin embargo con 0.5%, correspondiente a 244 obras, salen 48 reglas muy fragmentadas y con 2%, 975 obras, solo quedan 11, perdiendo áreas como TA, QD y
+QP. En 1% ,488 obras, se obtiene un punto medio de 23 reglas sólidas; bajar confianza de 50% a 40% no mete ruido y recupera
+las dos reglas de mayor lift hacia Domicilio alto y Domicilio bajo.
 
 ### Valores ajustados
 
@@ -48,6 +53,10 @@ De este proceso se genera el archivo `reglas_filtradas.csv` y se elabora la grá
 
 ## Reglas filtradas hacia USO
 
+![Dispersión soporte vs. confianza](img/fig reglas dispersion.png)
+
+Como se observa en la grafica hay una separación clara entre dos zonas: en la parte superior se concentran las reglas hacia USO=Sin_prestamo, como COLECCION=SC y COPIAS=1, SUBCLASE=TK, con soporte moderado o alto y lift moderado. Mientras que en la parte inferior destacan ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA -> USO=Domicilio_alto y COPIAS=6+ -> USO=Domicilio_bajo, evidenciando que las asociaciones con mayor lift no son necesariamente las de mayor confianza porcentual, sino las que señalan patrones específicos de uso o posible redundancia de ejemplares.
+
 Reglas filtradas hacia `USO` (soporte ≥ 0.01, confianza ≥ 0.4): **23**. A continuación se muestran 15 de ellas, ordenadas por lift.
 
 | Antecedente | Consecuente | Obras | Soporte | Confianza | Lift |
@@ -74,13 +83,13 @@ Reglas filtradas hacia `USO` (soporte ≥ 0.01, confianza ≥ 0.4): **23**. A co
 
 Dados estos resultados, observamos con detenimiento las siguientes reglas.
 
-### `COLECCION=SC` → `USO=Sin_prestamo`
+### `COPIAS=6+` → `USO=Domicilio_bajo`
 
-Tiene la confianza más alta de toda la tabla (97.57%) sobre 1,284 obras. Prácticamente cada vez que aparece `COLECCION=SC`, la obra no tiene préstamos registrados. Además, apoya a la **P3**, sobre los criterios de descarte y revisión de la colección.
+Esta regla apunta directamente a redundancia con baja rotación a domicilio e identifica ejemplares múltiples que ocupan espacio sin alta salida a préstamo.
 
 ### `SUBCLASE=TK` → `USO=Sin_prestamo`
 
-Es la regla con mayor soporte entre las reglas de no préstamo y mantiene una confianza alta. Responde directamente a la **P2** y alimenta a la **P3**.
+Es la regla con mayor soporte entre las subclases temáticas especı́ficas y mantiene una confianza alta. Responde directamente a la **P2** y alimenta a la **P3**.
 
 ### `ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA` → `USO=Domicilio_alto`
 

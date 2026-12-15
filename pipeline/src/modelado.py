@@ -4,8 +4,16 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score, make_scorer, precision_score, recall_score
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_validate, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 SRC_DIR = Path(__file__).resolve().parent
 PIPELINE_DIR = SRC_DIR.parent
@@ -121,11 +129,117 @@ def graficar_balance_clases(y, y_train, y_test, ruta_img):
     plt.close(fig)
 
 
+def construir_preprocesador():
+    prep_cat = OneHotEncoder(
+        handle_unknown="ignore",
+        min_frequency=0.002,
+        sparse_output=False,
+    )
+    return ColumnTransformer([
+        ("num", StandardScaler(), COLS_NUM),
+        ("cat", prep_cat, COLS_CAT),
+    ])
+
+
+def construir_candidatos(semilla=SEMILLA):
+    return [
+        (
+            "Dummy (mayoria)",
+            DummyClassifier(strategy="most_frequent"),
+            {},
+        ),
+        (
+            "Regresion Logistica",
+            LogisticRegression(max_iter=1000, random_state=semilla),
+            {"modelo__C": [0.1, 1.0, 10.0]},
+        ),
+        (
+            "Bosque Aleatorio",
+            RandomForestClassifier(n_estimators=120, random_state=semilla, n_jobs=-1),
+            {"modelo__max_depth": [8, 12, 18], "modelo__min_samples_leaf": [15]},
+        ),
+    ]
+
+
+def evaluar_modelos_cv(X_train, y_train, semilla=SEMILLA, n_splits=5):
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=semilla)
+    metricas = {
+        "precision": make_scorer(precision_score, zero_division=0),
+        "recall": make_scorer(recall_score, zero_division=0),
+        "f1": make_scorer(f1_score, zero_division=0),
+        "roc_auc": "roc_auc",
+        "pr_auc": "average_precision",
+    }
+
+    filas = []
+    mejores_modelos = {}
+
+    for nombre, estimador, grid in construir_candidatos(semilla):
+        pipe = Pipeline([
+            ("prep", construir_preprocesador()),
+            ("modelo", estimador),
+        ])
+
+        if grid:
+            gs = GridSearchCV(
+                pipe,
+                grid,
+                scoring=metricas,
+                refit="pr_auc",
+                cv=cv,
+                n_jobs=-1,
+            )
+            gs.fit(X_train, y_train)
+            idx = gs.best_index_
+            res = gs.cv_results_
+            fila = {"modelo": nombre, "mejores_params": str(gs.best_params_)}
+            for m in metricas:
+                fila[f"{m}_media"] = round(float(res[f"mean_test_{m}"][idx]), 4)
+                fila[f"{m}_de"] = round(float(res[f"std_test_{m}"][idx]), 4)
+            mejores_modelos[nombre] = gs.best_estimator_
+        else:
+            scores = cross_validate(pipe, X_train, y_train, cv=cv, scoring=metricas, n_jobs=-1)
+            fila = {"modelo": nombre, "mejores_params": "-"}
+            for m in metricas:
+                vals = scores[f"test_{m}"]
+                fila[f"{m}_media"] = round(float(np.mean(vals)), 4)
+                fila[f"{m}_de"] = round(float(np.std(vals)), 4)
+            pipe.fit(X_train, y_train)
+            mejores_modelos[nombre] = pipe
+
+        filas.append(fila)
+
+    df_cv = pd.DataFrame(filas).sort_values("pr_auc_media", ascending=False).reset_index(drop=True)
+    return df_cv, mejores_modelos
+
+
+def _imprimir_tabla_cv(df_cv):
+    vista = pd.DataFrame({"modelo": df_cv["modelo"]})
+    for m, etq in [
+        ("precision", "Precision"),
+        ("recall", "Recall"),
+        ("f1", "F1"),
+        ("roc_auc", "ROC-AUC"),
+        ("pr_auc", "PR-AUC"),
+    ]:
+        vista[etq] = [
+            f"{med:.4f} +- {de:.4f}"
+            for med, de in zip(df_cv[f"{m}_media"], df_cv[f"{m}_de"])
+        ]
+    vista["mejores_params"] = df_cv["mejores_params"]
+    print("\nComparativa en validacion cruzada (5 folds, solo entrenamiento):")
+    print(vista.to_string(index=False))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--obras",
         default=str(PIPELINE_DIR / "salida_eda" / "limpio" / "obras_limpio.csv"),
+    )
+    ap.add_argument(
+        "--salida",
+        default=str(PIPELINE_DIR / "salida_eda" / "clasificacion"),
     )
     ap.add_argument(
         "--img-dir",
@@ -148,6 +262,13 @@ def main():
     print(f"  Entrenamiento: {len(y_train):,} obras (Clase 1: {y_train.mean()*100:.2f}%)")
     print(f"  Prueba:        {len(y_test):,} obras (Clase 1: {y_test.mean()*100:.2f}%)")
     print(f"  Traslape entre indices train/test: {len(set(X_train.index) & set(X_test.index))}")
+
+    df_cv, _ = evaluar_modelos_cv(X_train, y_train, semilla=a.semilla)
+    ruta_salida = Path(a.salida)
+    ruta_salida.mkdir(parents=True, exist_ok=True)
+    df_cv.to_csv(ruta_salida / "comparativa_cv.csv", index=False)
+    _imprimir_tabla_cv(df_cv)
+    print(f"\nComparativa guardada en: {ruta_salida / 'comparativa_cv.csv'}")
     print(f"Grafica guardada en: {ruta_balance}")
 
 

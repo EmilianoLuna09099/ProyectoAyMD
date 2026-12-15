@@ -1,4 +1,5 @@
 import argparse
+import json
 from pathlib import Path
 
 import matplotlib
@@ -11,7 +12,17 @@ from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score, make_scorer, precision_score, recall_score
+from sklearn.metrics import (
+    accuracy_score,
+    average_precision_score,
+    confusion_matrix,
+    f1_score,
+    make_scorer,
+    precision_recall_curve,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_predict, cross_validate, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -352,6 +363,198 @@ def graficar_umbrales(df_umbrales, umbral_sel, nombre_modelo, ruta_img):
     plt.close(fig)
 
 
+def evaluar_en_prueba(modelo, X_test, y_test, umbral):
+    probs = modelo.predict_proba(X_test)[:, 1]
+    pred = (probs >= umbral).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y_test, pred).ravel()
+    desc = int(tn + fn)
+    pct_descarte = (desc / len(y_test) * 100) if len(y_test) > 0 else 0.0
+    error_descarte = (fn / desc * 100) if desc > 0 else 0.0
+
+    metricas = {
+        "umbral": round(float(umbral), 4),
+        "n_test": int(len(y_test)),
+        "tn": int(tn),
+        "fp": int(fp),
+        "fn": int(fn),
+        "tp": int(tp),
+        "precision": round(float(precision_score(y_test, pred, zero_division=0)), 4),
+        "recall": round(float(recall_score(y_test, pred, zero_division=0)), 4),
+        "f1": round(float(f1_score(y_test, pred, zero_division=0)), 4),
+        "accuracy": round(float(accuracy_score(y_test, pred)), 4),
+        "roc_auc": round(float(roc_auc_score(y_test, probs)), 4),
+        "pr_auc": round(float(average_precision_score(y_test, probs)), 4),
+        "obras_propuestas_descarte": desc,
+        "pct_descarte": round(float(pct_descarte), 2),
+        "error_descarte_pct": round(float(error_descarte), 2),
+        "certeza_descarte_pct": round(float(100.0 - error_descarte), 2),
+    }
+    return metricas, probs
+
+
+def calcular_importancia_variables(modelo):
+    prep = modelo.named_steps["prep"]
+    est = modelo.named_steps["modelo"]
+
+    if hasattr(est, "feature_importances_"):
+        pesos = np.asarray(est.feature_importances_, dtype=float)
+    elif hasattr(est, "coef_"):
+        pesos = np.abs(np.asarray(est.coef_[0], dtype=float))
+    else:
+        raise ValueError("El modelo seleccionado no expone importancia de variables.")
+
+    n_num = len(COLS_NUM)
+    cat_encoder = prep.named_transformers_["cat"]
+    cat_nombres = cat_encoder.get_feature_names_out(COLS_CAT)
+
+    agrupada = {}
+    for i, col in enumerate(COLS_NUM):
+        agrupada[col] = float(pesos[i])
+
+    for col in COLS_CAT:
+        agrupada[col] = 0.0
+    for j, nombre_feat in enumerate(cat_nombres):
+        for col in COLS_CAT:
+            if nombre_feat.startswith(f"{col}_"):
+                agrupada[col] += float(pesos[n_num + j])
+                break
+
+    total = sum(agrupada.values()) or 1.0
+    filas = [
+        {
+            "variable": col,
+            "importancia": round(val, 4),
+            "importancia_pct": round(val / total * 100, 2),
+        }
+        for col, val in agrupada.items()
+    ]
+    return pd.DataFrame(filas).sort_values("importancia", ascending=False).reset_index(drop=True)
+
+
+def graficar_evaluacion_prueba(y_test, probs_test, res_test, nombre_modelo, ruta_img):
+    ruta_img = Path(ruta_img)
+    ruta_img.parent.mkdir(parents=True, exist_ok=True)
+
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.4))
+
+    cm = np.array([
+        [res_test["tn"], res_test["fp"]],
+        [res_test["fn"], res_test["tp"]],
+    ])
+    etiquetas_celda = [
+        ["VN: acierto\n(descarte sin uso)", "FP: error barato\n(conserva sin uso)"],
+        ["FN: error caro\n(descarta libro útil)", "VP: acierto\n(conserva libro útil)"],
+    ]
+    axes[0].imshow(cm, cmap="Blues")
+    umbral_color = cm.max() * 0.55
+    total = cm.sum()
+    for i in range(2):
+        for j in range(2):
+            val = cm[i, j]
+            color_txt = "white" if val > umbral_color else "#0F172A"
+            axes[0].text(
+                j,
+                i,
+                f"{val:,}\n({val / total * 100:.1f}%)\n{etiquetas_celda[i][j]}",
+                ha="center",
+                va="center",
+                color=color_txt,
+                fontsize=8.6,
+                fontweight="bold",
+            )
+    axes[0].set_xticks([0, 1])
+    axes[0].set_yticks([0, 1])
+    axes[0].set_xticklabels(["Descarte\n(0)", "Conservar\n(1)"])
+    axes[0].set_yticklabels(["Sin préstamo\n(0)", "Con préstamo\n(1)"])
+    axes[0].set_xlabel(f"Predicción (umbral = {res_test['umbral']:.2f})")
+    axes[0].set_ylabel("Real 2024–2025")
+    axes[0].set_title(f"Matriz de confusión en prueba (n = {total:,})")
+
+    prec_c, rec_c, _ = precision_recall_curve(y_test, probs_test)
+    tasa_base = float(np.mean(y_test))
+    axes[1].plot(
+        rec_c * 100,
+        prec_c * 100,
+        color="#2563EB",
+        lw=2.2,
+        label=f"{nombre_modelo} (PR-AUC = {res_test['pr_auc']:.3f}, ROC-AUC = {res_test['roc_auc']:.3f})",
+    )
+    axes[1].axhline(
+        tasa_base * 100,
+        color="#64748B",
+        linestyle=":",
+        lw=1.3,
+        label=f"Línea base azar ({tasa_base * 100:.1f}%)",
+    )
+    rec_pt = res_test["recall"] * 100
+    prec_pt = res_test["precision"] * 100
+    axes[1].scatter([rec_pt], [prec_pt], color="#D97706", edgecolor="#0F172A", s=70, zorder=5)
+    axes[1].annotate(
+        f"Umbral {res_test['umbral']:.2f}\nRecall {rec_pt:.1f}% | Prec. {prec_pt:.1f}%",
+        (rec_pt, prec_pt),
+        xytext=(-120, 26),
+        textcoords="offset points",
+        fontsize=8.3,
+        fontweight="bold",
+        color="#92400E",
+        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#F59E0B", alpha=0.92),
+        arrowprops=dict(arrowstyle="-", color="#92400E", lw=0.8),
+        zorder=6,
+    )
+    axes[1].set_xlim(0, 103)
+    axes[1].set_ylim(0, 105)
+    axes[1].set_xlabel("Recall — Libros útiles protegidos (%)")
+    axes[1].set_ylabel("Precisión (%)")
+    axes[1].set_title("Curva Precisión–Recall en prueba")
+    axes[1].grid(True, linestyle="--", alpha=0.35)
+    axes[1].legend(loc="upper right", fontsize=8.0, frameon=True)
+
+    fig.tight_layout()
+    fig.savefig(ruta_img, dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+
+def graficar_importancia(df_imp, nombre_modelo, ruta_img):
+    ruta_img = Path(ruta_img)
+    ruta_img.parent.mkdir(parents=True, exist_ok=True)
+
+    etiquetas = {
+        "prest_2023": "Préstamos en 2023 (prest_2023)",
+        "prest_2022": "Préstamos en 2022 (prest_2022)",
+        "num_adq_min": "Antigüedad / núm. adquisición (num_adq_min)",
+        "num_copias": "Número de copias (num_copias)",
+        "subclase_lc": "Subclase temática LC (subclase_lc)",
+        "prestamos_sala": "Préstamos en sala 2023 (prestamos_sala)",
+        "codigo_coleccion": "Código de colección (codigo_coleccion)",
+    }
+
+    df_plot = df_imp.sort_values("importancia_pct", ascending=True)
+    nombres = [etiquetas.get(v, v) for v in df_plot["variable"]]
+    vals = df_plot["importancia_pct"].to_numpy()
+
+    fig, ax = plt.subplots(figsize=(7.8, 4.2))
+    barras = ax.barh(nombres, vals, color="#2563EB", edgecolor="#1E293B", linewidth=0.6, height=0.6)
+    for b, val in zip(barras, vals):
+        ax.text(
+            val + vals.max() * 0.02,
+            b.get_y() + b.get_height() / 2,
+            f"{val:.1f}%",
+            va="center",
+            ha="left",
+            fontsize=8.8,
+            fontweight="bold",
+            color="#0F172A",
+        )
+    ax.set_xlim(0, vals.max() * 1.18)
+    ax.set_xlabel("Importancia relativa (%)")
+    ax.set_title(f"Importancia de variables ({nombre_modelo})")
+    ax.grid(axis="x", linestyle="--", alpha=0.35)
+
+    fig.tight_layout()
+    fig.savefig(ruta_img, dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
@@ -368,6 +571,7 @@ def main():
     )
     ap.add_argument("--test-size", type=float, default=0.20)
     ap.add_argument("--semilla", type=int, default=SEMILLA)
+    ap.add_argument("--umbral", type=float, default=None)
     a = ap.parse_args()
 
     X, y, ids = cargar_datos_clasificacion(a.obras)
@@ -393,25 +597,62 @@ def main():
     nombre_ganador = str(df_cv.iloc[0]["modelo"])
     modelo_ganador = mejores_modelos[nombre_ganador]
     df_umbrales = evaluar_umbrales(modelo_ganador, X_train, y_train, semilla=a.semilla)
-    umbral_sel = elegir_umbral(df_umbrales)
+    umbral_auto = elegir_umbral(df_umbrales)
+    umbral_sel = float(a.umbral) if a.umbral is not None else umbral_auto
     df_umbrales.to_csv(ruta_salida / "tabla_umbrales.csv", index=False)
 
     ruta_umbral_img = Path(a.img_dir) / "fig_clasif_umbral.png"
-    graficar_umbrales(df_umbrales, umbral_sel, nombre_ganador, ruta_umbral_img)
+    graficar_umbrales(df_umbrales, umbral_auto if umbral_sel not in df_umbrales["umbral"].values else umbral_sel, nombre_ganador, ruta_umbral_img)
 
-    fila_sel = df_umbrales[df_umbrales["umbral"] == umbral_sel].iloc[0]
     print(f"\nAnalisis de umbral sobre {nombre_ganador} (validacion cruzada, sin tocar prueba):")
     print(df_umbrales.to_string(index=False))
+
+    res_test, probs_test = evaluar_en_prueba(modelo_ganador, X_test, y_test, umbral_sel)
+    df_imp = calcular_importancia_variables(modelo_ganador)
+    df_imp.to_csv(ruta_salida / "importancia_variables.csv", index=False)
+
+    ruta_eval_img = Path(a.img_dir) / "fig_clasif_evaluacion.png"
+    ruta_imp_img = Path(a.img_dir) / "fig_clasif_importancia.png"
+    graficar_evaluacion_prueba(y_test, probs_test, res_test, nombre_ganador, ruta_eval_img)
+    graficar_importancia(df_imp, nombre_ganador, ruta_imp_img)
+
+    metricas_json = {
+        "config": {
+            "semilla": int(a.semilla),
+            "test_size": float(a.test_size),
+            "n_obras": int(len(y)),
+            "n_train": int(len(y_train)),
+            "n_test": int(len(y_test)),
+            "variables_entrada": COLS_ENTRADA,
+            "modelo_ganador": nombre_ganador,
+            "umbral_seleccionado": float(umbral_sel),
+        },
+        "validacion_cruzada": df_cv.to_dict(orient="records"),
+        "umbrales_validacion": df_umbrales.to_dict(orient="records"),
+        "evaluacion_prueba": res_test,
+        "importancia_variables": df_imp.to_dict(orient="records"),
+    }
+    ruta_metrics = ruta_salida / "metrics.json"
+    with open(ruta_metrics, "w", encoding="utf-8") as f:
+        json.dump(metricas_json, f, indent=2, ensure_ascii=False)
+
+    print(f"\nEvaluacion unica en prueba ({nombre_ganador}, umbral={umbral_sel:.2f}, n={res_test['n_test']:,}):")
     print(
-        f"\nUmbral elegido: {umbral_sel:.2f} | "
-        f"Recall: {fila_sel['recall']:.4f} | "
-        f"Propuesto a descarte: {fila_sel['pct_descarte']:.2f}% | "
-        f"Error en descarte: {fila_sel['error_descarte_pct']:.2f}%"
+        f"  VN={res_test['tn']:,} | FP={res_test['fp']:,} | "
+        f"FN={res_test['fn']:,} | VP={res_test['tp']:,}"
     )
-    print(f"Tabla de umbrales guardada en: {ruta_salida / 'tabla_umbrales.csv'}")
-    print(f"Grafica de umbral guardada en: {ruta_umbral_img}")
-    print(f"Comparativa guardada en: {ruta_salida / 'comparativa_cv.csv'}")
-    print(f"Grafica guardada en: {ruta_balance}")
+    print(
+        f"  Recall: {res_test['recall']:.4f} | Precision: {res_test['precision']:.4f} | "
+        f"F1: {res_test['f1']:.4f} | ROC-AUC: {res_test['roc_auc']:.4f} | PR-AUC: {res_test['pr_auc']:.4f}"
+    )
+    print(
+        f"  Propuesto a descarte: {res_test['obras_propuestas_descarte']:,} obras ({res_test['pct_descarte']:.2f}%) | "
+        f"Error en descarte: {res_test['error_descarte_pct']:.2f}%"
+    )
+    print("\nImportancia de variables:")
+    print(df_imp.to_string(index=False))
+    print(f"\nMetricas JSON guardadas en: {ruta_metrics}")
+    print(f"Graficas guardadas en: {ruta_eval_img} y {ruta_imp_img}")
 
 
 if __name__ == "__main__":

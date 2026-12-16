@@ -98,3 +98,88 @@ Es la regla con mayor soporte entre las subclases temáticas específicas y mant
 #### `ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA` → `USO=Domicilio_alto`
 
 Aunque su confianza es moderada, tiene el lift más alto y es la única regla de alto préstamo a domicilio, lo que también sirve como contrapeso analítico. Para la gestión del acervo, esto significa que los libros recientes de Matemáticas en Colección General concentran alta demanda; recomendamos proteger este bloque del descarte automático.
+
+---
+
+## 2. Clasificación
+
+### Variable objetivo y distribución de clases
+
+Para apoyar las decisiones de descarte (P3) y seguimiento de uso (P4), el modelo busca responder una pregunta práctica: con los datos conocidos de un libro hasta **2023**, ¿se prestará al menos una vez durante **2024–2025**?
+
+Partiendo de `obras_limpio.csv` (`48,767` libros), se usaron `7` variables de entrada disponibles hasta 2023 (`num_copias`, `num_adq_min`, `prest_2022`, `prest_2023`, `prestamos_sala`, `subclase_lc` y `codigo_coleccion`) y se definió la etiqueta objetivo a partir de los préstamos en `2024–2025`:
+
+- **Clase `1` (con préstamo en 2024–2025 — conservar):** `9,683` obras (`19.9%`).
+- **Clase `0` (sin préstamo en 2024–2025 — candidato a revisión):** `39,084` obras (`80.1%`).
+
+Como el `80.1%` corresponde a libros sin préstamo en esos dos años, un modelo que simplemente conteste `0` a todos los libros acertaría el `80.1%` de las veces sin aprender nada útil. Por eso no se evalúa el desempeño solo con el porcentaje total de aciertos.
+
+![Distribución de la variable objetivo y partición 80/20](img/fig_clasif_balance.png)
+
+### Partición de datos y prevención de fuga
+
+Antes de entrenar algún modelo, se dividieron los `48,767` libros con semilla fija `42` en dos grupos que mantienen la misma proporción (`19.9%` con préstamo y `80.1%` sin préstamo):
+
+- **Entrenamiento (`80%`):** `39,013` obras (`19.85%` con préstamo).
+- **Prueba (`20%`):** `9,754` obras (`19.86%` con préstamo), con `0` libros repetidos entre ambos grupos.
+
+Para evitar cualquier fuga de información, las variables de entrada excluyen por completo los conteos de `2024–2025` y los resúmenes que los contienen (`total_prestamos`, `fue_prestado`, `anios_activos`, `prest_por_copia`, entre otros); el escalado de variables numéricas y la codificación de categorías se calculan únicamente con los datos de entrenamiento; el conjunto de prueba permanece cerrado hasta la evaluación final del modelo elegido.
+
+### Comparación de modelos
+
+Sobre el `80%` de entrenamiento se compararon en validación cruzada de 5 partes, una línea base (`Dummy`, que siempre predice `0`) y dos familias distintas de modelos: **Regresión Logística** y **Bosque Aleatorio**, con una búsqueda establecida de ajustes.
+
+| Modelo | Precisión | Recall | F1 | ROC-AUC | PR-AUC | Ajustes elegidos |
+|:---|---:|---:|---:|---:|---:|:---|
+| **Bosque Aleatorio** | `0.7775 ± 0.0136` | `0.3943 ± 0.0056` | `0.5231 ± 0.0034` | `0.8323 ± 0.0067` | `0.6585 ± 0.0091` | `max_depth=18`, `min_samples_leaf=15` |
+| **Regresión Logística** | `0.8050 ± 0.0153` | `0.3642 ± 0.0094` | `0.5014 ± 0.0084` | `0.8213 ± 0.0052` | `0.6491 ± 0.0069` | `C=1.0` |
+| **Dummy (mayoría)** | `0.0000 ± 0.0000` | `0.0000 ± 0.0000` | `0.0000 ± 0.0000` | `0.5000 ± 0.0000` | `0.1985 ± 0.0000` | `—` |
+
+Ambos modelos superan a la línea base (`Dummy` obtiene `0` en Recall y `0.1985` en PR-AUC). Se selecciona **Bosque Aleatorio** por lograr mejores `PR-AUC` (`0.6585`) y `ROC-AUC` (`0.8323`).
+
+### Métrica principal y ajuste del umbral
+
+Para la biblioteca los dos tipos de error no cuestan lo mismo: mandar a descarte un libro que sí se iba a prestar (**Falso Negativo**) afecta directamente a los usuarios, mientras que conservar un libro que no se prestó (**Falso Positivo**) solo ocupa espacio de estantería temporalmente. Por eso priorizamos subir el **Recall** (proporción de libros útiles que sí protegemos) y mantener bajo el porcentaje de error dentro de la lista de descarte, asegurando a la vez superar la meta de E0 de proponer al menos `15%` del catálogo.
+
+Usando únicamente las probabilidades obtenidas en validación cruzada (sin tocar prueba), se probó mover el umbral mínimo de probabilidad para conservar un libro:
+
+| Umbral | Recall (útiles protegidos) | Precisión | F1 | Errores caros (`FN`) | % propuesto a descarte | % error en descarte |
+|---:|---:|---:|---:|---:|---:|---:|
+| `0.05` | `99.1%` | `21.2%` | `0.349` | `68` | `7.16%` | `2.43%` |
+| **`0.06`** | **`96.9%`** | `23.0%` | `0.371` | **`243`** | **`16.25%`** | **`3.83%`** |
+| `0.07` | `93.4%` | `25.9%` | `0.406` | `513` | `28.52%` | `4.61%` |
+| `0.08` | `90.9%` | `28.3%` | `0.432` | `709` | `36.25%` | `5.01%` |
+| `0.15` | `78.2%` | `40.9%` | `0.537` | `1,687` | `62.06%` | `6.97%` |
+| `0.50` | `39.4%` | `77.7%` | `0.523` | `4,692` | `89.93%` | `13.37%` |
+
+![Efecto del umbral en métricas e impacto para la biblioteca](img/fig_clasif_umbral.png)
+
+Con el umbral por defecto (`0.50`) se dejaban ir más del `60%` de los libros útiles (`Recall = 39.4%`). Con `0.05` solo se proponía `7.16%` del catálogo y no se alcanzaba la meta del `15%`. Se eligió **`0.06`**: protege al **`96.9%`** de los libros útiles, baja el error dentro del descarte a **`3.83%`** y propone el **`16.25%`** del catálogo.
+
+### Evaluación final en prueba e importancia de variables
+
+Con el Bosque Aleatorio y el umbral `0.06` ya definidos, se evaluó una sola vez sobre el `20%` de prueba (`9,754` obras):
+
+- **Matriz de confusión:** se conservaron `1,897` libros que sí se usaron (`VP`) y solo **`40`** obras útiles (`0.4%`) fueron mandadas a descarte (`FN`), lo que equivale a un **Recall de `97.93%`**. Por el lado del descarte, el modelo propuso **`1,543` obras (`15.82%` del catálogo)** —`1,503` aciertos sin préstamo y `40` errores—, logrando un error dentro del descarte de apenas **`2.59%`** (`97.41%` de certeza) y conservando `6,314` obras por precaución (`FP`).
+- **Desempeño general:** obtuvo **`ROC-AUC = 0.8416`**, **`PR-AUC = 0.6747`** (más de tres veces el `0.1986` del azar), `Precisión = 0.2310` y `F1 = 0.3739`, confirmando que el modelo generaliza igual que en validación.
+
+![Matriz de confusión y curva Precisión–Recall en prueba](img/fig_clasif_evaluacion.png)
+
+![Importancia de variables en Bosque Aleatorio](img/fig_clasif_importancia.png)
+
+Las tres señales de uso reciente concentran el `76.7%` de la importancia del modelo: `prest_2023` (`28.7%`), `prestamos_sala` (`26.3%`) y `prest_2022` (`21.7%`). Esto es coherente con el análisis de E2 (donde el volumen de préstamos dominó la variación del catálogo) y muestra que los préstamos en sala aportan señal útil de demanda, aunque el modelo mantiene un desempeño muy similar si se entrena sin esa columna. Les siguen `num_copias` (`9.8%`), `num_adq_min` (`8.7%`), `subclase_lc` (`3.8%`) y `codigo_coleccion` (`1.1%`).
+
+> Para el equipo de la biblioteca, esto significa que es posible generar una lista inicial de revisión que cubre el `15.8%` del catálogo protegiendo al `97.9%` de los libros con demanda futura; recomendamos usar esta lista como primer filtro de revisión física (excluyendo colecciones especiales como `SC`) y monitorear la decisión con el porcentaje de espacio liberado y la tasa de consultas posteriores sobre títulos revisados.
+
+### Ficha del modelo
+
+| Elemento | Detalle |
+|:---|:---|
+| **Objetivo** | Identificar libros candidatos a revisión para descarte prediciendo si tendrán al menos un préstamo en los siguientes dos años. |
+| **Datos y periodo** | `48,767` obras únicas de `Libros` (`obras_limpio.csv`). Entradas conocidas hasta 2023 (`7` variables); objetivo medido en `2024–2025`. |
+| **Partición** | `80%` entrenamiento (`39,013` obras, con validación cruzada de 5 partes) y `20%` prueba (`9,754` obras, evaluado una sola vez), manteniendo el balance `19.9% / 80.1%` y semilla `42`. |
+| **Métricas en prueba** | Con umbral `0.06`: Recall `0.9793`, Precisión `0.2310`, F1 `0.3739`, ROC-AUC `0.8416`, PR-AUC `0.6747`; `15.82%` propuesto a descarte con `2.59%` de error (`FN = 40`). |
+| **Variables principales** | `prest_2023` (`28.7%`), `prestamos_sala` (`26.3%`), `prest_2022` (`21.7%`), `num_copias` (`9.8%`) y `num_adq_min` (`8.7%`). |
+| **Limitaciones** | No cuenta con planes de estudio vigentes, año de edición ni registro de préstamos en sala fuera de 2023; además, el `15.8%` propuesto queda justo sobre la meta del `15%` si se excluyen colecciones especiales. |
+| **Usos no recomendados** | Aplicar descarte automático sin revisión humana o usarlo directamente sobre colecciones internas como Sala de Consulta (`SC`). |
+

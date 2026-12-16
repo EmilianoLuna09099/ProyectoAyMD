@@ -8,7 +8,7 @@ format:
 
 ## 1. Diagnóstico de calidad y registro de limpieza
 
-El diagnóstico inicial revisó seis aspectos sobre los datos crudos: valores faltantes, duplicados, valores atípicos, inconsistencias de texto, rangos válidos y cruce de llaves. Con base en eso, `pipeline/src/limpiado.py` aplica cada regla **sin modificar los datos originales** y genera tres tablas limpias:
+El diagnóstico inicial revisó seis aspectos sobre los datos crudos: valores faltantes, duplicados, valores atípicos, inconsistencias de texto, rangos válidos y cruce de llaves. Con base en eso, se aplican las regla **sin modificar los datos originales** y genera tres tablas limpias:
 
 - **`libros_limpio.csv` (`103,176` ejemplares):** solo `Libros`, manteniendo un registro por ejemplar físico para `Dim_Libro`, P1 y P4, más el identificador de obra (`id_obra`), copias por título y jerarquía LC de 3 niveles.
 - **`prestamos_limpio.csv` (`167,074` préstamos: `134,318` a domicilio y `32,756` en sala):** alimenta `Hecho_Prestamo` con llave única `sk_prestamo`, bandera `es_prestamo_sala` e indicador `candidato_p1`.

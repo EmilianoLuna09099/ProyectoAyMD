@@ -1,0 +1,106 @@
+---
+title: "Evaluación"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+En esta sección se contrastan los criterios de éxito de negocio y de minería definidos en **E0** (y refinados tras el pivote de **E1**) contra los resultados obtenidos en **E2** y **E3**, se analizan con honestidad las limitaciones del trabajo, se evalúan los riesgos éticos y el desempeño diferenciado por grupos relevantes del acervo, y se plantean los siguientes pasos para llevar la propuesta a operación en la biblioteca de la Facultad de Ciencias.
+
+---
+
+## 1. Contraste contra criterios de éxito de E0
+
+En la entrevista inicial con la coordinadora de la biblioteca la Dra. María Victoria Guzmán Sánchez  se estableció como criterio de éxito: **Liberar el 15 % de los espacios en estanterías principales, bodegas y pasillos**. Por otro lado, nuestro objetivo de minería fue **analizar los patrones de uso del acervo histórico para su posterior evaluación y descarte**, operativizado en las preguntas **P1–P4** (*E0 v2*).
+
+| Tipo | Criterio de E0 | Meta | Resultado obtenido | ¿Se cumple? | Comentario |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **Negocio** | **Liberación de espacio físico** (*estanterías principales, bodegas y pasillos*, despejando cajas sin generar quejas por falta de títulos) | Liberar $\ge 15\ \%$ del espacio físico sin retirar títulos con demanda activa | El clasificador (Bosque Aleatorio, umbral `0.06`) propone en prueba **`15.82 %` del catálogo de libros** (`1,543` de `9,754` obras) como candidatos iniciales a revisión, con **`2.59 %` de error en descarte** (`97.41 %` de certeza) y protegiendo al **`97.93 %`** de los libros útiles. Además, se identificaron `19,838` copias excedentes sin uso de títulos que sí circulan y `1,112` obras con `6+` copias de baja rotación (`COPIAS=6+ → Domicilio_bajo`). | **Parcial** | Analíticamente se supera la meta del `15 %` en títulos propuestos con riesgo mínimo de pérdida; sin embargo, el proyecto no ejecuta el descarte físico (sujeto a comité, regulación universitaria y cláusula sindical), no tiene ubicación de cajas en bodegas/pasillos y el `15.82 %` queda justo sobre el umbral si se excluyen colecciones especiales como `SC`. |
+| **Negocio** | **Magnitud de libros sin préstamos registrados y proporción respecto al acervo** | Cuantificar con precisión qué porcentaje del acervo nunca ha circulado para dimensionar el descarte | Se midió sobre el catálogo completo (`153,276` registros: `76.1 %` sin préstamo) y sobre el universo depurado de `Libros` (`103,176` ejemplares / `48,767` obras): **`64.4 %` (`66,486` ejemplares)** en crudo (`68.0 %` en limpio tras excluir el lote atípico de mar-2024), separando **`46,648` ejemplares (`30,242` títulos)** con cero uso total de **`19,838` copias excedentes**. | **Sí** | Resuelve la incógnita central señalada en la entrevista (*"no sabemos la magnitud de libros que nunca se han usado"*) y evita la distorsión causada por `50,100` registros no-libros (`Revistas`, `Tesis`, `Tablets`, `Modem`) con cero préstamos. |
+| **Negocio** | **Consultas en los últimos *N* años (3–5 años) como indicador de vigencia** | Medir la vigencia reciente por título en una ventana comparable de varios años | Se construyó la serie anual limpia `2022–2025` (4 años completos postpandemia) por obra (`prest_2022`–`prest_2025`), separando domicilio y sala (`es_prestamo_sala`), y se modeló la demanda `2024–2025` (`19.9 %` con préstamo vs. `80.1 %` sin préstamo) usando historial hasta `2023`. | **Parcial** | Es sólido para préstamos a domicilio en `2022–2025`, pero la ventana se acota por el cierre de pandemia (`2020–2021`) y el año parcial `2026`; además, las consultas en sala solo quedaron registradas en `2023` (`32,754` filas), dejando sin rastro las consultas internas del resto de los años. |
+| **Negocio ** | **Pasillos más visitados por piso y prueba de exposición** | Identificar zonas físicas más concurridas y medir si los libros en bodega se consultan al hacerse visibles | **No se pudo medir.** Las bases entregadas no incluyen ubicación física (piso, pasillo, estante o caja), conteo de tránsito por pasillo ni libros dejados en carritos, y el proyecto no contempló intervención física en campo. | **No** | No se cumple por ausencia total de datos espaciales y porque una prueba de exposición requiere operación presencial y acuerdos administrativos con el personal de biblioteca; queda como recomendación prioritaria para la siguiente fase. |
+| **Minería** | **Objetivo general de minería y modelado predictivo/descriptivo** (*patrones de uso para evaluación y descarte*) | Superar claramente la línea base (`Dummy`), encontrar patrones accionables y proteger $\ge 90\ \%$ de los libros útiles (`Recall`) | **Reglas (FP-Growth):** `23` reglas filtradas hacia `USO` (soporte $\ge 1\ \%$, confianza $\ge 40\ \%$, lift $> 1$, sin redundancias), destacando `SUBCLASE=TK → Sin_prestamo` (`86.7 %`), `COPIAS=6+ → Domicilio_bajo` (lift `2.23`) y `ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA → Domicilio_alto` (lift `2.67`). **Clasificación (Bosque Aleatorio, umbral `0.06`):** supera al `Dummy` (`PR-AUC = 0.1986`, `ROC-AUC = 0.5000`), logrando en prueba **`ROC-AUC = 0.8416`**, **`PR-AUC = 0.6747`**, **`Recall = 97.93 %`** (`FN = 40` de `1,937` útiles) y `F1 = 0.3739`. | **Sí** | Ambos modelos se evaluaron sin fuga de información y con separación estricta entrenamiento/prueba (`80/20`, semilla `42`). La precisión moderada (`0.2310`) es un intercambio buscado al bajar el umbral de `0.50` a `0.06` para minimizar el error caro (descartar un libro que sí se va a pedir). |
+| **Minería** | **Libros en catálogo no localizables en el acervo** | Identificar ejemplares registrados en catálogo que no están disponibles en estantería (incluyendo la problemática de ~`8,000` cajas) | Se identificaron **`1,900` préstamos sin fecha de devolución**, depurados a **`575` candidatos prioritarios** vencidos hace más de `365` días sin préstamo posterior (`193` de `2020`), separándolos de `1,227` préstamos vigentes de `2026`. | **Parcial** | El grano de `Hecho_Prestamo` detecta con precisión los libros prestados que nunca regresaron desde `2020`, pero no puede identificar los ~`8,000` títulos guardados en cajas ni extravíos/robos directos en estantería que nunca generaron un registro de préstamo. |
+| **Minería** | **Características LC de baja rotación (P2), criterios de descarte (P3) y factores de obsolescencia (P4)** | Caracterizar el uso con jerarquía LC, diferenciar falta de demanda de exceso de copias y explicar la pérdida de relevancia | Se integró `Catalogo_LC` (`97.2 %` de cobertura en libros), probando que `num_copias` ($V = 0.2874$), `subclase_lc` ($V = 0.2094$) y `num_adq_min` ($V = 0.1693$, con $4\times$ más uso en adquisiciones recientes: `3.39` vs. `0.77` préstamos/ejemplar) estructuran el uso; en el clasificador, el historial reciente (`prest_2023`, `prestamos_sala`, `prest_2022`) explica `76.7 %` de la importancia. | **Parcial** | Se responde lo alcanzable con datos de circulación y clasificación LC (acorde al pivote de E1), pero el modelo carece de año de edición, planes de estudio vigentes, estado físico (daño/hongos) y valor patrimonial, factores indispensables para decidir la baja definitiva. |
+
+### Balance general
+
+De los siete criterios evaluados, **2 se cumplen plenamente**, **4 se cumplen de forma parcial** y **1 no se cumple**. 
+El proyecto cumplió lo que depende del **análisis de datos históricos de catálogo y circulación**, sin embargo se encuentra limitado por  **datos físicos o institucionales inexistentes** como lo son: ubicación de cajas, consultas en sala fuera de 2023, estado sanitario.
+
+---
+
+## 2. Limitaciones concretas
+
+El análisis y los modelos presentan cuatro limitaciones concretas (en datos, periodo, generalización y supuestos) que deben considerarse antes de tomar cualquier decisión:
+
+1. **Limitaciones de datos (sesgos de captura y variables ausentes).**
+   - **Consulta en sala incompleta:** aunque se rescataron `32,756` registros de `Préstamo en Sala` (que protegieron `1,494` títulos nunca prestados a domicilio), **`32,754` ocurrieron únicamente en `2023`**. Para `2022`, `2024` y `2025` el sistema vuelve a ser ciego a la lectura dentro de la biblioteca.
+   - **Metadatos clave ausentes:** las tablas no incluyen año de publicación ni número de edición, idioma, estado físico o sanitario, adscripción a planes de estudio vigentes, ni un indicador de ejemplares únicos o patrimonio en la UNAM. Además, `AUTOR` presentó `47.4 %` de vacíos en crudo y se excluyó desde E1.
+   - **Cobertura parcial del acervo total:** `50,100` registros (`32.7 %` del catálogo crudo: `46,045` revistas, `2,827` tesis, `1,200` tabletas y `28` módems) registraban `0` préstamos y se separaron para no contaminar el análisis de libros; por tanto, los modelos no cubren hemeroteca ni tesis.
+
+2. **Limitaciones de periodo.**
+   - El historial de préstamos abarca únicamente `ene 2020 – sep 2026`, pero los años `2020–2021` estuvieron paralizados por el cierre de pandemia, y `2026` está truncado a nueve meses. Además, hubo una anomalía operativa el `15–17 mar 2024` (`3,802` movimientos en fin de semana de `Investigador` con duración `0` días) que fue necesario excluir.
+   - Como consecuencia, el clasificador se entrenó y evaluó en un único corte temporal (`2022–2023` como entradas $\rightarrow$ `2024–2025` como objetivo) durante una tendencia descendente de préstamos domiciliarios (`32,369` en `2023` $\rightarrow$ `27,012` en `2024` $\rightarrow$ `20,140` en `2025`). No se ha verificado si los pesos del modelo se mantienen estables ante cambios curriculares o ciclos de demanda distintos.
+
+3. **Limitaciones de generalización (dominio y margen operativo).**
+   - **Margen estrecho respecto a la meta del `15 %`:** con el umbral `0.06`, el clasificador propone el `15.82 %` del catálogo de libros (`1,543` obras en prueba). Si se excluyen colecciones de consulta interna o resguardo (`SC`, `FR`, `SA`), el porcentaje elegible de colección general puede quedar ligeramente por debajo del `15 %`, obligando a complementar el descarte de títulos completos con la reducción de copias excedentes (`COPIAS=6+` y los `19,838` ejemplares sobrantes) o a recalibrar el umbral con la coordinadora.
+
+4. **Supuestos metodológicos y de variables sustitutas (*proxies*).**
+   - **Supuesto *"cero préstamos = cero uso"* y sesgo de disponibilidad:** el modelo asume que todos los libros en el catálogo tuvieron igual oportunidad de ser prestados. Sin embargo, los ~`8,000` títulos guardados en cajas en pasillos, oficinas y sótano aparecen con `0` préstamos precisamente porque **no son accesibles al usuario**, no necesariamente porque carezcan de interés.
+   - **Supuesto sobre `num_adq_min` como sustituto de antigüedad:** al no existir el año de publicación, se utiliza el número de adquisición mínimo como proxy de antigüedad. Aunque a nivel agregado el supuesto se sostuvo (decil más reciente con `3.39` préstamos/ejemplar frente a `0.77` en el más antiguo), falla en donaciones de libros antiguos ingresados recientemente o en clásicos científicos que conservan vigencia durante décadas.
+   - **Supuesto de equivalencia entre obras y espacio físico:** tanto las reglas como la clasificación operan a nivel de **obra única** (`48,767` títulos), pero el espacio en estanterías depende del **número de ejemplares físicos** y su grosor. Descartar el `15 %` de obras de `1` copia libera menos espacio lineal que retirar copias excedentes de obras con `6+` ejemplares (las obras con `21+` copias son apenas `1.2 %` de los títulos pero ocupan `33.2 %` de los ejemplares en el catálogo crudo).
+
+---
+
+## 3. Riesgos éticos y desempeño por grupos relevantes
+
+### 3.1 Por qué no aplican métricas demográficas de personas (sexo, región)
+
+En este proyecto **no aplica comparar el desempeño del modelo por sexo, región u otros atributos demográficos de personas** por dos razones de diseño:
+
+1. **Unidad de análisis** los modelos evalúan y clasifican **obras del acervo** (`id_obra`), no usuarios ni prestatarios.
+2. **Privacidad desde el origen:** atendiendo la restricción explícita de la coordinadora de la biblioteca, desde la capa de `staging` y durante toda la limpieza se eliminaron por completo las columnas de identificación personal (`NOMBRE`, `CREDENCIAL` y `NÚMERO CUENTA`). Tampoco existen datos de sexo, edad, lugar de residencia o carrera individual del usuario, por lo que no existe riesgo de perfilamiento ni discriminación directa hacia personas.
+
+### 3.2 Grupos relevantes del acervo donde el modelo presenta riesgo de desempeño desigual
+
+Aunque no hay atributos demográficos de personas,  **sí existen grupos relevantes de libros y subcomunidades académicas** donde un error asimétrico del modelo acarrea riesgos éticos, patrimoniales y de equidad académica. Al contrastar la estructura del acervo, las reglas de asociación y la importancia de variables del clasificador, se identifican cuatro ejes de vulnerabilidad por grupo:
+
+| Grupo relevante | Evidencia observada en E2 / E3 | Riesgo ético o de desempeño desigual | Salvaguarda necesaria |
+| :--- | :--- | :--- | :--- |
+| **Colección** (`codigo_coleccion`: `SC`, `FR`, `SA` vs. `CG`) | En reglas de asociación, **`COLECCION=SC → USO=Sin_prestamo`** tiene **`97.57 %` de confianza** (`1,284` obras, lift `1.5476`). Sala de Consulta (`SC`, `2,446` libros) y Fondo Reservado (`FR`, `19` libros) casi no registran préstamo a domicilio por normativa, no por desuso. | **Sesgo de medición (falsos candidatos a descarte):** el modelo penaliza sistemáticamente las colecciones de consulta interna o patrimonial al confundir restricción de préstamo con falta de demanda, poniendo en riesgo diccionarios, manuales de referencia y acervo histórico. | **Exclusión dura por regla de negocio:** no aplicar la lista del clasificador sobre `SC`, `FR` ni `SA`; limitar el filtro predictivo a Colección General (`CG`). |
+| **Área temática LC** (`subclase_lc` / `clase_lc`) | Concentración extrema (`Gini = 0.97` por tema LC). En `CG`, el bloque reciente de Matemáticas (`ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA`) es la única regla hacia `USO=Domicilio_alto` (lift `2.6720`), y `Analysis`/`Algebra` promedian `3.73` préstamos/ejemplar (`> 31 %` de la circulación). En contraste, varias áreas muestran tasas de inactividad muy elevadas: `TK` (`86.68 %` sin préstamo; `89.15 %` con `COPIAS=1`), `TA` (`80.34 %`), `T` (`79.58 %`), `SB` (`78.30 %`), `QD` con 1 copia (`76.06 %`), `Q` con 1 copia (`73.90 %`) y `QP` con 1 copia (`73.53 %`). | **Inequidad disciplinar:** aplicar un umbral único basado en volumen de préstamo tiende a proponer una proporción mucho mayor de libros de disciplinas con menor matrícula o menor rotación domiciliaria (ingeniería, química, fisiología, áreas interdisciplinarias) que de matemáticas básicas, empobreciendo la diversidad temática del fondo. | **Revisión por comité disciplinar y cuotas por área:** auditar la tasa de descarte propuesta por clase/subclase LC y validar cada bloque con académicos de las distintas carreras de la facultad. |
+| **Periodo / antigüedad en el acervo** (`num_adq_min` Q1–Q5 y efecto `2023`) | Los libros más recientes (decil 10) se prestan más de 4 veces más que los antiguos (`3.39` vs. `0.77` préstamos/ejemplar). Las reglas `ANTIGUEDAD=Q2, COPIAS=1` (`80.24 %`, `5,202` obras), `Q3, COPIAS=1` (`79.62 %`, `5,150` obras) y `Q1, COPIAS=1` (`75.25 %`, `4,557` obras) concentran el grueso de la inactividad. Además, **`prestamos_sala` pesa `26.3 %`** en el Bosque Aleatorio pero solo se registró en `2023`. | **Dos sesgos temporales:** (1) *Riesgo patrimonial:* obras clásicas o ejemplares únicos en la UNAM/país (riesgo #2 de E0) se concentran en `Q1–Q2` con `COPIAS=1` y quedan sobrerrepresentados en el descarte. (2) *Asimetría por periodo de captura:* un libro consultado en sala en `2023` queda fuertemente protegido por el modelo, mientras uno consultado en sala en `2022`, `2024` o `2025` no tiene ese registro y recibe un puntaje artificialmente bajo. | **Cruce patrimonial previo** (verificar si es ejemplar único en Librunam antes de cualquier baja) y **análisis de sensibilidad sin `prestamos_sala`** para comparar qué títulos cambian de categoría por la captura exclusiva de `2023`. |
+| **Perfil de usuario** | `Estudiante de Licenciatura` (`65.9 %`) y `Préstamo en Sala` suman `85.1 %` de los préstamos (`93.4 %` con `Profesor`), mientras `Investigador` y categorías minoritarias (`Staff`, `ENCIT`, `Externo`, `InterBibliotecario`: `72` registros) representan una fracción menor del volumen. | **Sesgo hacia demanda masiva de licenciatura:** optimizar únicamente por probabilidad de préstamo en 2 años privilegia libros de texto introductorios sobre textos especializadas de posgrado o investigación, cuyo uso es esporádico pero de alto valor académico. | Incorporar listas de bibliografía de posgrado y seminarios de investigación antes de emitir recomendaciones de descarte. |
+
+### 3.3 Nota sobre la auditoría de métricas por subgrupo
+
+En la implementación actual del pipeline, las métricas del conjunto de prueba se calcularon y guardaron únicamente a nivel global (`metrics.json`), y el archivo completo `obras_limpio.csv` (`48,767` obras) no se versiona en el repositorio por tamaño y privacidad operativa.
+
+En consecuencia, aunque los patrones y las reglas de asociación ya evidencian con claridad dónde existen riesgos de desempeño desigual (`SC`, subclases de baja rotación como `TK`/`TA`/`QD`/`QP`, y cohortes antiguas `Q1–Q3`), queda pendiente ejecutar la auditoría desagregada de `Recall`, `FN`, `error en descarte (%)` y `% propuesto` sobre el conjunto de prueba estratificado por `codigo_coleccion`, `clase_lc`/`subclase_lc` y quintil de `num_adq_min` antes de utilizar el listado para descarte físico.
+
+### 3.4 Principio de uso responsable 
+
+Como señaló la Dra. María Victoria en la entrevista, una vez que un libro se da de baja del catálogo la decisión es prácticamente irreversible para los usuarios, por ello, tanto el clasificador como las reglas de asociación deben operar estrictamente como **sistema de apoyo para priorizar revisión humana**, nunca como motor de baja automática.
+
+---
+
+## 4. Siguientes pasos
+
+Como trabajo futuro, proponemos la siguiente linea de acción dividas en metas a corto, mediano y largo plazo: 
+
+### Corto plazo (mejoras técnicas con los datos actuales)
+
+1. **Auditoría de equidad por subgrupo en `modelado.py`:** extender el script de evaluación para generar automáticamente una tabla de `Recall`, `error en descarte (%)`, `PR-AUC` y `% propuesto` desglosada por `codigo_coleccion`, `clase_lc`/`subclase_lc` y quintil de `num_adq_min`, además de reentrenar y comparar explícitamente una variante excluyendo colecciones especiales (`CG` únicamente) y otra sin `prestamos_sala` para cuantificar el efecto de `2023`.
+2. **Estrategia híbrida medida en espacio físico (ejemplares, no solo títulos):** combinar el filtro del clasificador sobre `CG` con la regla de redundancia de copias (`COPIAS=6+ → Domicilio_bajo`, `1,112` obras, y los `19,838` ejemplares excedentes sin uso) para estimar cuántos ejemplares físicos y metros lineales de estantería se liberan realmente, asegurando el objetivo propuesto.
+3. **Validación temporal:** al completarse el registro de `2026`, reevaluar el modelo con un corte posterior (`2023–2024` $\rightarrow$ `2025–2026`) para verificar la estabilidad del umbral `0.06` y detectar deriva temporal.
+
+### Mediano plazo (integración de nuevas fuentes de datos)
+
+4. **Enriquecimiento bibliográfico y patrimonial:** cruzar el catálogo con el sistema central de la UNAM (**Librunam**) o catálogos externos para incorporar: año de publicación, edición, idioma, para incluir en el clasificador dichos datos. 
+5. **Cruce con planes de estudio y uso digital:** integrar las bibliografías básicas y complementarias de las carreras de la Facultad de Ciencias, así como estadísticas agregadas de consulta en biblioteca digital (**BiDi UNAM**), para evitar penalizar libros vigentes que hoy se consultan principalmente en formato electrónico.
+6. **Captura continua de consulta en sala:** retomar de manera periódica   el registro de `Préstamo en Sala` que demostró su valor en `2023` al rescatar `1,494` títulos activos.
+
+### Largo plazo (validación en campo y operación en la biblioteca)
+7. **Protocolo sanitario y monitoreo post-descarte:** separar las cajas con presencia de hongos para dictamen de conservación/sanidad independiente del modelo, y establecer indicadores tras el primer piloto de descarte: porcentaje real de metros lineales liberados en estantes, pasillos y bodegas, solicitudes insatisfechas o quejas de usuarios, tasa de circulación en las áreas reorganizadas.

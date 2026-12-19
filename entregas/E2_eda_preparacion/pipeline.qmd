@@ -1,0 +1,159 @@
+---
+title: "Pipeline Reproducible"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+El pipeline de **E2** automatiza de extremo a extremo la auditoría de calidad, la limpieza sin datos personales, la reducción de dimensionalidad y la verificación antes frente a después. Todo el código vive en `pipeline/`, se configura desde un único archivo (`pipeline/config.yaml`) y puede ejecutarse desde un clon limpio del repositorio en menos de dos segundos usando la muestra estratificada incluida en `pipeline/data/sample/`.
+
+---
+
+## 1. Flujo de ejecución
+
+El orquestador `pipeline/run_pipeline.py` encadena tres etapas secuenciales sin modificar nunca los archivos originales, y se complementa con dos módulos independientes para el cálculo de medidas y gráficas exploratorias (`medidas.py` y `graficas.py`).
+
+```{mermaid}
+flowchart LR
+    IN["Entradas CSV (data/ o data/sample/)"] --> ING["ingesta.py + config.yaml (semilla = 42)"]
+    ING --> CAL["1/3 Calidad (calidad.py)"]
+    ING --> LIM["2/3 Limpieza + 7 asserts (limpiado.py)"]
+    CAL --> OUT_CAL["salida/calidad/ (registro preliminar y diagnósticos)"]
+    LIM --> OUT_LIM["salida/limpio/ (libros, préstamos, obras, registro)"]
+    OUT_LIM --> RED["3/3 Reducción y verificación (reduccion.py)"]
+    IN --> RED
+    RED --> OUT_RED["salida/reduccion/ (chi2, correlación, PCA, muestra, antes vs. después)"]
+    RED --> OUT_IMG["entregas/E2_eda_preparacion/img/ (figuras de reducción y verificación)"]
+```
+
+---
+
+## 2. Estructura del directorio y módulos
+
+```text
+pipeline/
+├── config.yaml                  # Semilla (42), rutas, parámetros y nombres de BigQuery
+├── requirements.txt             # Dependencias fijadas de Python
+├── run_pipeline.py              # Orquestador E2 (modo --sample y modo completo)
+├── README.md                    # Guía rápida de instalación y ejecución
+├── data/
+│   └── sample/                  # Muestra estratificada sin PII versionada en Git
+│       ├── Libros_Completos.csv # 2,125 ejemplares
+│       ├── Prestamo_Desde_2020.csv # 2,711 préstamos
+│       └── Catalogo_LC.csv      # 6,425 rangos temáticos LC
+└── src/
+    ├── ingesta.py               # Lectura de config.yaml y resolución de rutas
+    ├── graficas.py              # Lectura sin PII, normalización LC y 10 figuras de EDA
+    ├── medidas.py               # 4 dimensiones descriptivas, Gini, entropía, P1 y P4
+    ├── calidad.py               # Auditoría de calidad en 6 categorías
+    ├── limpiado.py              # Reglas de limpieza, tablas limpias y 7 asserts
+    └── reduccion.py             # Chi2/V de Cramér, correlación, PCA, KS y antes vs. después
+```
+
+| Módulo (`pipeline/src/`) | Rol en E2 | Entradas principales | Salidas generadas |
+| :--- | :--- | :--- | :--- |
+| `ingesta.py` | Carga `config.yaml`, resuelve rutas relativas/absolutas y valida la existencia de los tres CSV de entrada (muestra o completos). | `config.yaml` y argumentos CLI | Diccionario validado de rutas (`acervo`, `prestamos`, `catalogo`) |
+| `graficas.py` | Provee utilidades compartidas (`leer()`, normalización de nombres de columnas entre CSV y BigQuery, `asignar_tema()` por rangos LC, `gini()`) y genera las figuras exploratorias de [eda.qmd](eda.qmd). | CSV crudos o limpios + `Catalogo_LC.csv` | Figuras PNG en `entregas/E2_eda_preparacion/img/` |
+| `medidas.py` | Calcula las 4 dimensiones descriptivas (localización, variabilidad, heterogeneidad/entropía, concentración/Gini), evolución anual, candidatos **P1** y tendencias **P4**. | CSV de acervo, préstamos y catálogo LC | Tablas en `salida_eda/medidas/` (`1_localizacion_variabilidad` a `6_uso_por_decil_adquisicion`) |
+| `calidad.py` | Audita seis dimensiones de calidad: valores faltantes, duplicados y colisiones de grano, atípicos (IQR y *z* robusto), inconsistencias de texto, tipos/rangos y cruce de llaves. | CSV crudos + `Catalogo_LC.csv` | `calidad/registro_limpieza_preliminar.csv` y tablas diagnósticas (`acervo_faltantes_por_tipo_item.csv`, `acervo_sin_tema_lc.csv`, `prestamos_colisiones_grano_dw.csv`) |
+| `limpiado.py` | Aplica las reglas documentadas en [preparacion.qmd](preparacion.qmd) sin sobrescribir crudos, crea `id_obra`, `sk_libro`, `sk_prestamo`, `es_prestamo_sala` y `candidato_p1`, y verifica 7 `asserts` de integridad. | CSV crudos + `Catalogo_LC.csv` | `limpio/libros_limpio.csv`, `prestamos_limpio.csv`, `prestamos_domicilio_limpio.csv`, `obras_limpio.csv` y `registro_limpieza.csv` |
+| `reduccion.py` | Ejecuta $\chi^2$ + V de Cramér (con ajuste Bonferroni), correlaciones de Spearman/Pearson ($|\rho| \ge 0.85$), PCA, validación de muestra estratificada (KS y $\chi^2$) y verificación antes vs. después. | Tablas de `limpio/` + CSV crudos | Tablas en `reduccion/` y figuras `fig_reduccion_correlacion.png`, `fig_reduccion_pca.png` y `fig_antes_despues_serie.png` |
+| `run_pipeline.py` | Orquesta en una sola corrida `calidad` $\rightarrow$ `limpiado` $\rightarrow$ `reduccion` con medición de tiempo y soporte para `--sample`, rutas personalizadas y `--salida-base`. | `config.yaml` y banderas CLI | Estructura completa en `salida_sample/` o `salida_eda/` |
+
+---
+
+## 3. Configuración, reproducibilidad y privacidad
+
+### 3.1 Parámetros centralizados (`pipeline/config.yaml`)
+
+Toda decisión paramétrica y de rutas se concentra en `pipeline/config.yaml` para evitar valores dispersos en el código:
+
+- **Semilla fija:** `semilla: 42`, utilizada en el muestreo estratificado y la validación estadística (`reduccion.py`) para garantizar resultados reproducibles.
+- **Umbrales de limpieza y reducción:** `min_categoria: 100` (agrupación de categorías de usuario minoritarias en `"Otros"`), `dias_pendiente: 365` (criterio de vencimiento para `candidato_p1`) y `umbral_correlacion: 0.85` (detección de redundancia numérica).
+- **Integración con BigQuery:** define proyecto y datasets (`e1-aymd.eq01_staging` y `e1-aymd.eq01_dw`), sin almacenar llaves ni archivos `.json` en el repositorio.
+
+### 3.2 Dependencias fijadas (`pipeline/requirements.txt`)
+
+El entorno está fijado en Python 3.10+ con versiones explícitas para evitar cambios de comportamiento entre máquinas:
+
+```text
+pandas==2.2.3
+numpy==1.26.4
+matplotlib==3.10.1
+scipy==1.15.2
+scikit-learn==1.6.1
+PyYAML==6.0.2
+google-cloud-bigquery>=3.25.0
+pyarrow>=15.0.0
+```
+
+### 3.3 Privacidad y manejo de datos en el repositorio
+
+- **Exclusión de PII desde la lectura:** la función `leer()` en `graficas.py` carga únicamente las columnas permitidas (`COLS_ACERVO` y `COLS_PRESTAMOS`) mediante `usecols`, descartando automáticamente `NOMBRE`, `CREDENCIAL` y `NÚMERO CUENTA` antes de que entren a memoria.
+- **Datos completos fuera de Git:** `.gitignore` excluye `*.csv`, `*.json`, `data/`, `salida_eda/` y `salida_sample/`, manteniendo versionada únicamente la muestra estratificada sin PII en `pipeline/data/sample/` (`2,125` registros de acervo, `2,711` préstamos y `Catalogo_LC.csv`), validada en [preparacion.qmd](preparacion.qmd) contra la población completa ($p > 0.17$ en todas las pruebas KS y $\chi^2$).
+- **Sin credenciales embebidas:** cualquier interacción con BigQuery utiliza Google Cloud Application Default Credentials (`gcloud auth application-default login`).
+
+---
+
+## 4. Cómo ejecutar el pipeline
+
+### 4.1 Instalación desde un clon limpio
+
+```bash
+python -m venv .venv
+# Windows (PowerShell): .\.venv\Scripts\Activate.ps1
+# Linux / macOS:        source .venv/bin/activate
+pip install -r pipeline/requirements.txt
+```
+
+### 4.2 Modo muestra (reproducible sin descargar datos completos)
+
+Ejecuta las tres etapas sobre `pipeline/data/sample/` en `~1–2 segundos` y escribe las salidas en `pipeline/salida_sample/`:
+
+```bash
+python pipeline/run_pipeline.py --sample
+```
+
+### 4.3 Modo completo (población total)
+
+Colocando los CSV de `eq01_staging` en `pipeline/data/` (o indicando sus rutas explícitas), procesa el catálogo completo (`153,276` ejemplares y `170,899` préstamos) en `~10–15 segundos`, generando las tablas en `pipeline/salida_eda/` y actualizando las figuras en `entregas/E2_eda_preparacion/img/`:
+
+```bash
+python pipeline/run_pipeline.py \
+  --acervo ruta/a/Libros_Completos.csv \
+  --prestamos ruta/a/Prestamo_Desde_2020.csv \
+  --catalogo ruta/a/Catalogo_LC.csv
+```
+
+### 4.4 Módulos exploratorios complementarios (opcionales)
+
+Para regenerar las tablas descriptivas de [eda.qmd](eda.qmd) y las 10 figuras exploratorias sobre datos crudos o limpios:
+
+```bash
+python pipeline/src/medidas.py --acervo ruta/a/Libros_Completos.csv --prestamos ruta/a/Prestamo_Desde_2020.csv --catalogo ruta/a/Catalogo_LC.csv
+python pipeline/src/graficas.py --acervo ruta/a/Libros_Completos.csv --prestamos ruta/a/Prestamo_Desde_2020.csv --catalogo ruta/a/Catalogo_LC.csv
+```
+
+---
+
+## 5. Verificaciones automáticas (`asserts`) y salidas
+
+Para garantizar que ninguna regla de limpieza rompa el grano del Data Warehouse ni pierda préstamos reales, `limpiado.py` y `run_pipeline.py` detienen la ejecución si falla cualquiera de las siguientes validaciones:
+
+| Validación automática | Qué comprueba | Resultado esperado (modo completo) |
+| :--- | :--- | :--- |
+| **Tablas no vacías** (`run_pipeline.py`) | `libros_limpio`, `obras_limpio` y `registro_limpieza` tienen filas $> 0$. | `103,176` ejemplares · `48,767` obras · `12` reglas |
+| **Llave única de ejemplar** (`limpiado.py`) | `NÚMERO ADQUISICIÓN` sin nulos y único tras quitar ceros a la izquierda. | `103,176` llaves únicas (`0` colisiones) |
+| **Integridad de atributos clave** (`limpiado.py`) | `TÍTULO` y `CLASIFICACIÓN` sin valores faltantes en `libros_limpio.csv`. | `0` vacíos (tras filtrar `Libros` y rescatar `1` título en `AUTOR`) |
+| **Llave única de hecho** (`limpiado.py`) | `sk_prestamo` sin nulos y estrictamente único en `prestamos_limpio.csv`. | `167,074` llaves únicas (conserva `475` préstamos legítimos en el mismo día) |
+| **Integridad referencial** (`limpiado.py`) | Todos los préstamos limpios cruzan contra un ejemplar existente en `libros_limpio.csv`. | `0` préstamos huérfanos (`100 %` de cruce) |
+| **Consistencia temporal** (`limpiado.py`) | Ningún préstamo devuelto tiene `dias_prestamo < 0`. | `0` duraciones negativas |
+| **Conservación de totales** (`limpiado.py`) | La suma de `total_prestamos` en `libros_limpio.csv` y en `obras_limpio.csv` coincide exactamente con `len(prestamos_limpio)`. | `167,074 == 167,074` (`134,318` domicilio + `32,756` sala) |
+
+### Resumen de artefactos producidos
+
+- **`calidad/`:** `registro_limpieza_preliminar.csv`, `acervo_faltantes_por_tipo_item.csv`, `acervo_sin_tema_lc.csv`, `acervo_variantes_título.csv` y `prestamos_colisiones_grano_dw.csv`.
+- **`limpio/`:** `libros_limpio.csv` (alimenta `Dim_Libro`), `prestamos_limpio.csv` (alimenta `Hecho_Prestamo`), `prestamos_domicilio_limpio.csv` (vista filtrada para P4), `obras_limpio.csv` (alimenta `Obras_Analitica` y el modelado de E3) y `registro_limpieza.csv`.
+- **`reduccion/`:** `chi2_resultados.csv`, `cramers_v_pares.csv`, `correlacion_spearman.csv`, `correlacion_pearson.csv`, `correlacion_pares_altos.csv`, `pca_varianza.csv`, `pca_loadings.csv`, `validacion_muestra.csv` y `antes_vs_despues.csv`.
+- **`img/`:** `fig_reduccion_correlacion.png`, `fig_reduccion_pca.png` y `fig_antes_despues_serie.png` (más las figuras exploratorias generadas por `graficas.py`).

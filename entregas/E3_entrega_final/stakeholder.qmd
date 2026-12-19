@@ -1,0 +1,139 @@
+---
+title: "Checkpoint con el Stakeholder"
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+---
+
+En esta sección se documenta la revisión de resultados preliminares con nuestro stakeholder. 
+
+---
+
+## 1. Bitácora de la sesión
+
+> **Declaración de modalidad simulada:** Se envio un correo a la coordinadora para agendar una sesión, sin embargo, por ser vacaciones, no fue posible obtener respuesta alguna. Por ello, para la realización de esta entrega se opto por ser simulada. Todas las reacciones, objeciones y acuerdos reportados corresponden a dicha simulación.
+
+| Campo | Detalle |
+| :--- | :--- |
+| **Fecha** | 17 de diciembre de 2026 |
+| **Duración** | 20 minutos |
+| **Modalidad** | Sesión simulada |
+| **Presentadores** | José Adolfo Vázquez Dávila y Emiliano Luna Campos |
+| **Rol de stakeholder (simulado)** | Oscar Figueroa Bobadilla |
+| **Perfil asumido** | **Dra. María Victoria Guzmán Sánchez**, coordinadora de la biblioteca *Ricardo Monges López* (Facultad de Ciencias, UNAM)|
+| **Material presentado** | Resultados preliminares de reglas de asociación y clasificación de Modelado (E3), apoyados en las 5 figuras de `entregas/E3_entrega_final/img/` y las tablas de validación cruzada y sensibilidad de umbral. |
+
+---
+
+## 2. Qué se presentó (material y figuras preliminares)
+
+La presentación recorrió cinco figuras generadas en el pipeline (`pipeline/src/minarRelaciones.py` y `pipeline/src/modelado.py`) para responder cómo traducir el historial `2022–2025` en decisiones concretas de descarte:
+
+1. **Patrones estructurales de uso y baja rotación ([Modelado §1](modelado.qmd#reglas-de-asociación)):** las `23` reglas de asociación filtradas hacia `USO` (soporte $\ge 1\ \%$, confianza $\ge 40\ \%$, lift $> 1$) sobre `48,767` obras únicas.
+
+   ![Dispersión soporte vs. confianza de las reglas de asociación hacia USO](img/fig_reglas_dispersion.png)
+
+   *Figura 1. Reglas de asociación filtradas hacia `USO`: arriba destacan perfiles de nula circulación (`COLECCION=SC`, `COPIAS=1, SUBCLASE=TK`); abajo, los de mayor lift (`ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA → Domicilio_alto` y `COPIAS=6+ → Domicilio_bajo`).*
+
+2. **Definición del problema predictivo sin fuga temporal ([Modelado §2](modelado.qmd#clasificación)):** predecir con variables conocidas hasta `2023` si una obra tendrá al menos un préstamo en `2024–2025` (`19.9 %` con préstamo vs. `80.1 %` sin préstamo), con partición estratificada `80/20`.
+
+   ![Distribución de la variable objetivo y partición 80/20](img/fig_clasif_balance.png)
+
+   *Figura 2. Desbalance natural de clases (`39,084` obras sin préstamo vs. `9,683` con préstamo) y separación estricta entrenamiento (`39,013`) / prueba (`9,754`).*
+
+3. **Selección del modelo candidato (Bosque Aleatorio) y sensibilidad del umbral:** comparación frente a Regresión Logística y línea base `Dummy` en validación cruzada, mostrando cómo el umbral cambia drásticamente la proporción de libros útiles perdidos (`FN`) frente al porcentaje propuesto a descarte.
+
+   ![Efecto del umbral en métricas e impacto para la biblioteca](img/fig_clasif_umbral.png)
+
+   *Figura 3. Intercambio entre protección de libros útiles (`Recall`), porcentaje del catálogo propuesto a descarte (meta E0: `15 %`) y error dentro de la lista de descarte.*
+
+4. **Desempeño en prueba e importancia de variables del modelo candidato:** resultados sobre el `20 %` reservado (`9,754` obras) y peso relativo de las 7 variables de entrada.
+
+   ![Matriz de confusión y curva Precisión–Recall en prueba](img/fig_clasif_evaluacion.png)
+
+   *Figura 4. Matriz de confusión con umbral `0.06` (`VN = 1,503`, `FP = 6,314`, `FN = 40`, `VP = 1,897`) y curva Precisión–Recall (`PR-AUC = 0.675`, `ROC-AUC = 0.842`).*
+
+   ![Importancia de variables en Bosque Aleatorio](img/fig_clasif_importancia.png)
+
+   *Figura 5. Peso relativo de las 7 variables de entrada: las tres señales recientes (`prest_2023`, `prestamos_sala`, `prest_2022`) concentran el `76.7 %`.*
+
+---
+
+## 3. Reacción del stakeholder 
+
+Siguiendo el perfil de la Dra. María Victoria, la conversación se enfocó en tres preguntas clave:
+
+### ¿En qué me sirve?
+- **Valoración positiva del enfoque mixto:** destacó que separar *títulos sin demanda* (`30,242` obras sin préstamo histórico; `15.8 %` priorizado con alta certeza) de *copias excedentes* (`COPIAS=6+ → Domicilio_bajo`, `1,112` obras) le da por primera vez un argumento cuantitativo para sustentar una propuesta de descarte ante el comité de biblioteca y la administración de la facultad.
+- **Utilidad de las reglas de protección:** valoró especialmente que aparezca `ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA → Domicilio_alto` (lift `2.67`) como contrapeso, porque facilita demostrar que el sistema no propone retirar bibliografía vigente de alta demanda.
+
+### ¿Qué tan seguro es?
+- **Objeción fuerte al umbral por defecto (`0.50`):** al ver la Figura 3, rechazó de inmediato operar con el corte estándar de `0.50`, señalando que dejar fuera al `60.6 %` de los libros útiles (`Recall = 39.4 %`, `13.37 %` de error en descarte) sería inaceptable.
+- **Alerta inmediata sobre Sala de Consulta (`SC`) y fondos especiales:** al observar en la Figura 1 que `COLECCION=SC → USO=Sin_prestamo` lidera en confianza (`97.57 %`), objetó que los libros de consulta interna (`SC`, `2,446` libros) y Fondo Reservado (`FR`, `19` libros) no salen a domicilio por reglamento. Señaló que usar el clasificador sin excluir esas colecciones generaría falsos candidatos graves.
+- **Duda sobre la dependencia de `prestamos_sala` (`26.3 %`):** al revisar la Figura 5, preguntó si el modelo es vulnerable al hecho de que `Préstamo en Sala` solo se registró en `2023`, y qué ocurre con libros consultados en sala durante `2024` o `2025`.
+
+### ¿Qué hago con esto?
+- **Pregunta operativa sobre espacio físico vs. títulos:** advirtió que si el modelo propone `15.82 %` de las **obras** y luego se excluyen `SC`/`FR` y ejemplares patrimoniales, el espacio físico liberado podría quedarse corto frente a la meta del `15 %` de estanterías y pasillos. Preguntó cómo combinar el listado del modelo con la poda de copias repetidas (`COPIAS=6+`) para liberar metros lineales reales sin afectar colecciones únicas.
+- **Expectativa de entregable accionable:** solicitó que el resultado nunca se presente como una orden de "baja automática", sino como una lista priorizada para revisión física.
+
+---
+
+## 4. Brechas detectadas
+
+A partir de las preguntas y objeciones de la sesión se identificaron cuatro brechas concretas entre el prototipo preliminar y la necesidad operativa de la biblioteca:
+
+| # | Brecha detectada | Origen en la sesión | Impacto si no se atendía |
+| :-: | :--- | :--- | :--- |
+| **B1** | **Asimetría de costos no reflejada en el umbral `0.50`:** optimizar `F1` o cortar en `0.50` maximizaba precisión pero descartaba más de la mitad de los libros que sí se prestarían. | Objeción ante la Figura 3. | Pérdida de hasta `60.6 %` de obras útiles y `13.37 %` de error dentro de la lista de descarte. |
+| **B2** | **Contaminación de la lista con colecciones internas/patrimoniales (`SC`, `FR`, `SA`):** el modelo y las reglas trataban la falta de préstamo domiciliario en `SC` igual que la obsolescencia en `CG`. | Objeción ante `COLECCION=SC → Sin_prestamo` (`97.57 %`) en la Figura 1. | Riesgo de proponer la baja de hasta `1,284+` obras de referencia y fondo reservado. |
+| **B3** | **Desfase entre porcentaje de títulos y espacio físico real:** `15.82 %` en títulos ofrece un margen muy ajustado sobre la meta de `15 %` de E0 al aplicar filtros de resguardo. | Pregunta *"¿qué hago con esto?"* al contrastar obras vs. estanterías/pasillos. | Quedar por debajo de la meta de espacio físico o depender únicamente de obras de 1 copia. |
+| **B4** | **Ausencia de datos físicos, curriculares y de sala post-2023:** el modelo no ve ubicación en cajas, estado sanitario, planes de estudio ni consultas en sala de `2024–2025`. | Duda sobre `prestamos_sala` (`26.3 %` en Figura 5) y cajas en sótano. | Sobreconfianza en el puntaje del modelo si no se acompaña de una adecuada revisión y reglas de resguardo. |
+
+---
+
+## 5. Ajustes realizados y evidencia antes vs. después
+
+Una vez hecha la sesión, se ejecutaron **tres ajustes concretos** (en umbral/métrica principal, reglas de exclusión y mensaje operativo) y se revisó **una cuarta decisión que se decidió conservar** con justificación explícita.
+
+### Ajuste 1 — Cambio de umbral (`0.50` $\rightarrow$ `0.06`) y redefinición de la métrica operativa principal
+
+- **Qué cambió:** en lugar de operar el Bosque Aleatorio con el corte estándar (`0.50`, que favorecía `Precisión` y `F1`), se definió como criterio operativo **proteger $\ge 90\ \%$ de los libros útiles (`Recall`)** y **minimizar el porcentaje de error dentro de la lista de descarte**, sujeto a cubrir al menos el `15 %` del catálogo (meta E0). Mediante barrido en validación cruzada (`evaluar_umbrales` y `elegir_umbral` en `pipeline/src/modelado.py`) se fijó el umbral en **`0.06`**.
+- **Evidencia antes vs. después (Figura 3 y Figura 4):**
+
+| Indicador | Antes — Umbral estándar (`0.50`, CV) | Después — Umbral ajustado (`0.06`, CV) | Validación final en prueba (`0.06`, $n = 9,754$) | Cambio observado |
+| :--- | ---: | ---: | ---: | :--- |
+| **Recall (libros útiles protegidos)** | `39.4 %` | **`96.9 %`** | **`97.93 %`** | **`+57.5 pp`** en CV (`+58.5 pp` en prueba) |
+| **Errores caros (`FN`: útiles mandados a descarte)** | `4,692` *(sobre 39,013)* | **`243`** *(sobre 39,013)* | **`40`** *(sobre 9,754; `0.4 %`)* | **`-94.8 %`** menos errores caros en CV |
+| **% de error dentro de la lista de descarte** | `13.37 %` | **`3.83 %`** | **`2.59 %`** (`97.41 %` certeza) | **`-9.54 pp`** en CV (baja a `2.59 %` en prueba) |
+| **% del catálogo propuesto a descarte** | `89.93 %` *(inviable)* | **`16.25 %`** | **`15.82 %`** (`1,543` obras) | Acotado justo sobre la meta E0 del `15 %` |
+| **Precisión / F1** | `77.7 %` / `0.523` | `23.0 %` / `0.371` | `23.10 %` / `0.3739` | Intercambio deliberado: se conserva más por precaución (`FP`) para evitar bajas irreversibles |
+
+### Ajuste 2 — Exclusión de colecciones especiales (`SC`, `FR`, `SA`) y cambio en el alcance de uso
+
+- **Qué cambió:** se actualizó la recomendación y la **Ficha del modelo** ([Modelado §2](modelado.qmd#ficha-del-modelo)) para prohibir la aplicación directa del clasificador sobre colecciones de consulta interna o patrimonial (`SC`, `FR`, `SA`), enmarcar la salida exclusivamente como primer filtro de revisión física y establecer la protección del bloque de alta demanda (`ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA`).
+- **Evidencia antes vs. después (Figura 1 y Ficha del modelo):**
+
+| Dimensión | Antes | Después |
+| :--- | :--- | :--- |
+| **Cobertura de la lista de descarte** | Aplicada sobre las `48,767` obras de `Libros` sin filtro de colección; incluía la regla `COLECCION=SC → Sin_prestamo` (`1,284` obras, `97.57 %` de confianza) como candidata directa. | Restringida operativamente a **Colección General (`CG`)**; exclusión explícita de **`SC` (`2,446` libros)**, **`FR` (`19` libros)** y **`SA`** declarada en *Usos no recomendados* de [modelado.qmd](modelado.qmd). |
+| **Rol del modelo en la decisión** | Presentado como clasificador binario *"descarte (0) vs. conservar (1)"*. | Reencuadrado como **priorizador de revisión humana** sujeto a verificación física, sanitaria y patrimonial (comité de descarte). |
+| **Contrapeso analítico** | Enfoque casi exclusivo en reglas hacia `USO=Sin_prestamo`. | Incorporación destacada de `ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA → USO=Domicilio_alto` (`975` obras, lift `2.67`) como bloque protegido. |
+
+### Ajuste 3 — Estrategia operativa combinada (títulos sin demanda + poda de copias excedentes)
+
+- **Qué cambió:** ante la preocupación de la coordinadora sobre liberar espacio real en estanterías y pasillos una vez excluidas colecciones especiales, se reformuló el mensaje operativo para combinar **dos fuentes de liberación de espacio**: (1) el `15.82 %` de obras candidatas del clasificador sobre `CG` y (2) la reducción de copias excedentes identificada por las reglas de asociación y el EDA.
+- **Evidencia antes vs. después (Figura 1, Figura 4 y E2):**
+
+| Estrategia de liberación | Antes | Después |
+| :--- | :--- | :--- |
+| **Palanca única vs. combinada** | Solo retiro de títulos completos de Clase `0` (`15.82 %` de obras en prueba; margen de apenas `+0.82 pp` sobre el `15 %`, vulnerable al descontar `SC`/`FR`). | **Doble palanca:** (1) revisión de títulos sin demanda proyectada en `CG` (`~15 %` con `2.59 %` de error) más (2) reducción de copias redundantes en las `1,112` obras de `COPIAS=6+ → USO=Domicilio_bajo` (lift `2.23`, Figura 1) y el universo de `19,838` copias sobrantes sin préstamo, conservando `1–2` ejemplares por título. |
+| **Métrica de seguimiento sugerida** | Porcentaje de obras clasificadas como `0`. | Porcentaje de espacio físico liberado (ejemplares y metros lineales) y tasa de consultas posteriores sobre títulos revisados ([modelado.qmd](modelado.qmd)). |
+
+### Decisión revisada sin cambio (justificación) — Variable objetivo (`2024–2025`) y permanencia de `prestamos_sala`
+
+- **Qué se revisó:** durante la sesión se cuestionó si debía eliminarse `prestamos_sala` (`26.3 %` de importancia en la Figura 5) o redefinirse la variable objetivo para no depender del registro único de sala de `2023`.
+- **Por qué no se cambió:**
+  1. **Sin fuga temporal:** `prestamos_sala` ocurrió en `2023`, estrictamente antes de la ventana objetivo `2024–2025`, por lo que respeta el corte temporal de producción.
+  2. **Protección de demanda real no domiciliaria:** borrar `prestamos_sala` invisibilizaría `1,494` títulos que sí fueron consultados dentro de la biblioteca y elevaría el riesgo de falsos negativos.
+  3. **Estabilidad verificada y transparencia:** como se documenta en [modelado.qmd](modelado.qmd) y [evaluacion.qmd](evaluacion.qmd), el Bosque Aleatorio mantiene un desempeño muy similar si se entrena sin esa columna; por tanto, se conservó la variable dejando documentada la limitación temporal y recomendando un análisis de sensibilidad sin `prestamos_sala` y por subgrupos en la siguiente iteración.

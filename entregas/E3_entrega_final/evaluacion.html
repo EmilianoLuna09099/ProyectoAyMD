@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Evaluación – Proyecto Almacenes y Mineria de Datos</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-d248f73aeb05ac65ad0b5326cc8879c1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E3_entrega_final/modelado.html">E3</a></li><li class="breadcrumb-item"><a href="../../entregas/E3_entrega_final/evaluacion.html">Evaluación</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Proyecto Almacenes y Mineria de Datos</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../entregas/E0_comprension_negocio/bitacora.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">E0</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/bitacora.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bitácora de entrevista</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/canvas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Canvas</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/criterio_exito.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exito</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/preguntas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preguntas de investigación</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/preguntasv2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preguntas de investigación, segunda version</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/riesgos_supuestos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Riesgos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/uso_ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">IA</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../entregas/E1_arquitectura_dw/arquitectura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">E1</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/arquitectura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Arquitectura</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/estrella.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Diagrama estrella</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/fuentes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/trazabilidad.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trazabilidad</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/uso_ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Uso de IA</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/pivote.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pivote</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../entregas/E2_eda_preparacion/eda.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">E2</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/eda.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Análisis Exploratorio de Datos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/preparacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preparación de Datos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pipeline Reproducible</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/decisiones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Decisiones sobre los Datos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/trazabilidad.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trazabilidad</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/ajustes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ajustes a E1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/uso_ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Uso de IA</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../entregas/E3_entrega_final/modelado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">E3</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/ajustes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ajustes.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/dashboard.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">dashboard.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/evaluacion.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Evaluación</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/modelado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modelado</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/stakeholder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkpoint con el Stakeholder</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/trazabilidad.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">trazabilidad.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/uso_ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">uso_ia.html</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul>
+  <li><a href="#contraste-contra-criterios-de-éxito-de-e0" id="toc-contraste-contra-criterios-de-éxito-de-e0" class="nav-link active" data-scroll-target="#contraste-contra-criterios-de-éxito-de-e0">1. Contraste contra criterios de éxito de E0</a>
+  <ul class="collapse">
+  <li><a href="#balance-general" id="toc-balance-general" class="nav-link" data-scroll-target="#balance-general">Balance general</a></li>
+  </ul></li>
+  <li><a href="#limitaciones-concretas" id="toc-limitaciones-concretas" class="nav-link" data-scroll-target="#limitaciones-concretas">2. Limitaciones concretas</a></li>
+  <li><a href="#riesgos-éticos-y-desempeño-por-grupos-relevantes" id="toc-riesgos-éticos-y-desempeño-por-grupos-relevantes" class="nav-link" data-scroll-target="#riesgos-éticos-y-desempeño-por-grupos-relevantes">3. Riesgos éticos y desempeño por grupos relevantes</a>
+  <ul class="collapse">
+  <li><a href="#por-qué-no-aplican-métricas-demográficas-de-personas-sexo-región" id="toc-por-qué-no-aplican-métricas-demográficas-de-personas-sexo-región" class="nav-link" data-scroll-target="#por-qué-no-aplican-métricas-demográficas-de-personas-sexo-región">3.1 Por qué no aplican métricas demográficas de personas (sexo, región)</a></li>
+  <li><a href="#grupos-relevantes-del-acervo-donde-el-modelo-presenta-riesgo-de-desempeño-desigual" id="toc-grupos-relevantes-del-acervo-donde-el-modelo-presenta-riesgo-de-desempeño-desigual" class="nav-link" data-scroll-target="#grupos-relevantes-del-acervo-donde-el-modelo-presenta-riesgo-de-desempeño-desigual">3.2 Grupos relevantes del acervo donde el modelo presenta riesgo de desempeño desigual</a></li>
+  <li><a href="#nota-sobre-la-auditoría-de-métricas-por-subgrupo" id="toc-nota-sobre-la-auditoría-de-métricas-por-subgrupo" class="nav-link" data-scroll-target="#nota-sobre-la-auditoría-de-métricas-por-subgrupo">3.3 Nota sobre la auditoría de métricas por subgrupo</a></li>
+  <li><a href="#principio-de-uso-responsable" id="toc-principio-de-uso-responsable" class="nav-link" data-scroll-target="#principio-de-uso-responsable">3.4 Principio de uso responsable</a></li>
+  </ul></li>
+  <li><a href="#siguientes-pasos" id="toc-siguientes-pasos" class="nav-link" data-scroll-target="#siguientes-pasos">4. Siguientes pasos</a>
+  <ul class="collapse">
+  <li><a href="#corto-plazo-mejoras-técnicas-con-los-datos-actuales" id="toc-corto-plazo-mejoras-técnicas-con-los-datos-actuales" class="nav-link" data-scroll-target="#corto-plazo-mejoras-técnicas-con-los-datos-actuales">Corto plazo (mejoras técnicas con los datos actuales)</a></li>
+  <li><a href="#mediano-plazo-integración-de-nuevas-fuentes-de-datos" id="toc-mediano-plazo-integración-de-nuevas-fuentes-de-datos" class="nav-link" data-scroll-target="#mediano-plazo-integración-de-nuevas-fuentes-de-datos">Mediano plazo (integración de nuevas fuentes de datos)</a></li>
+  <li><a href="#largo-plazo-validación-en-campo-y-operación-en-la-biblioteca" id="toc-largo-plazo-validación-en-campo-y-operación-en-la-biblioteca" class="nav-link" data-scroll-target="#largo-plazo-validación-en-campo-y-operación-en-la-biblioteca">Largo plazo (validación en campo y operación en la biblioteca)</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E3_entrega_final/modelado.html">E3</a></li><li class="breadcrumb-item"><a href="../../entregas/E3_entrega_final/evaluacion.html">Evaluación</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Evaluación</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>En esta sección se contrastan los criterios de éxito de negocio y de minería definidos en <strong>E0</strong> (y refinados tras el pivote de <strong>E1</strong>) contra los resultados obtenidos en <strong>E2</strong> y <strong>E3</strong>, se analizan con honestidad las limitaciones del trabajo, se evalúan los riesgos éticos y el desempeño diferenciado por grupos relevantes del acervo, y se plantean los siguientes pasos para llevar la propuesta a operación en la biblioteca de la Facultad de Ciencias.</p>
+<hr>
+<section id="contraste-contra-criterios-de-éxito-de-e0" class="level2">
+<h2 class="anchored" data-anchor-id="contraste-contra-criterios-de-éxito-de-e0">1. Contraste contra criterios de éxito de E0</h2>
+<p>En la entrevista inicial con la coordinadora de la biblioteca la Dra. María Victoria Guzmán Sánchez se estableció como criterio de éxito: <strong>Liberar el 15 % de los espacios en estanterías principales, bodegas y pasillos</strong>. Por otro lado, nuestro objetivo de minería fue <strong>analizar los patrones de uso del acervo histórico para su posterior evaluación y descarte</strong>, operativizado en las preguntas <strong>P1–P4</strong> (<em>E0 v2</em>).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 20%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tipo</th>
+<th style="text-align: left;">Criterio de E0</th>
+<th style="text-align: left;">Meta</th>
+<th style="text-align: left;">Resultado obtenido</th>
+<th style="text-align: center;">¿Se cumple?</th>
+<th style="text-align: left;">Comentario</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Negocio</strong></td>
+<td style="text-align: left;"><strong>Liberación de espacio físico</strong> (<em>estanterías principales, bodegas y pasillos</em>, despejando cajas sin generar quejas por falta de títulos)</td>
+<td style="text-align: left;">Liberar <span class="math inline">\(\ge 15\ \%\)</span> del espacio físico sin retirar títulos con demanda activa</td>
+<td style="text-align: left;">El clasificador (Bosque Aleatorio, umbral <code>0.06</code>) propone en prueba <strong><code>15.82 %</code> del catálogo de libros</strong> (<code>1,543</code> de <code>9,754</code> obras) como candidatos iniciales a revisión, con <strong><code>2.59 %</code> de error en descarte</strong> (<code>97.41 %</code> de certeza) y protegiendo al <strong><code>97.93 %</code></strong> de los libros útiles. Además, se identificaron <code>19,838</code> copias excedentes sin uso de títulos que sí circulan y <code>1,112</code> obras con <code>6+</code> copias de baja rotación (<code>COPIAS=6+ → Domicilio_bajo</code>).</td>
+<td style="text-align: center;"><strong>Parcial</strong></td>
+<td style="text-align: left;">Analíticamente se supera la meta del <code>15 %</code> en títulos propuestos con riesgo mínimo de pérdida; sin embargo, el proyecto no ejecuta el descarte físico (sujeto a comité, regulación universitaria y cláusula sindical), no tiene ubicación de cajas en bodegas/pasillos y el <code>15.82 %</code> queda justo sobre el umbral si se excluyen colecciones especiales como <code>SC</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Negocio</strong></td>
+<td style="text-align: left;"><strong>Magnitud de libros sin préstamos registrados y proporción respecto al acervo</strong></td>
+<td style="text-align: left;">Cuantificar con precisión qué porcentaje del acervo nunca ha circulado para dimensionar el descarte</td>
+<td style="text-align: left;">Se midió sobre el catálogo completo (<code>153,276</code> registros: <code>76.1 %</code> sin préstamo) y sobre el universo depurado de <code>Libros</code> (<code>103,176</code> ejemplares / <code>48,767</code> obras): <strong><code>64.4 %</code> (<code>66,486</code> ejemplares)</strong> en crudo (<code>68.0 %</code> en limpio tras excluir el lote atípico de mar-2024), separando <strong><code>46,648</code> ejemplares (<code>30,242</code> títulos)</strong> con cero uso total de <strong><code>19,838</code> copias excedentes</strong>.</td>
+<td style="text-align: center;"><strong>Sí</strong></td>
+<td style="text-align: left;">Resuelve la incógnita central señalada en la entrevista (<em>“no sabemos la magnitud de libros que nunca se han usado”</em>) y evita la distorsión causada por <code>50,100</code> registros no-libros (<code>Revistas</code>, <code>Tesis</code>, <code>Tablets</code>, <code>Modem</code>) con cero préstamos.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Negocio</strong></td>
+<td style="text-align: left;"><strong>Consultas en los últimos <em>N</em> años (3–5 años) como indicador de vigencia</strong></td>
+<td style="text-align: left;">Medir la vigencia reciente por título en una ventana comparable de varios años</td>
+<td style="text-align: left;">Se construyó la serie anual limpia <code>2022–2025</code> (4 años completos postpandemia) por obra (<code>prest_2022</code>–<code>prest_2025</code>), separando domicilio y sala (<code>es_prestamo_sala</code>), y se modeló la demanda <code>2024–2025</code> (<code>19.9 %</code> con préstamo vs.&nbsp;<code>80.1 %</code> sin préstamo) usando historial hasta <code>2023</code>.</td>
+<td style="text-align: center;"><strong>Parcial</strong></td>
+<td style="text-align: left;">Es sólido para préstamos a domicilio en <code>2022–2025</code>, pero la ventana se acota por el cierre de pandemia (<code>2020–2021</code>) y el año parcial <code>2026</code>; además, las consultas en sala solo quedaron registradas en <code>2023</code> (<code>32,754</code> filas), dejando sin rastro las consultas internas del resto de los años.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Negocio </strong></td>
+<td style="text-align: left;"><strong>Pasillos más visitados por piso y prueba de exposición</strong></td>
+<td style="text-align: left;">Identificar zonas físicas más concurridas y medir si los libros en bodega se consultan al hacerse visibles</td>
+<td style="text-align: left;"><strong>No se pudo medir.</strong> Las bases entregadas no incluyen ubicación física (piso, pasillo, estante o caja), conteo de tránsito por pasillo ni libros dejados en carritos, y el proyecto no contempló intervención física en campo.</td>
+<td style="text-align: center;"><strong>No</strong></td>
+<td style="text-align: left;">No se cumple por ausencia total de datos espaciales y porque una prueba de exposición requiere operación presencial y acuerdos administrativos con el personal de biblioteca; queda como recomendación prioritaria para la siguiente fase.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Minería</strong></td>
+<td style="text-align: left;"><strong>Objetivo general de minería y modelado predictivo/descriptivo</strong> (<em>patrones de uso para evaluación y descarte</em>)</td>
+<td style="text-align: left;">Superar claramente la línea base (<code>Dummy</code>), encontrar patrones accionables y proteger <span class="math inline">\(\ge 90\ \%\)</span> de los libros útiles (<code>Recall</code>)</td>
+<td style="text-align: left;"><strong>Reglas (FP-Growth):</strong> <code>23</code> reglas filtradas hacia <code>USO</code> (soporte <span class="math inline">\(\ge 1\ \%\)</span>, confianza <span class="math inline">\(\ge 40\ \%\)</span>, lift <span class="math inline">\(&gt; 1\)</span>, sin redundancias), destacando <code>SUBCLASE=TK → Sin_prestamo</code> (<code>86.7 %</code>), <code>COPIAS=6+ → Domicilio_bajo</code> (lift <code>2.23</code>) y <code>ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA → Domicilio_alto</code> (lift <code>2.67</code>). <strong>Clasificación (Bosque Aleatorio, umbral <code>0.06</code>):</strong> supera al <code>Dummy</code> (<code>PR-AUC = 0.1986</code>, <code>ROC-AUC = 0.5000</code>), logrando en prueba <strong><code>ROC-AUC = 0.8416</code></strong>, <strong><code>PR-AUC = 0.6747</code></strong>, <strong><code>Recall = 97.93 %</code></strong> (<code>FN = 40</code> de <code>1,937</code> útiles) y <code>F1 = 0.3739</code>.</td>
+<td style="text-align: center;"><strong>Sí</strong></td>
+<td style="text-align: left;">Ambos modelos se evaluaron sin fuga de información y con separación estricta entrenamiento/prueba (<code>80/20</code>, semilla <code>42</code>). La precisión moderada (<code>0.2310</code>) es un intercambio buscado al bajar el umbral de <code>0.50</code> a <code>0.06</code> para minimizar el error caro (descartar un libro que sí se va a pedir).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Minería</strong></td>
+<td style="text-align: left;"><strong>Libros en catálogo no localizables en el acervo</strong></td>
+<td style="text-align: left;">Identificar ejemplares registrados en catálogo que no están disponibles en estantería (incluyendo la problemática de ~<code>8,000</code> cajas)</td>
+<td style="text-align: left;">Se identificaron <strong><code>1,900</code> préstamos sin fecha de devolución</strong>, depurados a <strong><code>575</code> candidatos prioritarios</strong> vencidos hace más de <code>365</code> días sin préstamo posterior (<code>193</code> de <code>2020</code>), separándolos de <code>1,227</code> préstamos vigentes de <code>2026</code>.</td>
+<td style="text-align: center;"><strong>Parcial</strong></td>
+<td style="text-align: left;">El grano de <code>Hecho_Prestamo</code> detecta con precisión los libros prestados que nunca regresaron desde <code>2020</code>, pero no puede identificar los ~<code>8,000</code> títulos guardados en cajas ni extravíos/robos directos en estantería que nunca generaron un registro de préstamo.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Minería</strong></td>
+<td style="text-align: left;"><strong>Características LC de baja rotación (P2), criterios de descarte (P3) y factores de obsolescencia (P4)</strong></td>
+<td style="text-align: left;">Caracterizar el uso con jerarquía LC, diferenciar falta de demanda de exceso de copias y explicar la pérdida de relevancia</td>
+<td style="text-align: left;">Se integró <code>Catalogo_LC</code> (<code>97.2 %</code> de cobertura en libros), probando que <code>num_copias</code> (<span class="math inline">\(V = 0.2874\)</span>), <code>subclase_lc</code> (<span class="math inline">\(V = 0.2094\)</span>) y <code>num_adq_min</code> (<span class="math inline">\(V = 0.1693\)</span>, con <span class="math inline">\(4\times\)</span> más uso en adquisiciones recientes: <code>3.39</code> vs.&nbsp;<code>0.77</code> préstamos/ejemplar) estructuran el uso; en el clasificador, el historial reciente (<code>prest_2023</code>, <code>prestamos_sala</code>, <code>prest_2022</code>) explica <code>76.7 %</code> de la importancia.</td>
+<td style="text-align: center;"><strong>Parcial</strong></td>
+<td style="text-align: left;">Se responde lo alcanzable con datos de circulación y clasificación LC (acorde al pivote de E1), pero el modelo carece de año de edición, planes de estudio vigentes, estado físico (daño/hongos) y valor patrimonial, factores indispensables para decidir la baja definitiva.</td>
+</tr>
+</tbody>
+</table>
+<section id="balance-general" class="level3">
+<h3 class="anchored" data-anchor-id="balance-general">Balance general</h3>
+<p>De los siete criterios evaluados, <strong>2 se cumplen plenamente</strong>, <strong>4 se cumplen de forma parcial</strong> y <strong>1 no se cumple</strong>. El proyecto cumplió lo que depende del <strong>análisis de datos históricos de catálogo y circulación</strong>, sin embargo se encuentra limitado por <strong>datos físicos o institucionales inexistentes</strong> como lo son: ubicación de cajas, consultas en sala fuera de 2023, estado sanitario.</p>
+<hr>
+</section>
+</section>
+<section id="limitaciones-concretas" class="level2">
+<h2 class="anchored" data-anchor-id="limitaciones-concretas">2. Limitaciones concretas</h2>
+<p>El análisis y los modelos presentan cuatro limitaciones concretas (en datos, periodo, generalización y supuestos) que deben considerarse antes de tomar cualquier decisión:</p>
+<ol type="1">
+<li><strong>Limitaciones de datos (sesgos de captura y variables ausentes).</strong>
+<ul>
+<li><strong>Consulta en sala incompleta:</strong> aunque se rescataron <code>32,756</code> registros de <code>Préstamo en Sala</code> (que protegieron <code>1,494</code> títulos nunca prestados a domicilio), <strong><code>32,754</code> ocurrieron únicamente en <code>2023</code></strong>. Para <code>2022</code>, <code>2024</code> y <code>2025</code> el sistema vuelve a ser ciego a la lectura dentro de la biblioteca.</li>
+<li><strong>Metadatos clave ausentes:</strong> las tablas no incluyen año de publicación ni número de edición, idioma, estado físico o sanitario, adscripción a planes de estudio vigentes, ni un indicador de ejemplares únicos o patrimonio en la UNAM. Además, <code>AUTOR</code> presentó <code>47.4 %</code> de vacíos en crudo y se excluyó desde E1.</li>
+<li><strong>Cobertura parcial del acervo total:</strong> <code>50,100</code> registros (<code>32.7 %</code> del catálogo crudo: <code>46,045</code> revistas, <code>2,827</code> tesis, <code>1,200</code> tabletas y <code>28</code> módems) registraban <code>0</code> préstamos y se separaron para no contaminar el análisis de libros; por tanto, los modelos no cubren hemeroteca ni tesis.</li>
+</ul></li>
+<li><strong>Limitaciones de periodo.</strong>
+<ul>
+<li>El historial de préstamos abarca únicamente <code>ene 2020 – sep 2026</code>, pero los años <code>2020–2021</code> estuvieron paralizados por el cierre de pandemia, y <code>2026</code> está truncado a nueve meses. Además, hubo una anomalía operativa el <code>15–17 mar 2024</code> (<code>3,802</code> movimientos en fin de semana de <code>Investigador</code> con duración <code>0</code> días) que fue necesario excluir.</li>
+<li>Como consecuencia, el clasificador se entrenó y evaluó en un único corte temporal (<code>2022–2023</code> como entradas <span class="math inline">\(\rightarrow\)</span> <code>2024–2025</code> como objetivo) durante una tendencia descendente de préstamos domiciliarios (<code>32,369</code> en <code>2023</code> <span class="math inline">\(\rightarrow\)</span> <code>27,012</code> en <code>2024</code> <span class="math inline">\(\rightarrow\)</span> <code>20,140</code> en <code>2025</code>). No se ha verificado si los pesos del modelo se mantienen estables ante cambios curriculares o ciclos de demanda distintos.</li>
+</ul></li>
+<li><strong>Limitaciones de generalización (dominio y margen operativo).</strong>
+<ul>
+<li><strong>Margen estrecho respecto a la meta del <code>15 %</code>:</strong> con el umbral <code>0.06</code>, el clasificador propone el <code>15.82 %</code> del catálogo de libros (<code>1,543</code> obras en prueba). Si se excluyen colecciones de consulta interna o resguardo (<code>SC</code>, <code>FR</code>, <code>SA</code>), el porcentaje elegible de colección general puede quedar ligeramente por debajo del <code>15 %</code>, obligando a complementar el descarte de títulos completos con la reducción de copias excedentes (<code>COPIAS=6+</code> y los <code>19,838</code> ejemplares sobrantes) o a recalibrar el umbral con la coordinadora.</li>
+</ul></li>
+<li><strong>Supuestos metodológicos y de variables sustitutas (<em>proxies</em>).</strong>
+<ul>
+<li><strong>Supuesto <em>“cero préstamos = cero uso”</em> y sesgo de disponibilidad:</strong> el modelo asume que todos los libros en el catálogo tuvieron igual oportunidad de ser prestados. Sin embargo, los ~<code>8,000</code> títulos guardados en cajas en pasillos, oficinas y sótano aparecen con <code>0</code> préstamos precisamente porque <strong>no son accesibles al usuario</strong>, no necesariamente porque carezcan de interés.</li>
+<li><strong>Supuesto sobre <code>num_adq_min</code> como sustituto de antigüedad:</strong> al no existir el año de publicación, se utiliza el número de adquisición mínimo como proxy de antigüedad. Aunque a nivel agregado el supuesto se sostuvo (decil más reciente con <code>3.39</code> préstamos/ejemplar frente a <code>0.77</code> en el más antiguo), falla en donaciones de libros antiguos ingresados recientemente o en clásicos científicos que conservan vigencia durante décadas.</li>
+<li><strong>Supuesto de equivalencia entre obras y espacio físico:</strong> tanto las reglas como la clasificación operan a nivel de <strong>obra única</strong> (<code>48,767</code> títulos), pero el espacio en estanterías depende del <strong>número de ejemplares físicos</strong> y su grosor. Descartar el <code>15 %</code> de obras de <code>1</code> copia libera menos espacio lineal que retirar copias excedentes de obras con <code>6+</code> ejemplares (las obras con <code>21+</code> copias son apenas <code>1.2 %</code> de los títulos pero ocupan <code>33.2 %</code> de los ejemplares en el catálogo crudo).</li>
+</ul></li>
+</ol>
+<hr>
+</section>
+<section id="riesgos-éticos-y-desempeño-por-grupos-relevantes" class="level2">
+<h2 class="anchored" data-anchor-id="riesgos-éticos-y-desempeño-por-grupos-relevantes">3. Riesgos éticos y desempeño por grupos relevantes</h2>
+<section id="por-qué-no-aplican-métricas-demográficas-de-personas-sexo-región" class="level3">
+<h3 class="anchored" data-anchor-id="por-qué-no-aplican-métricas-demográficas-de-personas-sexo-región">3.1 Por qué no aplican métricas demográficas de personas (sexo, región)</h3>
+<p>En este proyecto <strong>no aplica comparar el desempeño del modelo por sexo, región u otros atributos demográficos de personas</strong> por dos razones de diseño:</p>
+<ol type="1">
+<li><strong>Unidad de análisis</strong> los modelos evalúan y clasifican <strong>obras del acervo</strong> (<code>id_obra</code>), no usuarios ni prestatarios.</li>
+<li><strong>Privacidad desde el origen:</strong> atendiendo la restricción explícita de la coordinadora de la biblioteca, desde la capa de <code>staging</code> y durante toda la limpieza se eliminaron por completo las columnas de identificación personal (<code>NOMBRE</code>, <code>CREDENCIAL</code> y <code>NÚMERO CUENTA</code>). Tampoco existen datos de sexo, edad, lugar de residencia o carrera individual del usuario, por lo que no existe riesgo de perfilamiento ni discriminación directa hacia personas.</li>
+</ol>
+</section>
+<section id="grupos-relevantes-del-acervo-donde-el-modelo-presenta-riesgo-de-desempeño-desigual" class="level3">
+<h3 class="anchored" data-anchor-id="grupos-relevantes-del-acervo-donde-el-modelo-presenta-riesgo-de-desempeño-desigual">3.2 Grupos relevantes del acervo donde el modelo presenta riesgo de desempeño desigual</h3>
+<p>Aunque no hay atributos demográficos de personas, <strong>sí existen grupos relevantes de libros y subcomunidades académicas</strong> donde un error asimétrico del modelo acarrea riesgos éticos, patrimoniales y de equidad académica. Al contrastar la estructura del acervo, las reglas de asociación y la importancia de variables del clasificador, se identifican cuatro ejes de vulnerabilidad por grupo:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Grupo relevante</th>
+<th style="text-align: left;">Evidencia observada en E2 / E3</th>
+<th style="text-align: left;">Riesgo ético o de desempeño desigual</th>
+<th style="text-align: left;">Salvaguarda necesaria</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Colección</strong> (<code>codigo_coleccion</code>: <code>SC</code>, <code>FR</code>, <code>SA</code> vs.&nbsp;<code>CG</code>)</td>
+<td style="text-align: left;">En reglas de asociación, <strong><code>COLECCION=SC → USO=Sin_prestamo</code></strong> tiene <strong><code>97.57 %</code> de confianza</strong> (<code>1,284</code> obras, lift <code>1.5476</code>). Sala de Consulta (<code>SC</code>, <code>2,446</code> libros) y Fondo Reservado (<code>FR</code>, <code>19</code> libros) casi no registran préstamo a domicilio por normativa, no por desuso.</td>
+<td style="text-align: left;"><strong>Sesgo de medición (falsos candidatos a descarte):</strong> el modelo penaliza sistemáticamente las colecciones de consulta interna o patrimonial al confundir restricción de préstamo con falta de demanda, poniendo en riesgo diccionarios, manuales de referencia y acervo histórico.</td>
+<td style="text-align: left;"><strong>Exclusión dura por regla de negocio:</strong> no aplicar la lista del clasificador sobre <code>SC</code>, <code>FR</code> ni <code>SA</code>; limitar el filtro predictivo a Colección General (<code>CG</code>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Área temática LC</strong> (<code>subclase_lc</code> / <code>clase_lc</code>)</td>
+<td style="text-align: left;">Concentración extrema (<code>Gini = 0.97</code> por tema LC). En <code>CG</code>, el bloque reciente de Matemáticas (<code>ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA</code>) es la única regla hacia <code>USO=Domicilio_alto</code> (lift <code>2.6720</code>), y <code>Analysis</code>/<code>Algebra</code> promedian <code>3.73</code> préstamos/ejemplar (<code>&gt; 31 %</code> de la circulación). En contraste, varias áreas muestran tasas de inactividad muy elevadas: <code>TK</code> (<code>86.68 %</code> sin préstamo; <code>89.15 %</code> con <code>COPIAS=1</code>), <code>TA</code> (<code>80.34 %</code>), <code>T</code> (<code>79.58 %</code>), <code>SB</code> (<code>78.30 %</code>), <code>QD</code> con 1 copia (<code>76.06 %</code>), <code>Q</code> con 1 copia (<code>73.90 %</code>) y <code>QP</code> con 1 copia (<code>73.53 %</code>).</td>
+<td style="text-align: left;"><strong>Inequidad disciplinar:</strong> aplicar un umbral único basado en volumen de préstamo tiende a proponer una proporción mucho mayor de libros de disciplinas con menor matrícula o menor rotación domiciliaria (ingeniería, química, fisiología, áreas interdisciplinarias) que de matemáticas básicas, empobreciendo la diversidad temática del fondo.</td>
+<td style="text-align: left;"><strong>Revisión por comité disciplinar y cuotas por área:</strong> auditar la tasa de descarte propuesta por clase/subclase LC y validar cada bloque con académicos de las distintas carreras de la facultad.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Periodo / antigüedad en el acervo</strong> (<code>num_adq_min</code> Q1–Q5 y efecto <code>2023</code>)</td>
+<td style="text-align: left;">Los libros más recientes (decil 10) se prestan más de 4 veces más que los antiguos (<code>3.39</code> vs.&nbsp;<code>0.77</code> préstamos/ejemplar). Las reglas <code>ANTIGUEDAD=Q2, COPIAS=1</code> (<code>80.24 %</code>, <code>5,202</code> obras), <code>Q3, COPIAS=1</code> (<code>79.62 %</code>, <code>5,150</code> obras) y <code>Q1, COPIAS=1</code> (<code>75.25 %</code>, <code>4,557</code> obras) concentran el grueso de la inactividad. Además, <strong><code>prestamos_sala</code> pesa <code>26.3 %</code></strong> en el Bosque Aleatorio pero solo se registró en <code>2023</code>.</td>
+<td style="text-align: left;"><strong>Dos sesgos temporales:</strong> (1) <em>Riesgo patrimonial:</em> obras clásicas o ejemplares únicos en la UNAM/país (riesgo #2 de E0) se concentran en <code>Q1–Q2</code> con <code>COPIAS=1</code> y quedan sobrerrepresentados en el descarte. (2) <em>Asimetría por periodo de captura:</em> un libro consultado en sala en <code>2023</code> queda fuertemente protegido por el modelo, mientras uno consultado en sala en <code>2022</code>, <code>2024</code> o <code>2025</code> no tiene ese registro y recibe un puntaje artificialmente bajo.</td>
+<td style="text-align: left;"><strong>Cruce patrimonial previo</strong> (verificar si es ejemplar único en Librunam antes de cualquier baja) y <strong>análisis de sensibilidad sin <code>prestamos_sala</code></strong> para comparar qué títulos cambian de categoría por la captura exclusiva de <code>2023</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Perfil de usuario</strong></td>
+<td style="text-align: left;"><code>Estudiante de Licenciatura</code> (<code>65.9 %</code>) y <code>Préstamo en Sala</code> suman <code>85.1 %</code> de los préstamos (<code>93.4 %</code> con <code>Profesor</code>), mientras <code>Investigador</code> y categorías minoritarias (<code>Staff</code>, <code>ENCIT</code>, <code>Externo</code>, <code>InterBibliotecario</code>: <code>72</code> registros) representan una fracción menor del volumen.</td>
+<td style="text-align: left;"><strong>Sesgo hacia demanda masiva de licenciatura:</strong> optimizar únicamente por probabilidad de préstamo en 2 años privilegia libros de texto introductorios sobre textos especializadas de posgrado o investigación, cuyo uso es esporádico pero de alto valor académico.</td>
+<td style="text-align: left;">Incorporar listas de bibliografía de posgrado y seminarios de investigación antes de emitir recomendaciones de descarte.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="nota-sobre-la-auditoría-de-métricas-por-subgrupo" class="level3">
+<h3 class="anchored" data-anchor-id="nota-sobre-la-auditoría-de-métricas-por-subgrupo">3.3 Nota sobre la auditoría de métricas por subgrupo</h3>
+<p>En la implementación actual del pipeline, las métricas del conjunto de prueba se calcularon y guardaron únicamente a nivel global (<code>metrics.json</code>), y el archivo completo <code>obras_limpio.csv</code> (<code>48,767</code> obras) no se versiona en el repositorio por tamaño y privacidad operativa.</p>
+<p>En consecuencia, aunque los patrones y las reglas de asociación ya evidencian con claridad dónde existen riesgos de desempeño desigual (<code>SC</code>, subclases de baja rotación como <code>TK</code>/<code>TA</code>/<code>QD</code>/<code>QP</code>, y cohortes antiguas <code>Q1–Q3</code>), queda pendiente ejecutar la auditoría desagregada de <code>Recall</code>, <code>FN</code>, <code>error en descarte (%)</code> y <code>% propuesto</code> sobre el conjunto de prueba estratificado por <code>codigo_coleccion</code>, <code>clase_lc</code>/<code>subclase_lc</code> y quintil de <code>num_adq_min</code> antes de utilizar el listado para descarte físico.</p>
+</section>
+<section id="principio-de-uso-responsable" class="level3">
+<h3 class="anchored" data-anchor-id="principio-de-uso-responsable">3.4 Principio de uso responsable</h3>
+<p>Como señaló la Dra. María Victoria en la entrevista, una vez que un libro se da de baja del catálogo la decisión es prácticamente irreversible para los usuarios, por ello, tanto el clasificador como las reglas de asociación deben operar estrictamente como <strong>sistema de apoyo para priorizar revisión humana</strong>, nunca como motor de baja automática.</p>
+<hr>
+</section>
+</section>
+<section id="siguientes-pasos" class="level2">
+<h2 class="anchored" data-anchor-id="siguientes-pasos">4. Siguientes pasos</h2>
+<p>Como trabajo futuro, proponemos la siguiente linea de acción dividas en metas a corto, mediano y largo plazo:</p>
+<section id="corto-plazo-mejoras-técnicas-con-los-datos-actuales" class="level3">
+<h3 class="anchored" data-anchor-id="corto-plazo-mejoras-técnicas-con-los-datos-actuales">Corto plazo (mejoras técnicas con los datos actuales)</h3>
+<ol type="1">
+<li><strong>Auditoría de equidad por subgrupo en <code>modelado.py</code>:</strong> extender el script de evaluación para generar automáticamente una tabla de <code>Recall</code>, <code>error en descarte (%)</code>, <code>PR-AUC</code> y <code>% propuesto</code> desglosada por <code>codigo_coleccion</code>, <code>clase_lc</code>/<code>subclase_lc</code> y quintil de <code>num_adq_min</code>, además de reentrenar y comparar explícitamente una variante excluyendo colecciones especiales (<code>CG</code> únicamente) y otra sin <code>prestamos_sala</code> para cuantificar el efecto de <code>2023</code>.</li>
+<li><strong>Estrategia híbrida medida en espacio físico (ejemplares, no solo títulos):</strong> combinar el filtro del clasificador sobre <code>CG</code> con la regla de redundancia de copias (<code>COPIAS=6+ → Domicilio_bajo</code>, <code>1,112</code> obras, y los <code>19,838</code> ejemplares excedentes sin uso) para estimar cuántos ejemplares físicos y metros lineales de estantería se liberan realmente, asegurando el objetivo propuesto.</li>
+<li><strong>Validación temporal:</strong> al completarse el registro de <code>2026</code>, reevaluar el modelo con un corte posterior (<code>2023–2024</code> <span class="math inline">\(\rightarrow\)</span> <code>2025–2026</code>) para verificar la estabilidad del umbral <code>0.06</code> y detectar deriva temporal.</li>
+</ol>
+</section>
+<section id="mediano-plazo-integración-de-nuevas-fuentes-de-datos" class="level3">
+<h3 class="anchored" data-anchor-id="mediano-plazo-integración-de-nuevas-fuentes-de-datos">Mediano plazo (integración de nuevas fuentes de datos)</h3>
+<ol start="4" type="1">
+<li><strong>Enriquecimiento bibliográfico y patrimonial:</strong> cruzar el catálogo con el sistema central de la UNAM (<strong>Librunam</strong>) o catálogos externos para incorporar: año de publicación, edición, idioma, para incluir en el clasificador dichos datos.</li>
+<li><strong>Cruce con planes de estudio y uso digital:</strong> integrar las bibliografías básicas y complementarias de las carreras de la Facultad de Ciencias, así como estadísticas agregadas de consulta en biblioteca digital (<strong>BiDi UNAM</strong>), para evitar penalizar libros vigentes que hoy se consultan principalmente en formato electrónico.</li>
+<li><strong>Captura continua de consulta en sala:</strong> retomar de manera periódica el registro de <code>Préstamo en Sala</code> que demostró su valor en <code>2023</code> al rescatar <code>1,494</code> títulos activos.</li>
+</ol>
+</section>
+<section id="largo-plazo-validación-en-campo-y-operación-en-la-biblioteca" class="level3">
+<h3 class="anchored" data-anchor-id="largo-plazo-validación-en-campo-y-operación-en-la-biblioteca">Largo plazo (validación en campo y operación en la biblioteca)</h3>
+<ol start="7" type="1">
+<li><strong>Protocolo sanitario y monitoreo post-descarte:</strong> separar las cajas con presencia de hongos para dictamen de conservación/sanidad independiente del modelo, y establecer indicadores tras el primer piloto de descarte: porcentaje real de metros lineales liberados en estantes, pasillos y bodegas, solicitudes insatisfechas o quejas de usuarios, tasa de circulación en las áreas reorganizadas.</li>
+</ol>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/EmilianoLuna09099\.github\.io\/ProyectoAyMD\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

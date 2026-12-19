@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>pipeline – Proyecto Almacenes y Mineria de Datos</title>
+<title>Pipeline Reproducible – Proyecto Almacenes y Mineria de Datos</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -73,7 +108,39 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../../styles.css">
 </head>
@@ -87,7 +154,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/pipeline.html">pipeline.html</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/pipeline.html">Pipeline Reproducible</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -242,7 +309,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/pipeline.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">pipeline.html</span></a>
+ <span class="menu-text">Pipeline Reproducible</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -271,22 +338,345 @@ ul.task-list li input[type="checkbox"] {
 </li>
       </ul>
   </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../entregas/E3_entrega_final/modelado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">E3</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/ajustes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ajustes.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/dashboard.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">dashboard.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/evaluacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Evaluación</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/modelado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modelado</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/stakeholder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkpoint con el Stakeholder</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/trazabilidad.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">trazabilidad.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/uso_ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">uso_ia.html</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
     </ul>
     </div>
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul>
+  <li><a href="#flujo-de-ejecución" id="toc-flujo-de-ejecución" class="nav-link active" data-scroll-target="#flujo-de-ejecución">1. Flujo de ejecución</a></li>
+  <li><a href="#estructura-del-directorio-y-módulos" id="toc-estructura-del-directorio-y-módulos" class="nav-link" data-scroll-target="#estructura-del-directorio-y-módulos">2. Estructura del directorio y módulos</a></li>
+  <li><a href="#configuración-reproducibilidad-y-privacidad" id="toc-configuración-reproducibilidad-y-privacidad" class="nav-link" data-scroll-target="#configuración-reproducibilidad-y-privacidad">3. Configuración, reproducibilidad y privacidad</a>
+  <ul class="collapse">
+  <li><a href="#parámetros-centralizados-pipelineconfig.yaml" id="toc-parámetros-centralizados-pipelineconfig.yaml" class="nav-link" data-scroll-target="#parámetros-centralizados-pipelineconfig.yaml">3.1 Parámetros centralizados (<code>pipeline/config.yaml</code>)</a></li>
+  <li><a href="#dependencias-fijadas-pipelinerequirements.txt" id="toc-dependencias-fijadas-pipelinerequirements.txt" class="nav-link" data-scroll-target="#dependencias-fijadas-pipelinerequirements.txt">3.2 Dependencias fijadas (<code>pipeline/requirements.txt</code>)</a></li>
+  <li><a href="#privacidad-y-manejo-de-datos-en-el-repositorio" id="toc-privacidad-y-manejo-de-datos-en-el-repositorio" class="nav-link" data-scroll-target="#privacidad-y-manejo-de-datos-en-el-repositorio">3.3 Privacidad y manejo de datos en el repositorio</a></li>
+  </ul></li>
+  <li><a href="#cómo-ejecutar-el-pipeline" id="toc-cómo-ejecutar-el-pipeline" class="nav-link" data-scroll-target="#cómo-ejecutar-el-pipeline">4. Cómo ejecutar el pipeline</a>
+  <ul class="collapse">
+  <li><a href="#instalación-desde-un-clon-limpio" id="toc-instalación-desde-un-clon-limpio" class="nav-link" data-scroll-target="#instalación-desde-un-clon-limpio">4.1 Instalación desde un clon limpio</a></li>
+  <li><a href="#modo-muestra-reproducible-sin-descargar-datos-completos" id="toc-modo-muestra-reproducible-sin-descargar-datos-completos" class="nav-link" data-scroll-target="#modo-muestra-reproducible-sin-descargar-datos-completos">4.2 Modo muestra (reproducible sin descargar datos completos)</a></li>
+  <li><a href="#modo-completo-población-total" id="toc-modo-completo-población-total" class="nav-link" data-scroll-target="#modo-completo-población-total">4.3 Modo completo (población total)</a></li>
+  <li><a href="#módulos-exploratorios-complementarios-opcionales" id="toc-módulos-exploratorios-complementarios-opcionales" class="nav-link" data-scroll-target="#módulos-exploratorios-complementarios-opcionales">4.4 Módulos exploratorios complementarios (opcionales)</a></li>
+  </ul></li>
+  <li><a href="#verificaciones-automáticas-asserts-y-salidas" id="toc-verificaciones-automáticas-asserts-y-salidas" class="nav-link" data-scroll-target="#verificaciones-automáticas-asserts-y-salidas">5. Verificaciones automáticas (<code>asserts</code>) y salidas</a>
+  <ul class="collapse">
+  <li><a href="#resumen-de-artefactos-producidos" id="toc-resumen-de-artefactos-producidos" class="nav-link" data-scroll-target="#resumen-de-artefactos-producidos">Resumen de artefactos producidos</a></li>
+  </ul></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/pipeline.html">pipeline.html</a></li></ol></nav></header>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/eda.html">E2</a></li><li class="breadcrumb-item"><a href="../../entregas/E2_eda_preparacion/pipeline.html">Pipeline Reproducible</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Pipeline Reproducible</h1>
+</div>
 
 
 
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
 
 
+</header>
 
+
+<p>El pipeline de <strong>E2</strong> automatiza de extremo a extremo la auditoría de calidad, la limpieza sin datos personales, la reducción de dimensionalidad y la verificación antes frente a después. Todo el código vive en <code>pipeline/</code>, se configura desde un único archivo (<code>pipeline/config.yaml</code>) y puede ejecutarse desde un clon limpio del repositorio en menos de dos segundos usando la muestra estratificada incluida en <code>pipeline/data/sample/</code>.</p>
+<hr>
+<section id="flujo-de-ejecución" class="level2">
+<h2 class="anchored" data-anchor-id="flujo-de-ejecución">1. Flujo de ejecución</h2>
+<p>El orquestador <code>pipeline/run_pipeline.py</code> encadena tres etapas secuenciales sin modificar nunca los archivos originales, y se complementa con dos módulos independientes para el cálculo de medidas y gráficas exploratorias (<code>medidas.py</code> y <code>graficas.py</code>).</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+    IN["Entradas CSV (data/ o data/sample/)"] --&gt; ING["ingesta.py + config.yaml (semilla = 42)"]
+    ING --&gt; CAL["1/3 Calidad (calidad.py)"]
+    ING --&gt; LIM["2/3 Limpieza + 7 asserts (limpiado.py)"]
+    CAL --&gt; OUT_CAL["salida/calidad/ (registro preliminar y diagnósticos)"]
+    LIM --&gt; OUT_LIM["salida/limpio/ (libros, préstamos, obras, registro)"]
+    OUT_LIM --&gt; RED["3/3 Reducción y verificación (reduccion.py)"]
+    IN --&gt; RED
+    RED --&gt; OUT_RED["salida/reduccion/ (chi2, correlación, PCA, muestra, antes vs. después)"]
+    RED --&gt; OUT_IMG["entregas/E2_eda_preparacion/img/ (figuras de reducción y verificación)"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<hr>
+</section>
+<section id="estructura-del-directorio-y-módulos" class="level2">
+<h2 class="anchored" data-anchor-id="estructura-del-directorio-y-módulos">2. Estructura del directorio y módulos</h2>
+<pre class="text"><code>pipeline/
+├── config.yaml                  # Semilla (42), rutas, parámetros y nombres de BigQuery
+├── requirements.txt             # Dependencias fijadas de Python
+├── run_pipeline.py              # Orquestador E2 (modo --sample y modo completo)
+├── README.md                    # Guía rápida de instalación y ejecución
+├── data/
+│   └── sample/                  # Muestra estratificada sin PII versionada en Git
+│       ├── Libros_Completos.csv # 2,125 ejemplares
+│       ├── Prestamo_Desde_2020.csv # 2,711 préstamos
+│       └── Catalogo_LC.csv      # 6,425 rangos temáticos LC
+└── src/
+    ├── ingesta.py               # Lectura de config.yaml y resolución de rutas
+    ├── graficas.py              # Lectura sin PII, normalización LC y 10 figuras de EDA
+    ├── medidas.py               # 4 dimensiones descriptivas, Gini, entropía, P1 y P4
+    ├── calidad.py               # Auditoría de calidad en 6 categorías
+    ├── limpiado.py              # Reglas de limpieza, tablas limpias y 7 asserts
+    └── reduccion.py             # Chi2/V de Cramér, correlación, PCA, KS y antes vs. después</code></pre>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Módulo (<code>pipeline/src/</code>)</th>
+<th style="text-align: left;">Rol en E2</th>
+<th style="text-align: left;">Entradas principales</th>
+<th style="text-align: left;">Salidas generadas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ingesta.py</code></td>
+<td style="text-align: left;">Carga <code>config.yaml</code>, resuelve rutas relativas/absolutas y valida la existencia de los tres CSV de entrada (muestra o completos).</td>
+<td style="text-align: left;"><code>config.yaml</code> y argumentos CLI</td>
+<td style="text-align: left;">Diccionario validado de rutas (<code>acervo</code>, <code>prestamos</code>, <code>catalogo</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>graficas.py</code></td>
+<td style="text-align: left;">Provee utilidades compartidas (<code>leer()</code>, normalización de nombres de columnas entre CSV y BigQuery, <code>asignar_tema()</code> por rangos LC, <code>gini()</code>) y genera las figuras exploratorias de <a href="../../entregas/E2_eda_preparacion/eda.html">eda.qmd</a>.</td>
+<td style="text-align: left;">CSV crudos o limpios + <code>Catalogo_LC.csv</code></td>
+<td style="text-align: left;">Figuras PNG en <code>entregas/E2_eda_preparacion/img/</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>medidas.py</code></td>
+<td style="text-align: left;">Calcula las 4 dimensiones descriptivas (localización, variabilidad, heterogeneidad/entropía, concentración/Gini), evolución anual, candidatos <strong>P1</strong> y tendencias <strong>P4</strong>.</td>
+<td style="text-align: left;">CSV de acervo, préstamos y catálogo LC</td>
+<td style="text-align: left;">Tablas en <code>salida_eda/medidas/</code> (<code>1_localizacion_variabilidad</code> a <code>6_uso_por_decil_adquisicion</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>calidad.py</code></td>
+<td style="text-align: left;">Audita seis dimensiones de calidad: valores faltantes, duplicados y colisiones de grano, atípicos (IQR y <em>z</em> robusto), inconsistencias de texto, tipos/rangos y cruce de llaves.</td>
+<td style="text-align: left;">CSV crudos + <code>Catalogo_LC.csv</code></td>
+<td style="text-align: left;"><code>calidad/registro_limpieza_preliminar.csv</code> y tablas diagnósticas (<code>acervo_faltantes_por_tipo_item.csv</code>, <code>acervo_sin_tema_lc.csv</code>, <code>prestamos_colisiones_grano_dw.csv</code>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>limpiado.py</code></td>
+<td style="text-align: left;">Aplica las reglas documentadas en <a href="../../entregas/E2_eda_preparacion/preparacion.html">preparacion.qmd</a> sin sobrescribir crudos, crea <code>id_obra</code>, <code>sk_libro</code>, <code>sk_prestamo</code>, <code>es_prestamo_sala</code> y <code>candidato_p1</code>, y verifica 7 <code>asserts</code> de integridad.</td>
+<td style="text-align: left;">CSV crudos + <code>Catalogo_LC.csv</code></td>
+<td style="text-align: left;"><code>limpio/libros_limpio.csv</code>, <code>prestamos_limpio.csv</code>, <code>prestamos_domicilio_limpio.csv</code>, <code>obras_limpio.csv</code> y <code>registro_limpieza.csv</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>reduccion.py</code></td>
+<td style="text-align: left;">Ejecuta <span class="math inline">\(\chi^2\)</span> + V de Cramér (con ajuste Bonferroni), correlaciones de Spearman/Pearson (<span class="math inline">\(|\rho| \ge 0.85\)</span>), PCA, validación de muestra estratificada (KS y <span class="math inline">\(\chi^2\)</span>) y verificación antes vs.&nbsp;después.</td>
+<td style="text-align: left;">Tablas de <code>limpio/</code> + CSV crudos</td>
+<td style="text-align: left;">Tablas en <code>reduccion/</code> y figuras <code>fig_reduccion_correlacion.png</code>, <code>fig_reduccion_pca.png</code> y <code>fig_antes_despues_serie.png</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>run_pipeline.py</code></td>
+<td style="text-align: left;">Orquesta en una sola corrida <code>calidad</code> <span class="math inline">\(\rightarrow\)</span> <code>limpiado</code> <span class="math inline">\(\rightarrow\)</span> <code>reduccion</code> con medición de tiempo y soporte para <code>--sample</code>, rutas personalizadas y <code>--salida-base</code>.</td>
+<td style="text-align: left;"><code>config.yaml</code> y banderas CLI</td>
+<td style="text-align: left;">Estructura completa en <code>salida_sample/</code> o <code>salida_eda/</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="configuración-reproducibilidad-y-privacidad" class="level2">
+<h2 class="anchored" data-anchor-id="configuración-reproducibilidad-y-privacidad">3. Configuración, reproducibilidad y privacidad</h2>
+<section id="parámetros-centralizados-pipelineconfig.yaml" class="level3">
+<h3 class="anchored" data-anchor-id="parámetros-centralizados-pipelineconfig.yaml">3.1 Parámetros centralizados (<code>pipeline/config.yaml</code>)</h3>
+<p>Toda decisión paramétrica y de rutas se concentra en <code>pipeline/config.yaml</code> para evitar valores dispersos en el código:</p>
+<ul>
+<li><strong>Semilla fija:</strong> <code>semilla: 42</code>, utilizada en el muestreo estratificado y la validación estadística (<code>reduccion.py</code>) para garantizar resultados reproducibles.</li>
+<li><strong>Umbrales de limpieza y reducción:</strong> <code>min_categoria: 100</code> (agrupación de categorías de usuario minoritarias en <code>"Otros"</code>), <code>dias_pendiente: 365</code> (criterio de vencimiento para <code>candidato_p1</code>) y <code>umbral_correlacion: 0.85</code> (detección de redundancia numérica).</li>
+<li><strong>Integración con BigQuery:</strong> define proyecto y datasets (<code>e1-aymd.eq01_staging</code> y <code>e1-aymd.eq01_dw</code>), sin almacenar llaves ni archivos <code>.json</code> en el repositorio.</li>
+</ul>
+</section>
+<section id="dependencias-fijadas-pipelinerequirements.txt" class="level3">
+<h3 class="anchored" data-anchor-id="dependencias-fijadas-pipelinerequirements.txt">3.2 Dependencias fijadas (<code>pipeline/requirements.txt</code>)</h3>
+<p>El entorno está fijado en Python 3.10+ con versiones explícitas para evitar cambios de comportamiento entre máquinas:</p>
+<pre class="text"><code>pandas==2.2.3
+numpy==1.26.4
+matplotlib==3.10.1
+scipy==1.15.2
+scikit-learn==1.6.1
+PyYAML==6.0.2
+google-cloud-bigquery&gt;=3.25.0
+pyarrow&gt;=15.0.0</code></pre>
+</section>
+<section id="privacidad-y-manejo-de-datos-en-el-repositorio" class="level3">
+<h3 class="anchored" data-anchor-id="privacidad-y-manejo-de-datos-en-el-repositorio">3.3 Privacidad y manejo de datos en el repositorio</h3>
+<ul>
+<li><strong>Exclusión de PII desde la lectura:</strong> la función <code>leer()</code> en <code>graficas.py</code> carga únicamente las columnas permitidas (<code>COLS_ACERVO</code> y <code>COLS_PRESTAMOS</code>) mediante <code>usecols</code>, descartando automáticamente <code>NOMBRE</code>, <code>CREDENCIAL</code> y <code>NÚMERO CUENTA</code> antes de que entren a memoria.</li>
+<li><strong>Datos completos fuera de Git:</strong> <code>.gitignore</code> excluye <code>*.csv</code>, <code>*.json</code>, <code>data/</code>, <code>salida_eda/</code> y <code>salida_sample/</code>, manteniendo versionada únicamente la muestra estratificada sin PII en <code>pipeline/data/sample/</code> (<code>2,125</code> registros de acervo, <code>2,711</code> préstamos y <code>Catalogo_LC.csv</code>), validada en <a href="../../entregas/E2_eda_preparacion/preparacion.html">preparacion.qmd</a> contra la población completa (<span class="math inline">\(p &gt; 0.17\)</span> en todas las pruebas KS y <span class="math inline">\(\chi^2\)</span>).</li>
+<li><strong>Sin credenciales embebidas:</strong> cualquier interacción con BigQuery utiliza Google Cloud Application Default Credentials (<code>gcloud auth application-default login</code>).</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="cómo-ejecutar-el-pipeline" class="level2">
+<h2 class="anchored" data-anchor-id="cómo-ejecutar-el-pipeline">4. Cómo ejecutar el pipeline</h2>
+<section id="instalación-desde-un-clon-limpio" class="level3">
+<h3 class="anchored" data-anchor-id="instalación-desde-un-clon-limpio">4.1 Instalación desde un clon limpio</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> venv .venv</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows (PowerShell): .\.venv\Scripts\Activate.ps1</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Linux / macOS:        source .venv/bin/activate</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-r</span> pipeline/requirements.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="modo-muestra-reproducible-sin-descargar-datos-completos" class="level3">
+<h3 class="anchored" data-anchor-id="modo-muestra-reproducible-sin-descargar-datos-completos">4.2 Modo muestra (reproducible sin descargar datos completos)</h3>
+<p>Ejecuta las tres etapas sobre <code>pipeline/data/sample/</code> en <code>~1–2 segundos</code> y escribe las salidas en <code>pipeline/salida_sample/</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> pipeline/run_pipeline.py <span class="at">--sample</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="modo-completo-población-total" class="level3">
+<h3 class="anchored" data-anchor-id="modo-completo-población-total">4.3 Modo completo (población total)</h3>
+<p>Colocando los CSV de <code>eq01_staging</code> en <code>pipeline/data/</code> (o indicando sus rutas explícitas), procesa el catálogo completo (<code>153,276</code> ejemplares y <code>170,899</code> préstamos) en <code>~10–15 segundos</code>, generando las tablas en <code>pipeline/salida_eda/</code> y actualizando las figuras en <code>entregas/E2_eda_preparacion/img/</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> pipeline/run_pipeline.py <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--acervo</span> ruta/a/Libros_Completos.csv <span class="dt">\</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--prestamos</span> ruta/a/Prestamo_Desde_2020.csv <span class="dt">\</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--catalogo</span> ruta/a/Catalogo_LC.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="módulos-exploratorios-complementarios-opcionales" class="level3">
+<h3 class="anchored" data-anchor-id="módulos-exploratorios-complementarios-opcionales">4.4 Módulos exploratorios complementarios (opcionales)</h3>
+<p>Para regenerar las tablas descriptivas de <a href="../../entregas/E2_eda_preparacion/eda.html">eda.qmd</a> y las 10 figuras exploratorias sobre datos crudos o limpios:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> pipeline/src/medidas.py <span class="at">--acervo</span> ruta/a/Libros_Completos.csv <span class="at">--prestamos</span> ruta/a/Prestamo_Desde_2020.csv <span class="at">--catalogo</span> ruta/a/Catalogo_LC.csv</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> pipeline/src/graficas.py <span class="at">--acervo</span> ruta/a/Libros_Completos.csv <span class="at">--prestamos</span> ruta/a/Prestamo_Desde_2020.csv <span class="at">--catalogo</span> ruta/a/Catalogo_LC.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+</section>
+<section id="verificaciones-automáticas-asserts-y-salidas" class="level2">
+<h2 class="anchored" data-anchor-id="verificaciones-automáticas-asserts-y-salidas">5. Verificaciones automáticas (<code>asserts</code>) y salidas</h2>
+<p>Para garantizar que ninguna regla de limpieza rompa el grano del Data Warehouse ni pierda préstamos reales, <code>limpiado.py</code> y <code>run_pipeline.py</code> detienen la ejecución si falla cualquiera de las siguientes validaciones:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Validación automática</th>
+<th style="text-align: left;">Qué comprueba</th>
+<th style="text-align: left;">Resultado esperado (modo completo)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Tablas no vacías</strong> (<code>run_pipeline.py</code>)</td>
+<td style="text-align: left;"><code>libros_limpio</code>, <code>obras_limpio</code> y <code>registro_limpieza</code> tienen filas <span class="math inline">\(&gt; 0\)</span>.</td>
+<td style="text-align: left;"><code>103,176</code> ejemplares · <code>48,767</code> obras · <code>12</code> reglas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Llave única de ejemplar</strong> (<code>limpiado.py</code>)</td>
+<td style="text-align: left;"><code>NÚMERO ADQUISICIÓN</code> sin nulos y único tras quitar ceros a la izquierda.</td>
+<td style="text-align: left;"><code>103,176</code> llaves únicas (<code>0</code> colisiones)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Integridad de atributos clave</strong> (<code>limpiado.py</code>)</td>
+<td style="text-align: left;"><code>TÍTULO</code> y <code>CLASIFICACIÓN</code> sin valores faltantes en <code>libros_limpio.csv</code>.</td>
+<td style="text-align: left;"><code>0</code> vacíos (tras filtrar <code>Libros</code> y rescatar <code>1</code> título en <code>AUTOR</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Llave única de hecho</strong> (<code>limpiado.py</code>)</td>
+<td style="text-align: left;"><code>sk_prestamo</code> sin nulos y estrictamente único en <code>prestamos_limpio.csv</code>.</td>
+<td style="text-align: left;"><code>167,074</code> llaves únicas (conserva <code>475</code> préstamos legítimos en el mismo día)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Integridad referencial</strong> (<code>limpiado.py</code>)</td>
+<td style="text-align: left;">Todos los préstamos limpios cruzan contra un ejemplar existente en <code>libros_limpio.csv</code>.</td>
+<td style="text-align: left;"><code>0</code> préstamos huérfanos (<code>100 %</code> de cruce)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Consistencia temporal</strong> (<code>limpiado.py</code>)</td>
+<td style="text-align: left;">Ningún préstamo devuelto tiene <code>dias_prestamo &lt; 0</code>.</td>
+<td style="text-align: left;"><code>0</code> duraciones negativas</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Conservación de totales</strong> (<code>limpiado.py</code>)</td>
+<td style="text-align: left;">La suma de <code>total_prestamos</code> en <code>libros_limpio.csv</code> y en <code>obras_limpio.csv</code> coincide exactamente con <code>len(prestamos_limpio)</code>.</td>
+<td style="text-align: left;"><code>167,074 == 167,074</code> (<code>134,318</code> domicilio + <code>32,756</code> sala)</td>
+</tr>
+</tbody>
+</table>
+<section id="resumen-de-artefactos-producidos" class="level3">
+<h3 class="anchored" data-anchor-id="resumen-de-artefactos-producidos">Resumen de artefactos producidos</h3>
+<ul>
+<li><strong><code>calidad/</code>:</strong> <code>registro_limpieza_preliminar.csv</code>, <code>acervo_faltantes_por_tipo_item.csv</code>, <code>acervo_sin_tema_lc.csv</code>, <code>acervo_variantes_título.csv</code> y <code>prestamos_colisiones_grano_dw.csv</code>.</li>
+<li><strong><code>limpio/</code>:</strong> <code>libros_limpio.csv</code> (alimenta <code>Dim_Libro</code>), <code>prestamos_limpio.csv</code> (alimenta <code>Hecho_Prestamo</code>), <code>prestamos_domicilio_limpio.csv</code> (vista filtrada para P4), <code>obras_limpio.csv</code> (alimenta <code>Obras_Analitica</code> y el modelado de E3) y <code>registro_limpieza.csv</code>.</li>
+<li><strong><code>reduccion/</code>:</strong> <code>chi2_resultados.csv</code>, <code>cramers_v_pares.csv</code>, <code>correlacion_spearman.csv</code>, <code>correlacion_pearson.csv</code>, <code>correlacion_pares_altos.csv</code>, <code>pca_varianza.csv</code>, <code>pca_loadings.csv</code>, <code>validacion_muestra.csv</code> y <code>antes_vs_despues.csv</code>.</li>
+<li><strong><code>img/</code>:</strong> <code>fig_reduccion_correlacion.png</code>, <code>fig_reduccion_pca.png</code> y <code>fig_antes_despues_serie.png</code> (más las figuras exploratorias generadas por <code>graficas.py</code>).</li>
+</ul>
+
+
+</section>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

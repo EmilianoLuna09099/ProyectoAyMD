@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Modelado – Proyecto Almacenes y Mineria de Datos</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-d248f73aeb05ac65ad0b5326cc8879c1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../entregas/E3_entrega_final/modelado.html">E3</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Proyecto Almacenes y Mineria de Datos</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../entregas/E0_comprension_negocio/bitacora.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">E0</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/bitacora.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bitácora de entrevista</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/canvas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Canvas</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/criterio_exito.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exito</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/preguntas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preguntas de investigación</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/preguntasv2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preguntas de investigación, segunda version</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/riesgos_supuestos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Riesgos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E0_comprension_negocio/uso_ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">IA</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../entregas/E1_arquitectura_dw/arquitectura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">E1</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/arquitectura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Arquitectura</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/estrella.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Diagrama estrella</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/fuentes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/trazabilidad.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trazabilidad</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/uso_ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Uso de IA</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E1_arquitectura_dw/pivote.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pivote</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../entregas/E2_eda_preparacion/eda.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">E2</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/eda.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Análisis Exploratorio de Datos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/preparacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preparación de Datos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pipeline Reproducible</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/decisiones.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Decisiones sobre los Datos</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/trazabilidad.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trazabilidad</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/ajustes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ajustes a E1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E2_eda_preparacion/uso_ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Uso de IA</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../entregas/E3_entrega_final/modelado.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">E3</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/ajustes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ajustes.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/dashboard.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">dashboard.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/evaluacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Evaluación</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/modelado.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Modelado</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/stakeholder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkpoint con el Stakeholder</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/trazabilidad.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">trazabilidad.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/uso_ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">uso_ia.html</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#reglas-de-asociación" id="toc-reglas-de-asociación" class="nav-link active" data-scroll-target="#reglas-de-asociación">1. Reglas de asociación</a>
+  <ul class="collapse">
+  <li><a href="#transacciones-e-ítems" id="toc-transacciones-e-ítems" class="nav-link" data-scroll-target="#transacciones-e-ítems">Transacciones e ítems</a></li>
+  <li><a href="#selección-de-parámetros" id="toc-selección-de-parámetros" class="nav-link" data-scroll-target="#selección-de-parámetros">Selección de parámetros</a></li>
+  <li><a href="#reducción-de-reglas" id="toc-reducción-de-reglas" class="nav-link" data-scroll-target="#reducción-de-reglas">Reducción de reglas</a></li>
+  <li><a href="#reglas-filtradas-hacia-uso" id="toc-reglas-filtradas-hacia-uso" class="nav-link" data-scroll-target="#reglas-filtradas-hacia-uso">Reglas filtradas hacia USO</a></li>
+  <li><a href="#reglas-destacadas" id="toc-reglas-destacadas" class="nav-link" data-scroll-target="#reglas-destacadas">Reglas destacadas</a></li>
+  </ul></li>
+  <li><a href="#clasificación" id="toc-clasificación" class="nav-link" data-scroll-target="#clasificación">2. Clasificación</a>
+  <ul class="collapse">
+  <li><a href="#variable-objetivo-y-distribución-de-clases" id="toc-variable-objetivo-y-distribución-de-clases" class="nav-link" data-scroll-target="#variable-objetivo-y-distribución-de-clases">Variable objetivo y distribución de clases</a></li>
+  <li><a href="#partición-de-datos-y-prevención-de-fuga" id="toc-partición-de-datos-y-prevención-de-fuga" class="nav-link" data-scroll-target="#partición-de-datos-y-prevención-de-fuga">Partición de datos y prevención de fuga</a></li>
+  <li><a href="#comparación-de-modelos" id="toc-comparación-de-modelos" class="nav-link" data-scroll-target="#comparación-de-modelos">Comparación de modelos</a></li>
+  <li><a href="#métrica-principal-y-ajuste-del-umbral" id="toc-métrica-principal-y-ajuste-del-umbral" class="nav-link" data-scroll-target="#métrica-principal-y-ajuste-del-umbral">Métrica principal y ajuste del umbral</a></li>
+  <li><a href="#evaluación-final-en-prueba-e-importancia-de-variables" id="toc-evaluación-final-en-prueba-e-importancia-de-variables" class="nav-link" data-scroll-target="#evaluación-final-en-prueba-e-importancia-de-variables">Evaluación final en prueba e importancia de variables</a></li>
+  <li><a href="#ficha-del-modelo" id="toc-ficha-del-modelo" class="nav-link" data-scroll-target="#ficha-del-modelo">Ficha del modelo</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Modelado</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="reglas-de-asociación" class="level2">
+<h2 class="anchored" data-anchor-id="reglas-de-asociación">1. Reglas de asociación</h2>
+<section id="transacciones-e-ítems" class="level3">
+<h3 class="anchored" data-anchor-id="transacciones-e-ítems">Transacciones e ítems</h3>
+<p>La transacción elegida para crear y minar las reglas de asociación proviene del archivo generado al realizar la limpieza de datos. Tomamos una transacción como una <strong>obra</strong>, es decir, se eliminan las copias y se consideran únicamente los títulos únicos.</p>
+<p>Los <strong>ítems</strong> son algunos de los atributos de cada obra:</p>
+<ul>
+<li>Subclase LC</li>
+<li>Código de colección</li>
+<li>Copias que tiene</li>
+<li>Antigüedad en el acervo</li>
+<li>Uso</li>
+</ul>
+<p>Con lo que se obtienen 48,767 transacciones y 196 ítems distintos.</p>
+<p>Otro punto a mencionar es que la antigüedad se dividió en 5 quintiles de antigüedad y las copias en: <code>1</code>, <code>2</code>, <code>3-5</code>, <code>6+</code>. Como limitación, esta tabla solo usa atributos estructurales del libro y no incluye planes de estudio ni año de publicación.</p>
+<p>Para la creación y minería de relaciones se realizaron los scripts <code>transacciones.py</code>, <code>fp_grow.py</code> y <code>minarRelaciones.py</code> dentro del directorio <code>pipeline/src/</code>.</p>
+</section>
+<section id="selección-de-parámetros" class="level3">
+<h3 class="anchored" data-anchor-id="selección-de-parámetros">Selección de parámetros</h3>
+<section id="primeras-pruebas" class="level4">
+<h4 class="anchored" data-anchor-id="primeras-pruebas">Primeras pruebas</h4>
+<p>Primero se experimentó con soportes de 0.02 hasta 0.50. Sin embargo, con 0.5%, correspondiente a 244 obras, salen 48 reglas muy fragmentadas y con 2%, 975 obras, solo quedan 11, perdiendo áreas como <code>TA</code>, <code>QD</code> y <code>QP</code>. En 1% (488 obras) se obtiene un punto medio de 23 reglas sólidas; bajar confianza de 50% a 40% no mete ruido y recupera las dos reglas de mayor lift hacia <code>Domicilio_alto</code> y <code>Domicilio_bajo</code>.</p>
+</section>
+<section id="valores-ajustados" class="level4">
+<h4 class="anchored" data-anchor-id="valores-ajustados">Valores ajustados</h4>
+<p>Por ello, cambiamos esos valores por unos que van de 0.005 hasta 0.05. Por otra parte, se experimentó con confianzas entre 0.4 y 0.8. Estos son los resultados obtenidos:</p>
+<div id="tbl-experimentos" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-experimentos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Resultados de la experimentación con soporte y confianza mínimos
+</figcaption>
+<div aria-describedby="tbl-experimentos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 8%">
+<col style="width: 10%">
+<col style="width: 14%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 13%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">min_support</th>
+<th style="text-align: center;">min_obras</th>
+<th style="text-align: center;">num_itemsets</th>
+<th style="text-align: center;">tiempo_fpgrowth_s</th>
+<th style="text-align: center;">min_confidence</th>
+<th style="text-align: center;">reglas_totales</th>
+<th style="text-align: center;">reglas_lift_gt1</th>
+<th style="text-align: center;">reglas_uso_filtradas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0.005</td>
+<td style="text-align: center;">244</td>
+<td style="text-align: center;">786</td>
+<td style="text-align: center;">0.189</td>
+<td style="text-align: center;">0.4</td>
+<td style="text-align: center;">1194</td>
+<td style="text-align: center;">777</td>
+<td style="text-align: center;">48</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0.010</td>
+<td style="text-align: center;">488</td>
+<td style="text-align: center;">429</td>
+<td style="text-align: center;">0.222</td>
+<td style="text-align: center;">0.4</td>
+<td style="text-align: center;">637</td>
+<td style="text-align: center;">399</td>
+<td style="text-align: center;">23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0.020</td>
+<td style="text-align: center;">975</td>
+<td style="text-align: center;">234</td>
+<td style="text-align: center;">0.172</td>
+<td style="text-align: center;">0.4</td>
+<td style="text-align: center;">354</td>
+<td style="text-align: center;">229</td>
+<td style="text-align: center;">11</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0.050</td>
+<td style="text-align: center;">2438</td>
+<td style="text-align: center;">99</td>
+<td style="text-align: center;">0.175</td>
+<td style="text-align: center;">0.8</td>
+<td style="text-align: center;">48</td>
+<td style="text-align: center;">35</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="parámetros-elegidos" class="level4">
+<h4 class="anchored" data-anchor-id="parámetros-elegidos">Parámetros elegidos</h4>
+<p>Con estas correcciones, los valores óptimos parecen ser un <strong>soporte de 1%</strong> y una <strong>confianza de 40%</strong>.</p>
+</section>
+</section>
+<section id="reducción-de-reglas" class="level3">
+<h3 class="anchored" data-anchor-id="reducción-de-reglas">Reducción de reglas</h3>
+<p>Incluso con esos parámetros, el número de reglas sigue siendo grande, por lo que se aplicaron tres técnicas para reducirlo:</p>
+<ol type="1">
+<li><strong>Consecuente objetivo + lift &gt; 1.</strong> Se conservan únicamente las reglas con lift mayor a 1 (las que son mejores que el azar) y se fija lo que nos interesa: en este caso, el atributo <code>USO</code> siempre debe estar del lado derecho de la regla (el consecuente).</li>
+<li><strong>Poda de reglas redundantes.</strong> Una regla más específica solo se conserva si mejora la confianza de la regla más general en más de un punto porcentual. Por ejemplo, si <code>{SUBCLASE=TK} =&gt; {USO=Sin_prestamo}</code> tiene una confianza de 86.7%, y al añadir <code>COPIAS=1</code> sube a 89.2%, la regla se conserva porque aumentó más de un 1%. Cualquier regla que suba menos que eso, o que la reduzca, se elimina por ser redundante.</li>
+<li><strong>Ordenamiento por lift.</strong> Se ordenan las reglas de mayor a menor lift y se eligen los primeros puestos.</li>
+</ol>
+<p>De este proceso se genera el archivo <code>reglas_filtradas.csv</code> y se elabora la gráfica de dispersión.</p>
+</section>
+<section id="reglas-filtradas-hacia-uso" class="level3">
+<h3 class="anchored" data-anchor-id="reglas-filtradas-hacia-uso">Reglas filtradas hacia USO</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_reglas_dispersion.png" class="img-fluid figure-img"></p>
+<figcaption>Dispersión soporte vs.&nbsp;confianza</figcaption>
+</figure>
+</div>
+<p>Como se observa en la grafica hay una separación clara entre dos zonas: en la parte superior se concentran las reglas hacia USO=Sin_prestamo, como COLECCION=SC y COPIAS=1, SUBCLASE=TK, con soporte moderado o alto y lift moderado. Mientras que en la parte inferior destacan ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA -&gt; USO=Domicilio_alto y COPIAS=6+ -&gt; USO=Domicilio_bajo, evidenciando que las asociaciones con mayor lift no son necesariamente las de mayor confianza porcentual, sino las que señalan patrones específicos de uso o posible redundancia de ejemplares.</p>
+<p>Reglas filtradas hacia <code>USO</code> (soporte ≥ 0.01, confianza ≥ 0.4): <strong>23</strong>. A continuación se muestran 15 de ellas, ordenadas por lift.</p>
+<div id="tbl-reglas" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-reglas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Reglas de asociación filtradas hacia USO
+</figcaption>
+<div aria-describedby="tbl-reglas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 22%">
+<col style="width: 11%">
+<col style="width: 15%">
+<col style="width: 18%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Antecedente</th>
+<th>Consecuente</th>
+<th style="text-align: right;">Obras</th>
+<th style="text-align: right;">Soporte</th>
+<th style="text-align: right;">Confianza</th>
+<th style="text-align: right;">Lift</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA</code></td>
+<td><code>USO=Domicilio_alto</code></td>
+<td style="text-align: right;">975</td>
+<td style="text-align: right;">0.01999</td>
+<td style="text-align: right;">0.4183</td>
+<td style="text-align: right;">2.6720</td>
+</tr>
+<tr class="even">
+<td><code>COPIAS=6+</code></td>
+<td><code>USO=Domicilio_bajo</code></td>
+<td style="text-align: right;">1112</td>
+<td style="text-align: right;">0.02280</td>
+<td style="text-align: right;">0.4057</td>
+<td style="text-align: right;">2.2332</td>
+</tr>
+<tr class="odd">
+<td><code>COLECCION=SC</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">1284</td>
+<td style="text-align: right;">0.02633</td>
+<td style="text-align: right;">0.9757</td>
+<td style="text-align: right;">1.5476</td>
+</tr>
+<tr class="even">
+<td><code>COPIAS=1, SUBCLASE=TK</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">1085</td>
+<td style="text-align: right;">0.02225</td>
+<td style="text-align: right;">0.8915</td>
+<td style="text-align: right;">1.4141</td>
+</tr>
+<tr class="odd">
+<td><code>SUBCLASE=TK</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">1360</td>
+<td style="text-align: right;">0.02789</td>
+<td style="text-align: right;">0.8668</td>
+<td style="text-align: right;">1.3748</td>
+</tr>
+<tr class="even">
+<td><code>COPIAS=1, SUBCLASE=TA</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">567</td>
+<td style="text-align: right;">0.01163</td>
+<td style="text-align: right;">0.8425</td>
+<td style="text-align: right;">1.3363</td>
+</tr>
+<tr class="odd">
+<td><code>SUBCLASE=TA</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">699</td>
+<td style="text-align: right;">0.01433</td>
+<td style="text-align: right;">0.8034</td>
+<td style="text-align: right;">1.2744</td>
+</tr>
+<tr class="even">
+<td><code>ANTIGUEDAD=Q2, COPIAS=1</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">5202</td>
+<td style="text-align: right;">0.10667</td>
+<td style="text-align: right;">0.8024</td>
+<td style="text-align: right;">1.2727</td>
+</tr>
+<tr class="odd">
+<td><code>ANTIGUEDAD=Q3, COPIAS=1</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">5150</td>
+<td style="text-align: right;">0.10560</td>
+<td style="text-align: right;">0.7962</td>
+<td style="text-align: right;">1.2629</td>
+</tr>
+<tr class="even">
+<td><code>SUBCLASE=T</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">495</td>
+<td style="text-align: right;">0.01015</td>
+<td style="text-align: right;">0.7958</td>
+<td style="text-align: right;">1.2623</td>
+</tr>
+<tr class="odd">
+<td><code>SUBCLASE=SB</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">498</td>
+<td style="text-align: right;">0.01021</td>
+<td style="text-align: right;">0.7830</td>
+<td style="text-align: right;">1.2420</td>
+</tr>
+<tr class="even">
+<td><code>COPIAS=1, SUBCLASE=QD</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">683</td>
+<td style="text-align: right;">0.01401</td>
+<td style="text-align: right;">0.7606</td>
+<td style="text-align: right;">1.2064</td>
+</tr>
+<tr class="odd">
+<td><code>ANTIGUEDAD=Q1, COPIAS=1</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">4557</td>
+<td style="text-align: right;">0.09344</td>
+<td style="text-align: right;">0.7525</td>
+<td style="text-align: right;">1.1935</td>
+</tr>
+<tr class="even">
+<td><code>COPIAS=1, SUBCLASE=Q</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">708</td>
+<td style="text-align: right;">0.01452</td>
+<td style="text-align: right;">0.7390</td>
+<td style="text-align: right;">1.1722</td>
+</tr>
+<tr class="odd">
+<td><code>COPIAS=1, SUBCLASE=QP</code></td>
+<td><code>USO=Sin_prestamo</code></td>
+<td style="text-align: right;">575</td>
+<td style="text-align: right;">0.01179</td>
+<td style="text-align: right;">0.7353</td>
+<td style="text-align: right;">1.1663</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="reglas-destacadas" class="level3">
+<h3 class="anchored" data-anchor-id="reglas-destacadas">Reglas destacadas</h3>
+<p>Dados estos resultados, observamos con detenimiento las siguientes reglas.</p>
+<section id="copias6-usodomicilio_bajo" class="level4">
+<h4 class="anchored" data-anchor-id="copias6-usodomicilio_bajo"><code>COPIAS=6+</code> → <code>USO=Domicilio_bajo</code></h4>
+<p>Esta regla apunta directamente a redundancia con baja rotación a domicilio e identifica ejemplares múltiples que ocupan espacio sin alta salida a préstamo. Para el equipo de biblioteca (P3), esto significa que estos títulos acumulan copias de más respecto a su demanda; recomendamos revisar las obras con 6 o más copias para retirar excedentes y conservar 1 o 2 ejemplares.</p>
+</section>
+<section id="subclasetk-usosin_prestamo" class="level4">
+<h4 class="anchored" data-anchor-id="subclasetk-usosin_prestamo"><code>SUBCLASE=TK</code> → <code>USO=Sin_prestamo</code></h4>
+<p>Es la regla con mayor soporte entre las subclases temáticas específicas y mantiene una confianza alta. Responde directamente a la <strong>P2</strong> y alimenta a la <strong>P3</strong>. Para el comité de descarte, esto significa que el 86.7% de los títulos de Ingeniería Eléctrica (<code>TK</code>) no tuvo préstamos en 2022–2025</p>
+</section>
+<section id="antiguedadq5-coleccioncg-subclaseqa-usodomicilio_alto" class="level4">
+<h4 class="anchored" data-anchor-id="antiguedadq5-coleccioncg-subclaseqa-usodomicilio_alto"><code>ANTIGUEDAD=Q5, COLECCION=CG, SUBCLASE=QA</code> → <code>USO=Domicilio_alto</code></h4>
+<p>Aunque su confianza es moderada, tiene el lift más alto y es la única regla de alto préstamo a domicilio, lo que también sirve como contrapeso analítico. Para la gestión del acervo, esto significa que los libros recientes de Matemáticas en Colección General concentran alta demanda; recomendamos proteger este bloque del descarte automático.</p>
+<hr>
+</section>
+</section>
+</section>
+<section id="clasificación" class="level2">
+<h2 class="anchored" data-anchor-id="clasificación">2. Clasificación</h2>
+<section id="variable-objetivo-y-distribución-de-clases" class="level3">
+<h3 class="anchored" data-anchor-id="variable-objetivo-y-distribución-de-clases">Variable objetivo y distribución de clases</h3>
+<p>Para apoyar las decisiones de descarte (P3) y seguimiento de uso (P4), el modelo busca responder una pregunta práctica: con los datos conocidos de un libro hasta <strong>2023</strong>, ¿se prestará al menos una vez durante <strong>2024–2025</strong>?</p>
+<p>Partiendo de <code>obras_limpio.csv</code> (<code>48,767</code> libros), se usaron <code>7</code> variables de entrada disponibles hasta 2023 (<code>num_copias</code>, <code>num_adq_min</code>, <code>prest_2022</code>, <code>prest_2023</code>, <code>prestamos_sala</code>, <code>subclase_lc</code> y <code>codigo_coleccion</code>) y se definió la etiqueta objetivo a partir de los préstamos en <code>2024–2025</code>:</p>
+<ul>
+<li><strong>Clase <code>1</code> (con préstamo en 2024–2025 — conservar):</strong> <code>9,683</code> obras (<code>19.9%</code>).</li>
+<li><strong>Clase <code>0</code> (sin préstamo en 2024–2025 — candidato a revisión):</strong> <code>39,084</code> obras (<code>80.1%</code>).</li>
+</ul>
+<p>Como el <code>80.1%</code> corresponde a libros sin préstamo en esos dos años, un modelo que simplemente conteste <code>0</code> a todos los libros acertaría el <code>80.1%</code> de las veces sin aprender nada útil. Por eso no se evalúa el desempeño solo con el porcentaje total de aciertos.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_clasif_balance.png" class="img-fluid figure-img"></p>
+<figcaption>Distribución de la variable objetivo y partición 80/20</figcaption>
+</figure>
+</div>
+</section>
+<section id="partición-de-datos-y-prevención-de-fuga" class="level3">
+<h3 class="anchored" data-anchor-id="partición-de-datos-y-prevención-de-fuga">Partición de datos y prevención de fuga</h3>
+<p>Antes de entrenar algún modelo, se dividieron los <code>48,767</code> libros con semilla fija <code>42</code> en dos grupos que mantienen la misma proporción (<code>19.9%</code> con préstamo y <code>80.1%</code> sin préstamo):</p>
+<ul>
+<li><strong>Entrenamiento (<code>80%</code>):</strong> <code>39,013</code> obras (<code>19.85%</code> con préstamo).</li>
+<li><strong>Prueba (<code>20%</code>):</strong> <code>9,754</code> obras (<code>19.86%</code> con préstamo), con <code>0</code> libros repetidos entre ambos grupos.</li>
+</ul>
+<p>Para evitar cualquier fuga de información, las variables de entrada excluyen por completo los conteos de <code>2024–2025</code> y los resúmenes que los contienen (<code>total_prestamos</code>, <code>fue_prestado</code>, <code>anios_activos</code>, <code>prest_por_copia</code>, entre otros); el escalado de variables numéricas y la codificación de categorías se calculan únicamente con los datos de entrenamiento; el conjunto de prueba permanece cerrado hasta la evaluación final del modelo elegido.</p>
+</section>
+<section id="comparación-de-modelos" class="level3">
+<h3 class="anchored" data-anchor-id="comparación-de-modelos">Comparación de modelos</h3>
+<p>Sobre el <code>80%</code> de entrenamiento se compararon en validación cruzada de 5 partes, una línea base (<code>Dummy</code>, que siempre predice <code>0</code>) y dos familias distintas de modelos: <strong>Regresión Logística</strong> y <strong>Bosque Aleatorio</strong>, con una búsqueda establecida de ajustes.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: right;">Precisión</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">F1</th>
+<th style="text-align: right;">ROC-AUC</th>
+<th style="text-align: right;">PR-AUC</th>
+<th style="text-align: left;">Ajustes elegidos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Bosque Aleatorio</strong></td>
+<td style="text-align: right;"><code>0.7775 ± 0.0136</code></td>
+<td style="text-align: right;"><code>0.3943 ± 0.0056</code></td>
+<td style="text-align: right;"><code>0.5231 ± 0.0034</code></td>
+<td style="text-align: right;"><code>0.8323 ± 0.0067</code></td>
+<td style="text-align: right;"><code>0.6585 ± 0.0091</code></td>
+<td style="text-align: left;"><code>max_depth=18</code>, <code>min_samples_leaf=15</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Regresión Logística</strong></td>
+<td style="text-align: right;"><code>0.8050 ± 0.0153</code></td>
+<td style="text-align: right;"><code>0.3642 ± 0.0094</code></td>
+<td style="text-align: right;"><code>0.5014 ± 0.0084</code></td>
+<td style="text-align: right;"><code>0.8213 ± 0.0052</code></td>
+<td style="text-align: right;"><code>0.6491 ± 0.0069</code></td>
+<td style="text-align: left;"><code>C=1.0</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Dummy (mayoría)</strong></td>
+<td style="text-align: right;"><code>0.0000 ± 0.0000</code></td>
+<td style="text-align: right;"><code>0.0000 ± 0.0000</code></td>
+<td style="text-align: right;"><code>0.0000 ± 0.0000</code></td>
+<td style="text-align: right;"><code>0.5000 ± 0.0000</code></td>
+<td style="text-align: right;"><code>0.1985 ± 0.0000</code></td>
+<td style="text-align: left;"><code>—</code></td>
+</tr>
+</tbody>
+</table>
+<p>Ambos modelos superan a la línea base (<code>Dummy</code> obtiene <code>0</code> en Recall y <code>0.1985</code> en PR-AUC). Se selecciona <strong>Bosque Aleatorio</strong> por lograr mejores <code>PR-AUC</code> (<code>0.6585</code>) y <code>ROC-AUC</code> (<code>0.8323</code>).</p>
+</section>
+<section id="métrica-principal-y-ajuste-del-umbral" class="level3">
+<h3 class="anchored" data-anchor-id="métrica-principal-y-ajuste-del-umbral">Métrica principal y ajuste del umbral</h3>
+<p>Para la biblioteca los dos tipos de error no cuestan lo mismo: mandar a descarte un libro que sí se iba a prestar (<strong>Falso Negativo</strong>) afecta directamente a los usuarios, mientras que conservar un libro que no se prestó (<strong>Falso Positivo</strong>) solo ocupa espacio de estantería temporalmente. Por eso priorizamos subir el <strong>Recall</strong> (proporción de libros útiles que sí protegemos) y mantener bajo el porcentaje de error dentro de la lista de descarte, asegurando a la vez superar la meta de E0 de proponer al menos <code>15%</code> del catálogo.</p>
+<p>Usando únicamente las probabilidades obtenidas en validación cruzada (sin tocar prueba), se probó mover el umbral mínimo de probabilidad para conservar un libro:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Umbral</th>
+<th style="text-align: right;">Recall (útiles protegidos)</th>
+<th style="text-align: right;">Precisión</th>
+<th style="text-align: right;">F1</th>
+<th style="text-align: right;">Errores caros (<code>FN</code>)</th>
+<th style="text-align: right;">% propuesto a descarte</th>
+<th style="text-align: right;">% error en descarte</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;"><code>0.05</code></td>
+<td style="text-align: right;"><code>99.1%</code></td>
+<td style="text-align: right;"><code>21.2%</code></td>
+<td style="text-align: right;"><code>0.349</code></td>
+<td style="text-align: right;"><code>68</code></td>
+<td style="text-align: right;"><code>7.16%</code></td>
+<td style="text-align: right;"><code>2.43%</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><strong><code>0.06</code></strong></td>
+<td style="text-align: right;"><strong><code>96.9%</code></strong></td>
+<td style="text-align: right;"><code>23.0%</code></td>
+<td style="text-align: right;"><code>0.371</code></td>
+<td style="text-align: right;"><strong><code>243</code></strong></td>
+<td style="text-align: right;"><strong><code>16.25%</code></strong></td>
+<td style="text-align: right;"><strong><code>3.83%</code></strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;"><code>0.07</code></td>
+<td style="text-align: right;"><code>93.4%</code></td>
+<td style="text-align: right;"><code>25.9%</code></td>
+<td style="text-align: right;"><code>0.406</code></td>
+<td style="text-align: right;"><code>513</code></td>
+<td style="text-align: right;"><code>28.52%</code></td>
+<td style="text-align: right;"><code>4.61%</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><code>0.08</code></td>
+<td style="text-align: right;"><code>90.9%</code></td>
+<td style="text-align: right;"><code>28.3%</code></td>
+<td style="text-align: right;"><code>0.432</code></td>
+<td style="text-align: right;"><code>709</code></td>
+<td style="text-align: right;"><code>36.25%</code></td>
+<td style="text-align: right;"><code>5.01%</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;"><code>0.15</code></td>
+<td style="text-align: right;"><code>78.2%</code></td>
+<td style="text-align: right;"><code>40.9%</code></td>
+<td style="text-align: right;"><code>0.537</code></td>
+<td style="text-align: right;"><code>1,687</code></td>
+<td style="text-align: right;"><code>62.06%</code></td>
+<td style="text-align: right;"><code>6.97%</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><code>0.50</code></td>
+<td style="text-align: right;"><code>39.4%</code></td>
+<td style="text-align: right;"><code>77.7%</code></td>
+<td style="text-align: right;"><code>0.523</code></td>
+<td style="text-align: right;"><code>4,692</code></td>
+<td style="text-align: right;"><code>89.93%</code></td>
+<td style="text-align: right;"><code>13.37%</code></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_clasif_umbral.png" class="img-fluid figure-img"></p>
+<figcaption>Efecto del umbral en métricas e impacto para la biblioteca</figcaption>
+</figure>
+</div>
+<p>Con el umbral por defecto (<code>0.50</code>) se dejaban ir más del <code>60%</code> de los libros útiles (<code>Recall = 39.4%</code>). Con <code>0.05</code> solo se proponía <code>7.16%</code> del catálogo y no se alcanzaba la meta del <code>15%</code>. Se eligió <strong><code>0.06</code></strong>: protege al <strong><code>96.9%</code></strong> de los libros útiles, baja el error dentro del descarte a <strong><code>3.83%</code></strong> y propone el <strong><code>16.25%</code></strong> del catálogo.</p>
+</section>
+<section id="evaluación-final-en-prueba-e-importancia-de-variables" class="level3">
+<h3 class="anchored" data-anchor-id="evaluación-final-en-prueba-e-importancia-de-variables">Evaluación final en prueba e importancia de variables</h3>
+<p>Con el Bosque Aleatorio y el umbral <code>0.06</code> ya definidos, se evaluó una sola vez sobre el <code>20%</code> de prueba (<code>9,754</code> obras):</p>
+<ul>
+<li><strong>Matriz de confusión:</strong> se conservaron <code>1,897</code> libros que sí se usaron (<code>VP</code>) y solo <strong><code>40</code></strong> obras útiles (<code>0.4%</code>) fueron mandadas a descarte (<code>FN</code>), lo que equivale a un <strong>Recall de <code>97.93%</code></strong>. Por el lado del descarte, el modelo propuso <strong><code>1,543</code> obras (<code>15.82%</code> del catálogo)</strong> —<code>1,503</code> aciertos sin préstamo y <code>40</code> errores—, logrando un error dentro del descarte de apenas <strong><code>2.59%</code></strong> (<code>97.41%</code> de certeza) y conservando <code>6,314</code> obras por precaución (<code>FP</code>).</li>
+<li><strong>Desempeño general:</strong> obtuvo <strong><code>ROC-AUC = 0.8416</code></strong>, <strong><code>PR-AUC = 0.6747</code></strong> (más de tres veces el <code>0.1986</code> del azar), <code>Precisión = 0.2310</code> y <code>F1 = 0.3739</code>, confirmando que el modelo generaliza igual que en validación.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_clasif_evaluacion.png" class="img-fluid figure-img"></p>
+<figcaption>Matriz de confusión y curva Precisión–Recall en prueba</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="img/fig_clasif_importancia.png" class="img-fluid figure-img"></p>
+<figcaption>Importancia de variables en Bosque Aleatorio</figcaption>
+</figure>
+</div>
+<p>Las tres señales de uso reciente concentran el <code>76.7%</code> de la importancia del modelo: <code>prest_2023</code> (<code>28.7%</code>), <code>prestamos_sala</code> (<code>26.3%</code>) y <code>prest_2022</code> (<code>21.7%</code>). Esto es coherente con el análisis de E2 (donde el volumen de préstamos dominó la variación del catálogo) y muestra que los préstamos en sala aportan señal útil de demanda, aunque el modelo mantiene un desempeño muy similar si se entrena sin esa columna. Les siguen <code>num_copias</code> (<code>9.8%</code>), <code>num_adq_min</code> (<code>8.7%</code>), <code>subclase_lc</code> (<code>3.8%</code>) y <code>codigo_coleccion</code> (<code>1.1%</code>).</p>
+<blockquote class="blockquote">
+<p>Para el equipo de la biblioteca, esto significa que es posible generar una lista inicial de revisión que cubre el <code>15.8%</code> del catálogo protegiendo al <code>97.9%</code> de los libros con demanda futura; recomendamos usar esta lista como primer filtro de revisión física (excluyendo colecciones especiales como <code>SC</code>) y monitorear la decisión con el porcentaje de espacio liberado y la tasa de consultas posteriores sobre títulos revisados.</p>
+</blockquote>
+</section>
+<section id="ficha-del-modelo" class="level3">
+<h3 class="anchored" data-anchor-id="ficha-del-modelo">Ficha del modelo</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Elemento</th>
+<th style="text-align: left;">Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Objetivo</strong></td>
+<td style="text-align: left;">Identificar libros candidatos a revisión para descarte prediciendo si tendrán al menos un préstamo en los siguientes dos años.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Datos y periodo</strong></td>
+<td style="text-align: left;"><code>48,767</code> obras únicas de <code>Libros</code> (<code>obras_limpio.csv</code>). Entradas conocidas hasta 2023 (<code>7</code> variables); objetivo medido en <code>2024–2025</code>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Partición</strong></td>
+<td style="text-align: left;"><code>80%</code> entrenamiento (<code>39,013</code> obras, con validación cruzada de 5 partes) y <code>20%</code> prueba (<code>9,754</code> obras, evaluado una sola vez), manteniendo el balance <code>19.9% / 80.1%</code> y semilla <code>42</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Métricas en prueba</strong></td>
+<td style="text-align: left;">Con umbral <code>0.06</code>: Recall <code>0.9793</code>, Precisión <code>0.2310</code>, F1 <code>0.3739</code>, ROC-AUC <code>0.8416</code>, PR-AUC <code>0.6747</code>; <code>15.82%</code> propuesto a descarte con <code>2.59%</code> de error (<code>FN = 40</code>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Variables principales</strong></td>
+<td style="text-align: left;"><code>prest_2023</code> (<code>28.7%</code>), <code>prestamos_sala</code> (<code>26.3%</code>), <code>prest_2022</code> (<code>21.7%</code>), <code>num_copias</code> (<code>9.8%</code>) y <code>num_adq_min</code> (<code>8.7%</code>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Limitaciones</strong></td>
+<td style="text-align: left;">No cuenta con planes de estudio vigentes, año de edición ni registro de préstamos en sala fuera de 2023; además, el <code>15.8%</code> propuesto queda justo sobre la meta del <code>15%</code> si se excluyen colecciones especiales.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Usos no recomendados</strong></td>
+<td style="text-align: left;">Aplicar descarte automático sin revisión humana o usarlo directamente sobre colecciones internas como Sala de Consulta (<code>SC</code>).</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/EmilianoLuna09099\.github\.io\/ProyectoAyMD\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

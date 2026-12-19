@@ -271,7 +271,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/pipeline.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">pipeline.html</span></a>
+ <span class="menu-text">Pipeline Reproducible</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -296,6 +296,59 @@ window.Quarto = {
   <div class="sidebar-item-container"> 
   <a href="../../entregas/E2_eda_preparacion/uso_ia.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Uso de IA</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../entregas/E3_entrega_final/modelado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">E3</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/ajustes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ajustes.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/dashboard.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">dashboard.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/evaluacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Evaluación</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/modelado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modelado</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/stakeholder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Checkpoint con el Stakeholder</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/trazabilidad.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">trazabilidad.html</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../entregas/E3_entrega_final/uso_ia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">uso_ia.html</span></a>
   </div>
 </li>
       </ul>
@@ -351,7 +404,7 @@ window.Quarto = {
 
 <section id="diagnóstico-de-calidad-y-registro-de-limpieza" class="level2">
 <h2 class="anchored" data-anchor-id="diagnóstico-de-calidad-y-registro-de-limpieza">1. Diagnóstico de calidad y registro de limpieza</h2>
-<p>El diagnóstico inicial revisó seis aspectos sobre los datos crudos: valores faltantes, duplicados, valores atípicos, inconsistencias de texto, rangos válidos y cruce de llaves. Con base en eso, <code>pipeline/src/limpiado.py</code> aplica cada regla <strong>sin modificar los datos originales</strong> y genera tres tablas limpias:</p>
+<p>El diagnóstico inicial revisó seis aspectos sobre los datos crudos: valores faltantes, duplicados, valores atípicos, inconsistencias de texto, rangos válidos y cruce de llaves. Con base en eso, se aplican las regla <strong>sin modificar los datos originales</strong> y genera tres tablas limpias:</p>
 <ul>
 <li><strong><code>libros_limpio.csv</code> (<code>103,176</code> ejemplares):</strong> solo <code>Libros</code>, manteniendo un registro por ejemplar físico para <code>Dim_Libro</code>, P1 y P4, más el identificador de obra (<code>id_obra</code>), copias por título y jerarquía LC de 3 niveles.</li>
 <li><strong><code>prestamos_limpio.csv</code> (<code>167,074</code> préstamos: <code>134,318</code> a domicilio y <code>32,756</code> en sala):</strong> alimenta <code>Hecho_Prestamo</code> con llave única <code>sk_prestamo</code>, bandera <code>es_prestamo_sala</code> e indicador <code>candidato_p1</code>.</li>
